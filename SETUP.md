@@ -83,8 +83,9 @@ the code folder, run `npx supabase login`, then
 
 ## Part 3. Show it to real people (when Part 2 works)
 
-1. Share the web version: run `npm run export:web`, then drag the `dist` folder onto
-   https://app.netlify.com/drop (free). You get a link anyone can open.
+1. Share the web version: https://lively-cassata-94dcd1.netlify.app
+   Netlify is connected to the GitHub code, so the site rebuilds itself a few
+   minutes after every merge. Nothing to upload.
    (Real sign-in needs Part 4's SMS setup, or add each tester's number as a test
    number in step 2.1.)
 2. Get 20 to 100 people moving to Bengaluru to try it, and watch the funnel in
@@ -132,5 +133,6 @@ end of Part 2 first. You can also add each secret in **Edge Functions > Secrets*
 
 Ask in your Claude project for any change, for example "add a photo to profiles" or
 "let people filter by company". Claude edits the code, opens a pull request on
-GitHub, and you press **Merge** when you are happy. Then download the new code (or
-pull it in GitHub Desktop) and run `npm start` again.
+GitHub, and you press **Merge** when you are happy. The website updates itself a few
+minutes later. To run it on your computer, download the new code (or pull it in
+GitHub Desktop) and run `npm start` again.
