@@ -184,12 +184,18 @@ export async function sendMessage(connId, body) {
   must(await supabase.from('messages').insert({ connection_id: Number(connId), sender_id: me, body }));
 }
 
+// Supabase reuses a channel that has the same name, and a channel cannot take new
+// listeners once it is live. Several screens listen at the same time, so each
+// listener gets its own channel name.
+let channelCount = 0;
+const channelName = (base) => `${base}-${++channelCount}-${Date.now()}`;
+
 // Calls onMessage for every new message in this chat, live. Returns a stop function.
 export function subscribeMessages(connId, onMessage) {
   let me = null;
   uid().then((id) => (me = id)).catch(() => {});
   const ch = supabase
-    .channel('chat-' + connId)
+    .channel(channelName('chat-' + connId))
     .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'messages', filter: `connection_id=eq.${Number(connId)}` },
       (payload) => onMessage(toMsg(me)(payload.new)))
     .subscribe();
@@ -199,7 +205,7 @@ export function subscribeMessages(connId, onMessage) {
 // Calls onChange whenever a request or chat changes. Returns a stop function.
 export function subscribeConnections(onChange) {
   const ch = supabase
-    .channel('connections')
+    .channel(channelName('connections'))
     .on('postgres_changes', { event: '*', schema: 'public', table: 'connections' }, () => onChange())
     .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'messages' }, () => onChange())
     .subscribe();
