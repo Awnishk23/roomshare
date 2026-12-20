@@ -17,6 +17,7 @@ export default function Preview() {
     try {
       await api.saveMe(draft);
       setMe(await api.getMe());
+      if (!editing) api.announceMe(); // no need to wait for the emails
       router.dismissAll();
       router.replace('/matches');
     } catch (e) { setError(e.message); setBusy(false); }

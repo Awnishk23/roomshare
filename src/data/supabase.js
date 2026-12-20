@@ -153,6 +153,11 @@ export async function deleteAccount() {
 }
 
 // ---------- matches ----------
+// Called once when sign-up finishes: emails your best matches that you joined.
+export async function announceMe() {
+  try { await fn('matches', { announce: true }); } catch {}
+}
+
 export async function getMatches() {
   const r = await fn('matches', {});
   return { matches: r.matches || [], hidden: !!r.hidden };

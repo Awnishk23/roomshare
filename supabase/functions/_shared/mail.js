@@ -42,3 +42,12 @@ export async function sendMail({ to, subject, text }) {
     return false;
   }
 }
+
+// The address someone signed in with, or else their verified work email.
+// Never shown to other people: only used to send that person their own emails.
+export async function emailFor(db, userId) {
+  const { data } = await db.auth.admin.getUserById(userId);
+  if (data?.user?.email && data.user.email_confirmed_at) return data.user.email;
+  const { data: v } = await db.from('work_verifications').select('work_email, verified_at').eq('user_id', userId).maybeSingle();
+  return v?.verified_at ? v.work_email : null;
+}
