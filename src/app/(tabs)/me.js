@@ -8,6 +8,7 @@ import { api, IS_DEMO } from '../../data';
 import { InviteButton } from '../../components/invite';
 import { useApp } from '../../state';
 import { C } from '../../theme';
+import { LegalLinks } from '../../components/legal';
 
 export default function Me() {
   const { me, setMe, reloadMe, startEditing } = useApp();
@@ -81,6 +82,8 @@ export default function Me() {
           </View>
         ))}
       </Card>
+
+      <LegalLinks />
 
       <Dialog visible={confirm} title="Delete all your data?" onClose={() => setConfirm(false)}>
         <P>Your profile, answers, requests and chats are removed{IS_DEMO ? ' from this device' : ' for good'}. This cannot be undone.</P>
