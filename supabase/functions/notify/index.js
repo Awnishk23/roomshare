@@ -9,10 +9,11 @@
 // Emails never include anyone's phone number or email address.
 //
 // Settings (Supabase > Edge Functions > Secrets), shared with work-email:
-//   RESEND_API_KEY   your Resend key. Without it, nothing is sent.
-//   EMAIL_FROM       e.g. "Roomshare <hello@yourdomain.in>"
+//   SMTP_USER + SMTP_PASS (free Gmail) or RESEND_API_KEY + EMAIL_FROM: how emails
+//                    are sent (see _shared/mail.js). Without them, nothing is sent.
 //   APP_URL          link in the email (default: the Netlify site)
 import { serve, json, fail, admin } from '../_shared/server.js';
+import { mailReady, sendMail } from '../_shared/mail.js';
 
 const FRESH_MS = 10 * 60 * 1000;
 const MESSAGE_GAP_MS = 30 * 60 * 1000;
@@ -67,8 +68,7 @@ serve(async (req) => {
   const address = await emailFor(db, to);
   if (!address) return json({ skipped: 'no email address' });
 
-  const apiKey = Deno.env.get('RESEND_API_KEY');
-  if (!apiKey) return json({ skipped: 'email not set up' });
+  if (!mailReady()) return json({ skipped: 'email not set up' });
 
   // Claim the alert before sending, so two calls at once cannot both send.
   const { data: prev } = await db.from('notification_log').select('sent_at').eq('key', key).maybeSingle();
@@ -82,21 +82,12 @@ serve(async (req) => {
     if (error) return json({ skipped: 'already sent' });
   }
 
-  const res = await fetch('https://api.resend.com/emails', {
-    method: 'POST',
-    headers: { Authorization: `Bearer ${apiKey}`, 'Content-Type': 'application/json' },
-    body: JSON.stringify({
-      from: Deno.env.get('EMAIL_FROM') || 'Roomshare <onboarding@resend.dev>',
-      to: [address],
-      subject: subject(sender.name),
-      text: text(sender.name) + '\n\nTo stop these emails, turn off "Email alerts" in the Me tab.',
-    }),
+  const ok = await sendMail({
+    to: address,
+    subject: subject(sender.name),
+    text: text(sender.name) + '\n\nTo stop these emails, turn off "Email alerts" in the Me tab.',
   });
-  if (!res.ok) {
-    console.error('Resend error', res.status, await res.text());
-    return fail('Email not sent', 502);
-  }
-  return json({ sent: true });
+  return ok ? json({ sent: true }) : fail('Email not sent', 502);
 });
 
 // The address someone signed in with, or else their verified work email.

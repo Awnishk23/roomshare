@@ -56,7 +56,7 @@ supabase/
   functions/work-email/   sends and checks work email codes (Resend)
   functions/delete-account/
   functions/send-sms/     sends phone codes through MSG91 (for launch)
-  functions/notify/       emails people about new requests, accepts and messages (Resend)
+  functions/notify/       emails people about new requests, accepts and messages (Gmail or Resend)
 tests/                    matching engine tests (npm test)
 ```
 

@@ -81,30 +81,32 @@ the code folder, run `npx supabase login`, then
 
 ---
 
-## Part 3. Open it to real testers (about 1 hour, about ₹1,000 for a domain)
+## Part 3. Open it to real testers (about 15 minutes, free)
 
 Real SMS codes need DLT registration (Part 4), which takes about two weeks. Until
-then, testers can sign in with **email** instead: on the sign-up screen they tap
+then, testers sign in with **email** instead: on the sign-up screen they tap
 **Use email instead**. If they use their work email, they get the
-"Verified at company" badge in the same step. Supabase's built-in email only
-sends to your own team's addresses, so to email codes to anyone you need your
-own sending domain. The same setup also turns on real work email codes and the
-email alerts (new request, request accepted, new message).
+"Verified at company" badge in the same step.
 
-1. **Buy a domain** (for example `roomshare.in`) from GoDaddy, Hostinger or
-   Namecheap.
-2. **Create a free Resend account** at https://resend.com. Go to **Domains > Add
-   Domain**, type your domain, and add the records it shows at your domain seller
-   (their "DNS" page). Wait until Resend shows **Verified** (usually under an hour).
-   Then go to **API Keys > Create API Key** and copy the key.
-3. **Send sign-in codes through Resend.** In Supabase go to
+Supabase's built-in email only sends to your own team's addresses, so the codes
+are sent from a **Gmail account** instead. That is free and covers about 500
+emails a day, enough for a pilot. The same account also sends work email codes and
+the email alerts (new request, request accepted, new message).
+
+1. **Make a Gmail account for Roomshare** (for example `roomshare.team@gmail.com`),
+   or use one you have. Testers will see this address as the sender.
+2. **Turn on 2-Step Verification** for it: https://myaccount.google.com/security
+3. **Create an app password:** go to https://myaccount.google.com/apppasswords,
+   type the name `Roomshare` and press **Create**. Copy the 16-letter password it
+   shows. (This is not your normal Gmail password, and you can delete it any time.)
+4. **Send sign-in codes through Gmail.** In Supabase go to
    **Authentication > Emails > SMTP Settings**, switch on **Custom SMTP** and fill in:
-   - Sender email: `hello@yourdomain.in` (your domain), sender name: `Roomshare`
-   - Host: `smtp.resend.com`, port: `465`
-   - Username: `resend`, password: the API key from step 2
+   - Sender email: your Gmail address, sender name: `Roomshare`
+   - Host: `smtp.gmail.com`, port: `465`
+   - Username: your Gmail address, password: the app password from step 3
    Press **Save**. Then in **Authentication > Rate Limits** raise
-   **emails sent per hour** to `100`.
-4. **Make the emails show a code** (the app asks for a code, not a link).
+   **emails sent per hour** to `100` and press **Save**.
+5. **Make the emails show a code** (the app asks for a code, not a link).
    In **Authentication > Emails > Templates**, open **Magic Link**, replace the
    message body with the text below, and press **Save**. Do the same for
    **Confirm signup**.
@@ -113,14 +115,15 @@ email alerts (new request, request accepted, new message).
    <p>Enter this code in the app: <strong>{{ .Token }}</strong></p>
    <p>If you did not ask for this, you can ignore this email.</p>
    ```
-5. **Give the server functions the same key.** In **Edge Functions > Secrets** add
-   `RESEND_API_KEY` (the key from step 2) and `EMAIL_FROM` with the value
-   `Roomshare <hello@yourdomain.in>`. Delete the `DEV_SHOW_CODES` secret, so work
-   email codes are emailed instead of shown on screen.
+6. **Let the server send alerts too.** In **Edge Functions > Secrets** add
+   `SMTP_USER` (your Gmail address) and `SMTP_PASS` (the app password), and delete
+   the `DEV_SHOW_CODES` secret so work email codes are emailed instead of shown
+   on screen.
 
 ✅ On https://lively-cassata-94dcd1.netlify.app tap **Get started > Use email
-instead**, type your work email and you get a code by email. When someone sends
-you a request, you get an email too. Anyone can turn emails off in the **Me** tab.
+instead**, type your email and you get a code. When someone sends you a request,
+you get an email too. Anyone can turn emails off in the **Me** tab.
+If codes go to spam, ask testers to check there and mark it "Not spam".
 
 **Then share it.** Send the link to 20 to 100 people moving to Bengaluru. The
 **Invite a friend** button (Me tab, and empty Matches or Chats screens) lets
@@ -151,8 +154,17 @@ end of Part 2 first. You can also add each secret in **Edge Functions > Secrets*
    **HTTPS**, URL `https://ftbmkkskraspugxwnxrc.supabase.co/functions/v1/send-sms`.
    Copy the secret it shows and run
    `npx supabase secrets set SEND_SMS_HOOK_SECRET=...`
-2. **Real work email codes (Resend).** Done in Part 3, steps 1, 2 and 5. Make sure
-   the `DEV_SHOW_CODES` secret is gone before launch.
+2. **Email from your own domain (Resend).** Gmail is fine for a pilot, but for launch
+   send from your own domain so emails look trustworthy and skip spam. Buy a domain
+   (for example `roomshare.in`), create a free Resend account at https://resend.com,
+   add and verify the domain under **Domains**, and create an API key. Then:
+   - In **Authentication > Emails > SMTP Settings** change the host to
+     `smtp.resend.com`, username `resend`, password the Resend key, and the sender
+     to `hello@yourdomain.in`.
+   - In **Edge Functions > Secrets** add `RESEND_API_KEY` and `EMAIL_FROM`
+     (`Roomshare <hello@yourdomain.in>`). Resend is used instead of Gmail once
+     this key exists.
+   Make sure the `DEV_SHOW_CODES` secret is gone before launch.
 3. **Company names (optional).** In **Table Editor > company_domains** add rows like
    `infosys.com` → `Infosys` so badges show the exact company name.
 4. **Handle reports.** Check **Table Editor > reports** daily. To ban someone, open
