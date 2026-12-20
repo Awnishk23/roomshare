@@ -1,0 +1,18 @@
+# Supabase CLI settings for this project. Most settings live in the Supabase
+# dashboard; this file only records what the code depends on.
+project_id = "roomshare"
+
+# Each function checks the signed-in user itself (see _shared/server.js), which
+# works with both the new publishable keys and the older anon key.
+[functions.matches]
+verify_jwt = false
+
+[functions.work-email]
+verify_jwt = false
+
+[functions.delete-account]
+verify_jwt = false
+
+# Called by Supabase Auth itself (signed with SEND_SMS_HOOK_SECRET), not by the app.
+[functions.send-sms]
+verify_jwt = false

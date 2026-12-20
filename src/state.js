@@ -1,0 +1,32 @@
+// App-wide state: your saved profile ("me") and the profile you are filling in
+// during sign-up or editing ("draft").
+import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
+import { api } from './data';
+import { blankProfile } from './data/profile';
+
+const Ctx = createContext(null);
+
+export function AppProvider({ children }) {
+  const [me, setMe] = useState(null);
+  const [draft, setDraft] = useState(blankProfile());
+  const [editing, setEditing] = useState(false); // true when editing from the Me tab
+
+  const reloadMe = useCallback(async () => {
+    const m = await api.getMe();
+    setMe(m);
+    return m;
+  }, []);
+
+  // Load your profile once at start (also covers opening a deep link directly).
+  useEffect(() => { reloadMe().catch(() => {}); }, [reloadMe]);
+
+  const startEditing = useCallback((m) => { setDraft(JSON.parse(JSON.stringify(m))); setEditing(true); }, []);
+  const startSignup = useCallback(() => { setDraft(blankProfile()); setEditing(false); }, []);
+  const updateDraft = useCallback((patch) => setDraft((d) => ({ ...d, ...(typeof patch === 'function' ? patch(d) : patch) })), []);
+
+  const value = useMemo(() => ({ me, setMe, reloadMe, draft, updateDraft, editing, startEditing, startSignup }),
+    [me, reloadMe, draft, updateDraft, editing, startEditing, startSignup]);
+  return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
+}
+
+export const useApp = () => useContext(Ctx);

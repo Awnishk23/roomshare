@@ -1,2 +1,91 @@
-# roomshare
-Roommate matching app
+# Roomshare
+
+Roommate matching for people moving to a new Indian city for work. Verified people,
+real compatibility, lower rent. Launching in Bengaluru.
+
+One codebase runs as an **Android app, iPhone app and website** (Expo / React Native),
+backed by **Supabase** (database, sign-in, live chat, server functions).
+
+> **New here? Start with [SETUP.md](SETUP.md).** It explains, step by step and without
+> jargon, how to try the app today and how to connect it to a real backend.
+
+## What's in the app
+
+| Screen | What it does |
+| --- | --- |
+| Welcome | Value line and "Get started" |
+| Phone | Sign up or sign in with a one-time SMS code |
+| Work email | Code sent to your company email gives a "Verified at Company" badge |
+| Basics | Name, background, budget, areas, move-in date, has a flat or needs one |
+| Questionnaire | 12 lifestyle questions in 6 short steps, each with "Don't care / Prefer / Dealbreaker" |
+| Profile preview | How others see you |
+| Matches | Ranked list with a 0 to 100 score, top three reasons, and filters |
+| Match detail | Score breakdown and answers side by side |
+| Requests | Accept or decline people who said Interested |
+| Chats | Live one-to-one chat, share your number, report, block |
+| Move-in check | "Did you move in together?" 14 days after connecting |
+| Me | Edit profile, women-only mode, hide profile, safety tips, sign out, delete account |
+
+## Two modes
+
+- **Demo mode** (default, no setup): everyone else is one of 44 sample Bengaluru profiles,
+  codes are shown on screen, replies are scripted, data stays on the device.
+- **Real mode**: switches on by itself when `EXPO_PUBLIC_SUPABASE_URL` and
+  `EXPO_PUBLIC_SUPABASE_KEY` are set in `.env`.
+
+Both modes implement the same functions (`src/data/demo.js` and `src/data/supabase.js`),
+so screens never care which one is running.
+
+## Project layout
+
+```
+src/app/                  Screens (Expo Router: every file is a route)
+  onboarding/             phone, work-email, basics, questions, preview
+  (tabs)/                 matches, requests, chats, me
+  person/[id].js          match detail
+  chat/[id].js            chat
+  move-in/[id].js         move-in check
+src/components/           Buttons, chips, cards, report/block dialogs
+src/data/                 demo.js, supabase.js, samples.js (demo people), profile.js
+src/lib/engine.js         re-exports the matching engine
+supabase/
+  migrations/             database tables, privacy rules and server-side actions (SQL)
+  functions/_shared/      engine.js (the matching engine, shared with the app)
+  functions/matches/      ranks people on the server so private data stays private
+  functions/work-email/   sends and checks work email codes (Resend)
+  functions/delete-account/
+  functions/send-sms/     sends phone codes through MSG91 (for launch)
+tests/                    matching engine tests (npm test)
+```
+
+## How matching works
+
+`supabase/functions/_shared/engine.js` implements the blueprint:
+
+1. **Hard filters:** same city, budgets at most one band apart, move-in dates within
+   30 days, gender preference, women-only mode, not both already having a flat, and
+   no dealbreaker broken (checked both ways).
+2. **Weighted score (0 to 100):** food 20, cleanliness 15, sleep and work rhythm 15,
+   smoking and drinking 15, location 15, guests and home vibe 10, budget 5, shared
+   background 5. "Don't care" counts a quarter. The score is the average of both
+   people's view. Unverified people rank 10% lower.
+
+## Privacy and safety
+
+- Row level security on every table: people only read and write their own rows.
+- Other people's profiles come only from the `matches` server function, which returns
+  first name, company, age range, answers and logistics. Never phone or email.
+- Requests, accepting, sharing a number, blocking and the move-in answer go through
+  SQL functions that check the rules (`send_interest`, `respond_interest`,
+  `share_my_number`, `block_user`, `set_moved_in`).
+- Chat opens only after both people say Interested.
+- Delete account removes everything (DPDP Act, right to erasure).
+
+## Commands
+
+```bash
+npm install        # once
+npm start          # run the app (scan the QR code with Expo Go, or press w for web)
+npm test           # run the matching engine tests
+npm run export:web # build the website into dist/
+```
