@@ -1,12 +1,24 @@
 // Cards that show a person: in your matches, on requests, and your own preview.
 import { Pressable, Text, View } from 'react-native';
 import { AGES, BUDGETS, HOUSING } from '../lib/engine';
-import { fmtDate } from '../data/profile';
+import { fmtDate, flatLine } from '../data/profile';
 import { Avatar, Badge, Card, Score, VerifiedBadge, s as ui } from './ui';
 import { C } from '../theme';
 
 export const subline = (p) => `${AGES[p.age]} · ${p.role || 'Role not added'} · ${HOUSING[p.housing]}`;
 export const logistics = (p) => `${p.areas.join(', ') || 'No areas yet'} · ${BUDGETS[p.budget]} · moving ${fmtDate(p.moveIn)}`;
+
+// "Has a flat: 2 BHK · room ₹14,000 a month · ..." for people offering a room.
+export function FlatInfo({ p, full }) {
+  if (!p.flat) return null;
+  return (
+    <View style={{ marginTop: 8, backgroundColor: C.soft, borderRadius: 10, padding: 10 }}>
+      <Text style={{ color: C.ink, fontWeight: '700', fontSize: 14 }}>🏠 Has a room to share</Text>
+      <Text style={[ui.hint, { marginTop: 2 }]}>{flatLine(p.flat)}</Text>
+      {full && p.flat.note ? <Text style={[ui.hint, { marginTop: 2 }]}>{p.flat.note}</Text> : null}
+    </View>
+  );
+}
 
 export function PersonHeader({ p, score, size = 48 }) {
   return (
@@ -45,6 +57,7 @@ export function ProfileCard({ p }) {
     <Card>
       <PersonHeader p={p} />
       <Text style={[ui.hint, { marginTop: 10 }]}>{logistics(p)}</Text>
+      <FlatInfo p={p} full />
       {p.bio ? <Text style={[ui.p, { marginTop: 8 }]}>{p.bio}</Text> : null}
       <Interests p={p} />
     </Card>
@@ -59,6 +72,7 @@ export function MatchCard({ item, status, onOpen, actions }) {
         <PersonHeader p={p} score={m.score} />
         <Reasons items={m.reasons} />
         <Text style={[ui.hint, { marginTop: 8 }]}>{logistics(p)}</Text>
+        <FlatInfo p={p} />
       </Pressable>
       <View style={ui.row}>
         {actions}

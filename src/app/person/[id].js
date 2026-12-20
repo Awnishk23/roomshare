@@ -3,7 +3,7 @@ import { useCallback, useState } from 'react';
 import { router, useFocusEffect, useLocalSearchParams, Stack } from 'expo-router';
 import { Text, View } from 'react-native';
 import { Screen, H3, Hint, Button, Badge, Bar, Err, Loading, P, s as ui } from '../../components/ui';
-import { PersonHeader, Reasons, Interests, logistics, STATUS_TEXT } from '../../components/profile';
+import { PersonHeader, Reasons, Interests, FlatInfo, logistics, STATUS_TEXT } from '../../components/profile';
 import { useSafety } from '../../components/safety';
 import { QUESTIONS, FACTORS, qsim } from '../../lib/engine';
 import { api } from '../../data';
@@ -49,6 +49,7 @@ export default function Person() {
       {p.bio ? <P style={{ marginTop: 10 }}>{p.bio}</P> : null}
       <Interests p={p} />
       <Hint style={{ marginTop: 10 }}>{logistics(p)}</Hint>
+      <FlatInfo p={p} full />
 
       <View style={ui.row}>
         {!conn ? <Button kind="accent" title="Interested" busy={busy} onPress={() => act(() => api.sendInterest(p.id))} /> : <Badge>{STATUS_TEXT[conn.status]}</Badge>}

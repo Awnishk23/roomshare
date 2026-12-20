@@ -2,6 +2,8 @@
    same 44 Bengaluru profiles. Real mode never uses this file. */
 import { QUESTIONS, LANGS, INTERESTS, HOMETOWNS, AREAS } from '../lib/engine';
 
+const FLAT_NOTES = ['Balcony, power backup and a cook who comes daily.', 'Five minutes walk to the metro.', 'Gated society with a gym and pool.', 'Room has an attached bathroom.', 'Quiet lane, good water supply, WiFi included in rent.', ''];
+
 export function samples(today) {
   let s = 20261220;
   const rnd = () => { s |= 0; s = (s + 0x6D2B79F5) | 0; let t = Math.imul(s ^ (s >>> 15), 1 | s); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
@@ -45,11 +47,18 @@ export function samples(today) {
     if (rnd() < 0.35) { const l3 = pick(LANGS.slice(1)); if (!langs.includes(l3)) langs.push(l3); }
     const ints = [];
     while (ints.length < 3) { const x = pick(INTERESTS); if (!ints.includes(x)) ints.push(x); }
+    const housing = wpick([30, 35, 35]);
+    const bhk = wpick([20, 55, 25, 0]);
+    const flat = housing === 0 ? {
+      bhk, rent: [9000, 12000, 15000, 18000, 22000][Math.floor(rnd() * 5)] + bhk * 1000,
+      deposit: [0, 30000, 50000, 75000][Math.floor(rnd() * 4)], furnished: wpick([15, 55, 30]),
+      note: pick(FLAT_NOTES),
+    } : null;
     const mv = new Date(today); mv.setDate(mv.getDate() + Math.floor(rnd() * 55) - 5);
     out.push({
       id: 's' + i, sample: true, name, gender, genderPref: rnd() < 0.55 ? 0 : 1, age: wpick([35, 35, 20, 10]),
       hometown: pick(HOMETOWNS), langs, company, role: pick(ROLES), verified, city: 'Bengaluru',
-      budget: wpick([25, 40, 25, 10]), areas, moveIn: mv.toISOString().slice(0, 10), housing: wpick([30, 35, 35]),
+      budget: wpick([25, 40, 25, 10]), areas, moveIn: mv.toISOString().slice(0, 10), housing, flat,
       womenOnly: gender === 0 && rnd() < 0.25, a, imp, bio: pick(BIOS), interests: ints
     });
   }

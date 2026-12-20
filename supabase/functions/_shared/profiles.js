@@ -25,8 +25,18 @@ export function toProfile(u, pref, answers, verification) {
     housing: pref?.housing_status ?? 2,
     genderPref: pref?.gender_pref ?? 1,
     womenOnly: !!pref?.women_only,
+    flat: flatFrom(pref),
     a,
     imp,
+  };
+}
+
+// The room someone with a flat is offering, or null.
+export function flatFrom(pref) {
+  if (!pref || pref.housing_status !== 0 || pref.flat_room_rent == null) return null;
+  return {
+    bhk: pref.flat_bhk ?? 1, rent: pref.flat_room_rent, deposit: pref.flat_deposit ?? 0,
+    furnished: pref.flat_furnished ?? 1, note: pref.flat_note || '',
   };
 }
 

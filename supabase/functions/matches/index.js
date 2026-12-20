@@ -21,7 +21,7 @@ const publicView = (p) => ({
   id: p.id, name: p.name, gender: p.gender, age: p.age, hometown: p.hometown, langs: p.langs,
   city: p.city, role: p.role, bio: p.bio, interests: p.interests, verified: p.verified,
   company: p.company, areas: p.areas, budget: p.budget, moveIn: p.moveIn, housing: p.housing,
-  a: p.a, imp: p.imp,
+  flat: p.flat, a: p.a, imp: p.imp,
 });
 
 serve(async (req) => {
