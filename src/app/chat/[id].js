@@ -6,11 +6,13 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { Button, Err, Loading, Card, s as ui } from '../../components/ui';
 import { useSafety } from '../../components/safety';
 import { api, IS_DEMO } from '../../data';
+import { useApp } from '../../state';
 import { moveInDue } from '../../lib/movein';
 import { C } from '../../theme';
 
 export default function Chat() {
   const { id } = useLocalSearchParams();
+  const { me } = useApp();
   const [conn, setConn] = useState(null);
   const [msgs, setMsgs] = useState([]);
   const [draft, setDraft] = useState('');
@@ -34,6 +36,11 @@ export default function Chat() {
     return () => { live = false; stopMsgs(); stopConns(); };
   }, [id, loadConn]);
 
+  // Mark the chat as read when it opens and whenever a message arrives while it is open.
+  const lastId = msgs.length ? msgs[msgs.length - 1].id : '';
+  const open = !!conn;
+  useEffect(() => { if (open) api.markRead(id).catch(() => {}); }, [id, lastId, open]);
+
   const safety = useSafety(conn?.other, { onBlocked: () => router.back() });
 
   async function send() {
@@ -53,7 +60,7 @@ export default function Chat() {
   const header = (
     <View>
       <View style={[ui.row, { marginTop: 0 }]}>
-        <Button small kind="ghost" title={shared ? 'Number shared' : 'Share my number'} disabled={shared} busy={sharing} onPress={share} />
+        {me?.hasPhone === false ? null : <Button small kind="ghost" title={shared ? 'Number shared' : 'Share my number'} disabled={shared} busy={sharing} onPress={share} />}
         <Button small kind="ghost" title="Profile" onPress={() => router.push(`/person/${conn.other.id}`)} />
         {safety.buttons}
       </View>

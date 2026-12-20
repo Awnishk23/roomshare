@@ -65,7 +65,7 @@ Open https://supabase.com/dashboard and click the **roomshare** project.
    - Pick a **Test OTPs Valid Until** date a few months away and press **Save**.
 2. **Show work email codes on screen while testing.**
    Go to **Edge Functions > Secrets**, add a secret named `DEV_SHOW_CODES` with the
-   value `true`, and press **Save**. You will remove it before launch (Part 4).
+   value `true`, and press **Save**. You will remove it in Part 3.
 
 ✅ Sign up with test number `9999900001` and code `123456`. Do it again with
 `9999900002` on another phone or browser, and the two test people can match, send
@@ -81,16 +81,55 @@ the code folder, run `npx supabase login`, then
 
 ---
 
-## Part 3. Show it to real people (when Part 2 works)
+## Part 3. Open it to real testers (about 1 hour, about ₹1,000 for a domain)
 
-1. Share the web version: https://lively-cassata-94dcd1.netlify.app
-   Netlify is connected to the GitHub code, so the site rebuilds itself a few
-   minutes after every merge. Nothing to upload.
-   (Real sign-in needs Part 4's SMS setup, or add each tester's number as a test
-   number in step 2.1.)
-2. Get 20 to 100 people moving to Bengaluru to try it, and watch the funnel in
-   Supabase: profiles in `users`, requests in `connections`, move-ins in
-   `connections.moved_in`.
+Real SMS codes need DLT registration (Part 4), which takes about two weeks. Until
+then, testers can sign in with **email** instead: on the sign-up screen they tap
+**Use email instead**. If they use their work email, they get the
+"Verified at company" badge in the same step. Supabase's built-in email only
+sends to your own team's addresses, so to email codes to anyone you need your
+own sending domain. The same setup also turns on real work email codes and the
+email alerts (new request, request accepted, new message).
+
+1. **Buy a domain** (for example `roomshare.in`) from GoDaddy, Hostinger or
+   Namecheap.
+2. **Create a free Resend account** at https://resend.com. Go to **Domains > Add
+   Domain**, type your domain, and add the records it shows at your domain seller
+   (their "DNS" page). Wait until Resend shows **Verified** (usually under an hour).
+   Then go to **API Keys > Create API Key** and copy the key.
+3. **Send sign-in codes through Resend.** In Supabase go to
+   **Authentication > Emails > SMTP Settings**, switch on **Custom SMTP** and fill in:
+   - Sender email: `hello@yourdomain.in` (your domain), sender name: `Roomshare`
+   - Host: `smtp.resend.com`, port: `465`
+   - Username: `resend`, password: the API key from step 2
+   Press **Save**. Then in **Authentication > Rate Limits** raise
+   **emails sent per hour** to `100`.
+4. **Make the emails show a code** (the app asks for a code, not a link).
+   In **Authentication > Emails > Templates**, open **Magic Link**, replace the
+   message body with the text below, and press **Save**. Do the same for
+   **Confirm signup**.
+   ```
+   <h2>Your Roomshare code</h2>
+   <p>Enter this code in the app: <strong>{{ .Token }}</strong></p>
+   <p>If you did not ask for this, you can ignore this email.</p>
+   ```
+5. **Give the server functions the same key.** In **Edge Functions > Secrets** add
+   `RESEND_API_KEY` (the key from step 2) and `EMAIL_FROM` with the value
+   `Roomshare <hello@yourdomain.in>`. Delete the `DEV_SHOW_CODES` secret, so work
+   email codes are emailed instead of shown on screen.
+
+✅ On https://lively-cassata-94dcd1.netlify.app tap **Get started > Use email
+instead**, type your work email and you get a code by email. When someone sends
+you a request, you get an email too. Anyone can turn emails off in the **Me** tab.
+
+**Then share it.** Send the link to 20 to 100 people moving to Bengaluru. The
+**Invite a friend** button (Me tab, and empty Matches or Chats screens) lets
+testers pass it on. Netlify rebuilds the site a few minutes after every merge.
+
+**Check how the pilot is going.** In Supabase open **SQL Editor > New query**, type
+`select * from pilot_numbers();` and press **Run**. You see the blueprint's launch
+numbers (finished sign-up, verified, mutual accepts within 7 days, move-ins,
+reports) next to their targets.
 
 ---
 
@@ -100,8 +139,9 @@ These need your business details and take time, so start early.
 Commands that start with `npx supabase` need the `login` and `link` commands from the
 end of Part 2 first. You can also add each secret in **Edge Functions > Secrets**.
 
-1. **Real SMS codes (MSG91).** Register your business and your SMS template on the
-   DLT portal (needed for any SMS in India, takes about 2 weeks). Then in MSG91 create
+1. **Real SMS codes (MSG91).** Email sign-in (Part 3) keeps working alongside it.
+   Register your business and your SMS template on the DLT portal (needed for any
+   SMS in India, takes about 2 weeks). Then in MSG91 create
    an OTP/Flow template with a variable named `otp`, for example
    `Your Roomshare code is ##otp##`. Then:
    ```
@@ -111,12 +151,8 @@ end of Part 2 first. You can also add each secret in **Edge Functions > Secrets*
    **HTTPS**, URL `https://ftbmkkskraspugxwnxrc.supabase.co/functions/v1/send-sms`.
    Copy the secret it shows and run
    `npx supabase secrets set SEND_SMS_HOOK_SECRET=...`
-2. **Real work email codes (Resend).** Create a Resend account, add and verify your
-   domain (for example `roomshare.in`), create an API key, then:
-   ```
-   npx supabase secrets set RESEND_API_KEY=... EMAIL_FROM="Roomshare <verify@yourdomain.in>"
-   npx supabase secrets unset DEV_SHOW_CODES
-   ```
+2. **Real work email codes (Resend).** Done in Part 3, steps 1, 2 and 5. Make sure
+   the `DEV_SHOW_CODES` secret is gone before launch.
 3. **Company names (optional).** In **Table Editor > company_domains** add rows like
    `infosys.com` → `Infosys` so badges show the exact company name.
 4. **Handle reports.** Check **Table Editor > reports** daily. To ban someone, open

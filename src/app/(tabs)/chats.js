@@ -6,6 +6,7 @@ import { Screen, H2, Badge, Card, Empty, Err, Loading, Button, Avatar, s as ui }
 import { api } from '../../data';
 import { C } from '../../theme';
 import { moveInDue } from '../../lib/movein';
+import { InviteButton } from '../../components/invite';
 
 
 export default function Chats() {
@@ -30,19 +31,25 @@ export default function Chats() {
         </Card>
       ))}
       {conns.length ? conns.map((c) => (
-        <Pressable key={c.id} accessibilityRole="button" accessibilityLabel={`Chat with ${c.other.name}`} onPress={() => router.push(`/chat/${c.id}`)}>
+        <Pressable key={c.id} accessibilityRole="button" accessibilityLabel={`Chat with ${c.other.name}${c.unread ? ', new message' : ''}`} onPress={() => router.push(`/chat/${c.id}`)}>
           <Card>
             <View style={{ flexDirection: 'row', gap: 12, alignItems: 'center' }}>
               <Avatar p={c.other} />
               <View style={{ flex: 1 }}>
                 <Text style={{ fontSize: 17, fontWeight: '700', color: C.ink }}>{c.other.name}</Text>
-                <Text style={ui.hint} numberOfLines={1}>{c.lastMessage || 'Say hello'}</Text>
+                <Text style={[ui.hint, c.unread && { color: C.ink, fontWeight: '700' }]} numberOfLines={1}>{c.lastMessage || 'Say hello'}</Text>
               </View>
+              {c.unread ? <View accessibilityLabel="New message" style={{ width: 12, height: 12, borderRadius: 6, backgroundColor: C.acc }} /> : null}
               {c.movedIn === true ? <Badge tone="ok">Moved in</Badge> : null}
             </View>
           </Card>
         </Pressable>
-      )) : <Empty>No chats yet. Once someone accepts your request, the chat shows up here.</Empty>}
+      )) : (
+        <>
+          <Empty>No chats yet. Once someone accepts your request, the chat shows up here.</Empty>
+          <View style={[ui.row, { justifyContent: 'center' }]}><InviteButton /></View>
+        </>
+      )}
     </Screen>
   );
 }

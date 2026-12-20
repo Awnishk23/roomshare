@@ -1,8 +1,8 @@
 // Sign-up step 2 (and from the Me tab later): verify your work email for the badge.
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { router, useLocalSearchParams } from 'expo-router';
 import { Text, View } from 'react-native';
-import { Screen, H2, Hint, Field, Button, Err, s as ui } from '../../components/ui';
+import { Screen, H2, Hint, Field, Button, Err, Loading, s as ui } from '../../components/ui';
 import { api } from '../../data';
 import { useApp } from '../../state';
 import { C } from '../../theme';
@@ -17,8 +17,23 @@ export default function WorkEmail() {
   const [demoCode, setDemoCode] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
+  const [checking, setChecking] = useState(!fromMe);
 
   const next = () => (fromMe ? router.back() : router.push('/onboarding/basics'));
+
+  // Signed in with a company email? Then you are already verified: skip this step.
+  useEffect(() => {
+    if (fromMe) return;
+    let live = true;
+    api.verifyWorkFromSignIn()
+      .then((r) => {
+        if (!live) return;
+        if (r.verified) { updateDraft({ verified: true, company: r.company }); router.replace('/onboarding/basics'); }
+        else setChecking(false);
+      })
+      .catch(() => live && setChecking(false));
+    return () => { live = false; };
+  }, [fromMe, updateDraft]);
 
   async function send() {
     setBusy(true); setError('');
@@ -36,6 +51,8 @@ export default function WorkEmail() {
     } catch (e) { setError(e.message); }
     finally { setBusy(false); }
   }
+
+  if (checking) return <Screen><Loading /></Screen>;
 
   return (
     <Screen>
