@@ -5,12 +5,13 @@
 //                                     proves it is yours, so you get the badge straight away
 //
 // Settings (Supabase > Edge Functions > Secrets):
-//   RESEND_API_KEY   your Resend key (https://resend.com)
-//   EMAIL_FROM       e.g. "Roomshare <verify@yourdomain.in>" (a domain you verified in Resend)
+//   SMTP_USER + SMTP_PASS, or RESEND_API_KEY + EMAIL_FROM: how emails are sent
+//                    (see _shared/mail.js)
 //   DEV_SHOW_CODES   set to "true" ONLY while testing: the code is shown in the app
 //                    instead of being emailed. Remove before launch.
 import { serve, json, fail, admin, caller } from '../_shared/server.js';
 import { companyFromEmail } from '../_shared/engine.js';
+import { mailReady, sendMail } from '../_shared/mail.js';
 
 const TEN_MIN = 10 * 60 * 1000;
 
@@ -50,22 +51,13 @@ serve(async (req) => {
 
     if (Deno.env.get('DEV_SHOW_CODES') === 'true') return json({ sent: true, devCode: otp });
 
-    const key = Deno.env.get('RESEND_API_KEY');
-    if (!key) return fail('Work email sending is not set up yet. Skip for now.', 503);
-    const res = await fetch('https://api.resend.com/emails', {
-      method: 'POST',
-      headers: { Authorization: `Bearer ${key}`, 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        from: Deno.env.get('EMAIL_FROM') || 'Roomshare <onboarding@resend.dev>',
-        to: [clean],
-        subject: `Your Roomshare code is ${otp}`,
-        text: `Your Roomshare work email code is ${otp}. It expires in 10 minutes.\n\nIf you did not ask for this, you can ignore this email.`,
-      }),
+    if (!mailReady()) return fail('Work email sending is not set up yet. Skip for now.', 503);
+    const ok = await sendMail({
+      to: clean,
+      subject: `Your Roomshare code is ${otp}`,
+      text: `Your Roomshare work email code is ${otp}. It expires in 10 minutes.\n\nIf you did not ask for this, you can ignore this email.`,
     });
-    if (!res.ok) {
-      console.error('Resend error', res.status, await res.text());
-      return fail('We could not send the email. Check the address and try again.', 502);
-    }
+    if (!ok) return fail('We could not send the email. Check the address and try again.', 502);
     return json({ sent: true });
   }
 
