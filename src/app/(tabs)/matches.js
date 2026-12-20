@@ -4,6 +4,7 @@ import { router, useFocusEffect } from 'expo-router';
 import { FlatList, RefreshControl, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { H2, Hint, Button, Empty, Err, Loading, Label, Chips, s as ui } from '../../components/ui';
+import { InviteButton } from '../../components/invite';
 import { MatchCard, STATUS_TEXT } from '../../components/profile';
 import { AREAS, HOUSING } from '../../lib/engine';
 import { api, IS_DEMO } from '../../data';
@@ -74,9 +75,12 @@ export default function Matches() {
           ListHeaderComponent={header}
           refreshControl={<RefreshControl refreshing={refreshing} onRefresh={async () => { setRefreshing(true); await load(); setRefreshing(false); }} />}
           ListEmptyComponent={
-            <Empty>{data.hidden ? 'Your profile is hidden, so matching is paused. Turn it back on from the Me tab.'
-              : all.length ? 'No one matches these filters. Try widening them.'
-              : 'No matches yet. As more people join, they will show up here. Check that your budget, dates and dealbreakers are not too strict.'}</Empty>
+            <View>
+              <Empty>{data.hidden ? 'Your profile is hidden, so matching is paused. Turn it back on from the Me tab.'
+                : all.length ? 'No one matches these filters. Try widening them.'
+                : 'No matches yet. As more people join, they will show up here. Check that your budget, dates and dealbreakers are not too strict, and invite friends who are moving too.'}</Empty>
+              {data.hidden || all.length ? null : <View style={[ui.row, { justifyContent: 'center' }]}><InviteButton /></View>}
+            </View>
           }
           renderItem={({ item }) => {
             const c = conns[item.profile.id];

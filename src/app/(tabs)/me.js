@@ -5,6 +5,7 @@ import { Text, View } from 'react-native';
 import { Screen, H2, H3, Hint, Button, Card, Dialog, Err, Loading, P, Toggle, s as ui } from '../../components/ui';
 import { ProfileCard } from '../../components/profile';
 import { api, IS_DEMO } from '../../data';
+import { InviteButton } from '../../components/invite';
 import { useApp } from '../../state';
 import { C } from '../../theme';
 
@@ -55,6 +56,8 @@ export default function Me() {
         <Toggle title="Women-only mode" value={me.womenOnly} disabled={!me.verified} onChange={(v) => change({ womenOnly: v })}
           hint={`See and be seen only by verified women.${me.verified ? '' : ' Verify your work email to turn this on.'}`} />
       ) : null}
+      <Toggle title="Email alerts" hint="Get an email when someone is interested in you, accepts your request or messages you."
+        value={me.emailAlerts !== false} onChange={(v) => change({ emailAlerts: v })} />
       <Toggle title="Hide my profile" hint="Pause matching without deleting anything." value={me.status === 'hidden'} onChange={(v) => change({ status: v ? 'hidden' : 'active' })} />
       <View style={{ paddingVertical: 14, borderBottomWidth: 1, borderBottomColor: C.line }}>
         <Text style={{ fontWeight: '700', color: C.ink, fontSize: 16 }}>Safety tips</Text>
@@ -64,6 +67,10 @@ export default function Me() {
         <Button small kind="ghost" title="Sign out" onPress={signOut} />
         <Button small kind="ghost" title="Delete my account" onPress={() => setConfirm(true)} />
       </View>
+
+      <H3 style={{ marginTop: 24 }}>Bring your friends</H3>
+      <Hint>The more people moving to Bengaluru join, the better everyone's matches get.</Hint>
+      <View style={ui.row}><InviteButton kind="primary" /></View>
 
       <H3 style={{ marginTop: 24 }}>Your activity</H3>
       <Card style={{ flexDirection: 'row', justifyContent: 'space-around' }}>

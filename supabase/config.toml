@@ -16,3 +16,8 @@ verify_jwt = false
 # Called by Supabase Auth itself (signed with SEND_SMS_HOOK_SECRET), not by the app.
 [functions.send-sms]
 verify_jwt = false
+
+# Called by the database when there is something to email about. It loads and
+# checks the rows itself, so it needs no sign-in.
+[functions.notify]
+verify_jwt = false

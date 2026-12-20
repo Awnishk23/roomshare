@@ -51,13 +51,32 @@ export async function init() {
 }
 export async function sendPhoneCode(phone) {
   await load(); await wait();
-  S.phone = phone; S.phoneCode = newCode(); save();
+  S.phone = phone; S.loginEmail = ''; S.phoneCode = newCode(); save();
   return { demoCode: S.phoneCode };
 }
 export async function verifyPhoneCode(phone, code) {
   await load(); await wait();
   if (phone !== S.phone || code !== S.phoneCode) throw new Error('That code does not match. Use the demo code shown.');
   S.signedIn = true; save();
+}
+export async function sendEmailCode(email) {
+  await load(); await wait();
+  const e = email.trim().toLowerCase();
+  if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(e)) throw new Error('Enter a valid email address.');
+  S.loginEmail = e; S.phone = ''; S.phoneCode = newCode(); save();
+  return { demoCode: S.phoneCode };
+}
+export async function verifyEmailCode(email, code) {
+  await load(); await wait();
+  if (email.trim().toLowerCase() !== S.loginEmail || code !== S.phoneCode) throw new Error('That code does not match. Use the demo code shown.');
+  S.signedIn = true; save();
+}
+export async function verifyWorkFromSignIn() {
+  await load();
+  const r = S.loginEmail ? companyFromEmail(S.loginEmail) : { ok: false };
+  if (!r.ok) return { verified: false, company: '' };
+  S.verified = true; S.company = r.company; S.email = S.loginEmail; save();
+  return { verified: true, company: r.company };
 }
 export async function sendWorkEmailCode(email) {
   await load(); await wait();
@@ -79,7 +98,7 @@ export async function getVerification() { await load(); return { verified: S.ver
 export async function signOut() { await load(); S.signedIn = false; save(); }
 
 // ---------- your profile ----------
-export async function getMe() { await load(); return S.me ? { ...S.me, verified: S.verified, company: S.company } : null; }
+export async function getMe() { await load(); return S.me ? { emailAlerts: true, ...S.me, verified: S.verified, company: S.company, hasPhone: !!S.phone } : null; }
 export async function saveMe(p) {
   await load(); await wait();
   const first = !S.me;
@@ -127,7 +146,9 @@ export async function getConnections() {
     .map((c) => {
       const p = byId(c.id);
       const last = c.msgs[c.msgs.length - 1];
-      return { id: c.id, other: p, match: strip(match(me(), p)), status: c.status, mine: c.mine, createdAt: c.createdAt, acceptedAt: c.acceptedAt, movedIn: c.movedIn ?? null, lastMessage: last ? last.body : '' };
+      const fromThem = [...c.msgs].reverse().find((m) => !m.mine && !m.system);
+      return { id: c.id, other: p, match: strip(match(me(), p)), status: c.status, mine: c.mine, createdAt: c.createdAt, acceptedAt: c.acceptedAt, movedIn: c.movedIn ?? null, lastMessage: last ? last.body : '',
+        unread: !!fromThem && (!c.readAt || fromThem.at > c.readAt) };
     })
     .sort((a, b) => (b.createdAt || '').localeCompare(a.createdAt || ''));
 }
@@ -168,7 +189,16 @@ export function subscribeMessages(connId, f) {
   return () => { msgListeners[connId] = msgListeners[connId].filter((x) => x !== f); };
 }
 export function subscribeConnections(f) { connListeners.add(f); return () => connListeners.delete(f); }
-export async function shareNumber(connId) { await load(); pushMsg(connId, { mine: true, body: `My number is +91 ${S.phone}` }); }
+export async function markRead(connId) {
+  await load();
+  const c = S.conns[connId]; if (!c) return;
+  c.readAt = new Date().toISOString(); save(); emitConns();
+}
+export async function shareNumber(connId) {
+  await load();
+  if (!S.phone) throw new Error('You signed in with email, so there is no number to share. Type it in the chat if you want to.');
+  pushMsg(connId, { mine: true, body: `My number is +91 ${S.phone}` });
+}
 export async function setMovedIn(connId, moved) { await load(); S.conns[connId].movedIn = moved; save(); emitConns(); }
 
 // ---------- safety ----------

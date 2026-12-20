@@ -23,4 +23,5 @@ export function basicsError(p) {
   return '';
 }
 
+export const isEmail = (e) => /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(e.trim());
 export const isIndianMobile = (n) => /^[6-9]\d{9}$/.test(n);

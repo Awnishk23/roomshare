@@ -6,7 +6,7 @@ import { IS_DEMO } from '../data';
 import { useApp } from '../state';
 import { C } from '../theme';
 
-const STEPS = ['Verify your phone and work email', 'Answer 12 lifestyle questions in about 5 minutes', 'See ranked matches with a score and reasons', 'Chat once you both tap Interested'];
+const STEPS = ['Sign in with your phone or email, then verify your work email', 'Answer 12 lifestyle questions in about 5 minutes', 'See ranked matches with a score and reasons', 'Chat once you both tap Interested'];
 
 export default function Welcome() {
   const { startSignup } = useApp();

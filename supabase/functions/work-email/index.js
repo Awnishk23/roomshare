@@ -1,6 +1,8 @@
 // POST /functions/v1/work-email
 // { action: 'send', email }        -> emails a 6-digit code to a work address
 // { action: 'verify', email, code } -> checks it and gives the "Verified at <Company>" badge
+// { action: 'from-sign-in' }        -> if you signed in with a company email, that already
+//                                     proves it is yours, so you get the badge straight away
 //
 // Settings (Supabase > Edge Functions > Secrets):
 //   RESEND_API_KEY   your Resend key (https://resend.com)
@@ -22,6 +24,14 @@ serve(async (req) => {
   const user = await caller(req, db);
   if (!user) return fail('Please sign in again.', 401);
   const { action, email = '', code = '' } = await req.json().catch(() => ({}));
+
+  if (action === 'from-sign-in') {
+    const signedInWith = String(user.email || '').toLowerCase();
+    const c = companyFromEmail(signedInWith);
+    if (!signedInWith || !user.email_confirmed_at || !c.ok) return json({ verified: false });
+    return json({ verified: true, company: await markVerified(db, user.id, signedInWith, c) });
+  }
+
   const clean = String(email).trim().toLowerCase();
   const company = companyFromEmail(clean);
   if (!company.ok) return fail(company.reason + (company.free ? '. Use your company email, or skip for now.' : '.'));
@@ -68,16 +78,22 @@ serve(async (req) => {
       await db.from('email_codes').update({ attempts: row.attempts + 1 }).eq('user_id', user.id);
       return fail('That code does not match.');
     }
-    const { data: known } = await db.from('company_domains').select('company_name').eq('domain', company.domain).maybeSingle();
-    const companyName = known?.company_name || company.company;
-    const { error } = await db.from('work_verifications').upsert({
-      user_id: user.id, work_email: clean, company_name: companyName, domain: company.domain,
-      verified_at: new Date().toISOString(),
-    });
-    if (error) throw error;
+    const companyName = await markVerified(db, user.id, clean, company);
     await db.from('email_codes').delete().eq('user_id', user.id);
     return json({ verified: true, company: companyName });
   }
 
   return fail('Unknown action');
 });
+
+// Saves the "Verified at <Company>" badge and returns the company name shown.
+async function markVerified(db, userId, email, company) {
+  const { data: known } = await db.from('company_domains').select('company_name').eq('domain', company.domain).maybeSingle();
+  const companyName = known?.company_name || company.company;
+  const { error } = await db.from('work_verifications').upsert({
+    user_id: userId, work_email: email, company_name: companyName, domain: company.domain,
+    verified_at: new Date().toISOString(),
+  });
+  if (error) throw error;
+  return companyName;
+}

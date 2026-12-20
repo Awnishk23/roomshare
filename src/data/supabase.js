@@ -58,6 +58,24 @@ export async function verifyPhoneCode(phone, code) {
   if (error) throw new Error(/expired|invalid/i.test(error.message) ? 'That code does not match or has expired.' : friendly(error));
 }
 
+// Email sign-in (used while SMS codes are not set up yet, and by people who prefer it).
+export async function sendEmailCode(email) {
+  const { error } = await supabase.auth.signInWithOtp({ email: email.trim().toLowerCase(), options: { shouldCreateUser: true } });
+  if (error) throw new Error(/rate|seconds/i.test(error.message) ? 'Please wait a minute before asking for another code.' : friendly(error));
+  return {};
+}
+
+export async function verifyEmailCode(email, code) {
+  const { error } = await supabase.auth.verifyOtp({ email: email.trim().toLowerCase(), token: code, type: 'email' });
+  if (error) throw new Error(/expired|invalid/i.test(error.message) ? 'That code does not match or has expired.' : friendly(error));
+}
+
+// If you signed in with a company email, you get the work badge without a second code.
+export async function verifyWorkFromSignIn() {
+  const r = await fn('work-email', { action: 'from-sign-in' });
+  return { verified: !!r.verified, company: r.company || '' };
+}
+
 export async function sendWorkEmailCode(email) {
   const r = await fn('work-email', { action: 'send', email });
   return { demoCode: r.devCode };
@@ -73,6 +91,8 @@ export async function signOut() { await supabase.auth.signOut(); }
 // ---------- your profile ----------
 export async function getMe() {
   const id = await uid();
+  const { data: s } = await supabase.auth.getSession();
+  const hasPhone = !!s.session?.user?.phone;
   const [u, pref, ans, ver] = await Promise.all([
     supabase.from('users').select('*').eq('id', id).maybeSingle(),
     supabase.from('preferences').select('*').eq('user_id', id).maybeSingle(),
@@ -88,7 +108,7 @@ export async function getMe() {
     city: user.city, role: user.role || '', bio: user.bio || '', interests: user.interests, status: user.status,
     verified: !!v?.verified_at, company: v?.verified_at ? v.company_name : '',
     areas: p.areas, budget: p.budget_band, moveIn: p.move_in_date, housing: p.housing_status, genderPref: p.gender_pref,
-    womenOnly: p.women_only, a, imp,
+    womenOnly: p.women_only, a, imp, emailAlerts: user.email_alerts !== false, hasPhone,
   };
 }
 
@@ -104,9 +124,9 @@ export async function saveMe(p) {
   const user = data.session?.user;
   if (!user) throw new Error('Please sign in again.');
   must(await supabase.from('users').upsert({
-    id: user.id, phone: user.phone, name: p.name.trim(), gender: p.gender, age_range: p.age, hometown: p.hometown,
+    id: user.id, phone: user.phone || null, name: p.name.trim(), gender: p.gender, age_range: p.age, hometown: p.hometown,
     languages: p.langs, city: p.city, role: p.role.trim(), bio: p.bio.trim(), interests: p.interests,
-    status: p.status === 'hidden' ? 'hidden' : 'active',
+    status: p.status === 'hidden' ? 'hidden' : 'active', email_alerts: p.emailAlerts !== false,
   }));
   must(await supabase.from('preferences').upsert({
     user_id: user.id, areas: p.areas, budget_band: p.budget, move_in_date: p.moveIn, housing_status: p.housing,
@@ -146,10 +166,17 @@ export async function getConnections() {
   const others = [...new Set(rows.map((c) => (c.from_user === me ? c.to_user : c.from_user)))];
   const people = await getPeople(others);
   const accepted = rows.filter((c) => c.status === 'accepted').map((c) => c.id);
-  const last = {};
+  const last = {}, lastFromThem = {}, readAt = {};
   if (accepted.length) {
-    const msgs = must(await supabase.from('messages').select('connection_id, body, sent_at').in('connection_id', accepted).order('sent_at', { ascending: false }).limit(500));
-    for (const m of msgs) last[m.connection_id] ||= m.body;
+    const [msgs, reads] = await Promise.all([
+      supabase.from('messages').select('connection_id, sender_id, is_system, body, sent_at').in('connection_id', accepted).order('sent_at', { ascending: false }).limit(500),
+      supabase.from('chat_reads').select('connection_id, last_read_at').eq('user_id', me),
+    ]);
+    for (const m of must(msgs)) {
+      last[m.connection_id] ||= m.body;
+      if (!m.is_system && m.sender_id !== me) lastFromThem[m.connection_id] ||= m.sent_at;
+    }
+    for (const r of must(reads)) readAt[r.connection_id] = r.last_read_at;
   }
   return rows.flatMap((c) => {
     const mine = c.from_user === me;
@@ -158,7 +185,8 @@ export async function getConnections() {
     if (!person) return []; // blocked or deleted
     const status = c.status === 'accepted' ? 'accepted' : c.status === 'declined' ? (mine ? 'declined' : null) : mine ? 'sent' : 'incoming';
     if (!status) return [];
-    return [{ id: String(c.id), other: person.profile, match: person.match, status, mine, createdAt: c.created_at, acceptedAt: c.accepted_at, movedIn: c.moved_in, lastMessage: last[c.id] || '' }];
+    return [{ id: String(c.id), other: person.profile, match: person.match, status, mine, createdAt: c.created_at, acceptedAt: c.accepted_at, movedIn: c.moved_in, lastMessage: last[c.id] || '',
+      unread: !!lastFromThem[c.id] && (!readAt[c.id] || new Date(lastFromThem[c.id]) > new Date(readAt[c.id])) }];
   });
 }
 
@@ -202,14 +230,24 @@ export function subscribeMessages(connId, onMessage) {
   return () => supabase.removeChannel(ch);
 }
 
+// Reading a chat changes nothing other people see, so it is announced only on this device.
+const localListeners = new Set();
+
+export async function markRead(connId) {
+  const me = await uid();
+  must(await supabase.from('chat_reads').upsert({ user_id: me, connection_id: Number(connId), last_read_at: new Date().toISOString() }));
+  localListeners.forEach((f) => f());
+}
+
 // Calls onChange whenever a request or chat changes. Returns a stop function.
 export function subscribeConnections(onChange) {
+  localListeners.add(onChange);
   const ch = supabase
     .channel(channelName('connections'))
     .on('postgres_changes', { event: '*', schema: 'public', table: 'connections' }, () => onChange())
     .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'messages' }, () => onChange())
     .subscribe();
-  return () => supabase.removeChannel(ch);
+  return () => { localListeners.delete(onChange); supabase.removeChannel(ch); };
 }
 
 export async function shareNumber(connId) { must(await supabase.rpc('share_my_number', { conn_id: Number(connId) })); }

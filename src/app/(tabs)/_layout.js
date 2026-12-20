@@ -17,11 +17,16 @@ function DemoTag() {
 
 export default function TabsLayout() {
   const [incoming, setIncoming] = useState(0);
+  const [unread, setUnread] = useState(0);
 
-  // Keep the Requests badge up to date.
+  // Keep the Requests and Chats badges up to date.
   useEffect(() => {
     let live = true;
-    const refresh = () => api.getConnections().then((cs) => live && setIncoming(cs.filter((c) => c.status === 'incoming').length)).catch(() => {});
+    const refresh = () => api.getConnections().then((cs) => {
+      if (!live) return;
+      setIncoming(cs.filter((c) => c.status === 'incoming').length);
+      setUnread(cs.filter((c) => c.status === 'accepted' && c.unread).length);
+    }).catch(() => {});
     refresh();
     const stop = api.subscribeConnections(refresh);
     return () => { live = false; stop(); };
@@ -45,7 +50,7 @@ export default function TabsLayout() {
     >
       <Tabs.Screen name="matches" options={{ title: 'Matches', tabBarIcon: ({ color }) => <Icon glyph="♥" color={color} /> }} />
       <Tabs.Screen name="requests" options={{ title: 'Requests', tabBarBadge: incoming || undefined, tabBarIcon: ({ color }) => <Icon glyph="✉" color={color} /> }} />
-      <Tabs.Screen name="chats" options={{ title: 'Chats', tabBarIcon: ({ color }) => <Icon glyph="💬" color={color} /> }} />
+      <Tabs.Screen name="chats" options={{ title: 'Chats', tabBarBadge: unread || undefined, tabBarIcon: ({ color }) => <Icon glyph="💬" color={color} /> }} />
       <Tabs.Screen name="me" options={{ title: 'Me', tabBarIcon: ({ color }) => <Icon glyph="●" color={color} /> }} />
     </Tabs>
   );
