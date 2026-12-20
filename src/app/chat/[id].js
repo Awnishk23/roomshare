@@ -1,0 +1,115 @@
+// One-to-one chat. Opens only after both people said Interested.
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { router, Stack, useLocalSearchParams } from 'expo-router';
+import { FlatList, KeyboardAvoidingView, Platform, Text, TextInput, View } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
+import { Button, Err, Loading, Card, s as ui } from '../../components/ui';
+import { useSafety } from '../../components/safety';
+import { api, IS_DEMO } from '../../data';
+import { moveInDue } from '../../lib/movein';
+import { C } from '../../theme';
+
+export default function Chat() {
+  const { id } = useLocalSearchParams();
+  const [conn, setConn] = useState(null);
+  const [msgs, setMsgs] = useState([]);
+  const [draft, setDraft] = useState('');
+  const [error, setError] = useState('');
+  const [sharing, setSharing] = useState(false);
+  const list = useRef(null);
+
+  const loadConn = useCallback(async () => {
+    const cs = await api.getConnections();
+    const c = cs.find((x) => x.id === String(id) && x.status === 'accepted');
+    if (!c) { router.back(); return; }
+    setConn(c);
+  }, [id]);
+
+  useEffect(() => {
+    let live = true;
+    loadConn().catch((e) => setError(e.message));
+    api.getMessages(id).then((m) => live && setMsgs(m)).catch((e) => setError(e.message));
+    const stopMsgs = api.subscribeMessages(id, (m) => setMsgs((prev) => (prev.some((x) => x.id === m.id) ? prev : [...prev, m])));
+    const stopConns = api.subscribeConnections(() => loadConn().catch(() => {}));
+    return () => { live = false; stopMsgs(); stopConns(); };
+  }, [id, loadConn]);
+
+  const safety = useSafety(conn?.other, { onBlocked: () => router.back() });
+
+  async function send() {
+    const t = draft.trim();
+    if (!t) return;
+    setDraft(''); setError('');
+    try { await api.sendMessage(id, t); } catch (e) { setError(e.message); setDraft(t); }
+  }
+  async function share() {
+    setSharing(true);
+    try { await api.shareNumber(id); } catch (e) { setError(e.message); } finally { setSharing(false); }
+  }
+
+  if (!conn) return <View style={{ padding: 16 }}>{error ? <Err>{error}</Err> : <Loading />}</View>;
+  const shared = msgs.some((m) => m.mine && m.body.startsWith('My number is'));
+
+  const header = (
+    <View>
+      <View style={[ui.row, { marginTop: 0 }]}>
+        <Button small kind="ghost" title={shared ? 'Number shared' : 'Share my number'} disabled={shared} busy={sharing} onPress={share} />
+        <Button small kind="ghost" title="Profile" onPress={() => router.push(`/person/${conn.other.id}`)} />
+        {safety.buttons}
+      </View>
+      <Card style={{ backgroundColor: C.soft, marginTop: 14 }}>
+        <Text style={ui.p}><Text style={{ fontWeight: '700' }}>Before you meet: </Text>video call first, meet in a public place, and never pay a deposit before seeing the flat.</Text>
+      </Card>
+      {moveInDue(conn) ? (
+        <Card>
+          <Text style={{ fontWeight: '700', fontSize: 16, color: C.ink }}>Did you move in together?</Text>
+          <Text style={ui.hint}>{IS_DEMO ? 'The real app asks this 14 days after you connect. ' : ''}Your answer helps us improve matching.</Text>
+          <View style={ui.row}><Button small title="Answer" onPress={() => router.push(`/move-in/${conn.id}`)} /></View>
+        </Card>
+      ) : null}
+      {IS_DEMO ? <Text style={[ui.hint, { marginBottom: 8 }]}>Replies in this demo are scripted.</Text> : null}
+    </View>
+  );
+
+  return (
+    <SafeAreaView style={ui.screen} edges={['bottom']}>
+      <Stack.Screen options={{ title: conn.other.name }} />
+      <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined} keyboardVerticalOffset={90}>
+        <View style={[ui.wrap, { flex: 1 }]}>
+          <FlatList
+            ref={list}
+            data={msgs}
+            keyExtractor={(m) => m.id}
+            ListHeaderComponent={header}
+            contentContainerStyle={{ padding: 16, gap: 8 }}
+            onContentSizeChange={() => list.current?.scrollToEnd({ animated: true })}
+            renderItem={({ item: m }) => (
+              <View style={[
+                { maxWidth: '80%', paddingHorizontal: 14, paddingVertical: 9, borderRadius: 16 },
+                m.system ? { alignSelf: 'center', backgroundColor: 'transparent' } : m.mine ? { alignSelf: 'flex-end', backgroundColor: C.ink } : { alignSelf: 'flex-start', backgroundColor: '#f1ede6' },
+              ]}>
+                <Text style={[{ fontSize: 15, lineHeight: 21 }, m.system ? { color: C.mute, fontSize: 13, textAlign: 'center' } : { color: m.mine ? '#fff' : C.ink }]}>{m.body}</Text>
+              </View>
+            )}
+          />
+          <Err>{error}</Err>
+          <View style={{ flexDirection: 'row', gap: 8, padding: 12, borderTopWidth: 1, borderTopColor: C.line }}>
+            <TextInput
+              value={draft}
+              onChangeText={(t) => setDraft(t.slice(0, 2000))}
+              placeholder={`Message ${conn.other.name}`}
+              placeholderTextColor="#9a948a"
+              accessibilityLabel="Message"
+              onSubmitEditing={send}
+              submitBehavior="submit"
+              returnKeyType="send"
+              style={[ui.input, { flex: 1 }]}
+            />
+            <Button title="Send" onPress={send} disabled={!draft.trim()} />
+          </View>
+        </View>
+      </KeyboardAvoidingView>
+      {safety.dialogs}
+    </SafeAreaView>
+  );
+}

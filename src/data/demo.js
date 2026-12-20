@@ -1,0 +1,176 @@
+// Demo mode: works with no accounts or keys. Everyone else is a sample profile,
+// codes are shown on screen, replies are scripted and your data stays on this device.
+// Has exactly the same functions as supabase.js, so screens don't care which is used.
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import { match, rankMatches, companyFromEmail } from '../lib/engine';
+import { samples } from './samples';
+import { blankProfile, today } from './profile';
+
+const KEY = 'roomshare-demo-v2';
+const SAMPLES = samples(today());
+const byId = (id) => SAMPLES.find((p) => p.id === id);
+const REPLIES = [
+  'Hi! Nice to meet you. When are you planning to move in?',
+  'Sounds good. I mostly look around the areas on my profile, but I am flexible.',
+  'Would a quick video call this weekend work for you?',
+  'Great. Let us also agree on rent split and deposit before visiting flats.',
+  'Perfect, talk soon!',
+];
+const wait = (ms = 250) => new Promise((r) => setTimeout(r, ms));
+const newCode = () => String(100000 + Math.floor(Math.random() * 899999));
+
+let S = null;
+const fresh = () => ({ signedIn: false, phone: '', phoneCode: '', email: '', emailCode: '', verified: false, company: '', me: null, conns: {}, blocked: [], reports: [], seeded: false });
+async function load() {
+  if (S) return S;
+  try { const t = await AsyncStorage.getItem(KEY); S = t ? { ...fresh(), ...JSON.parse(t) } : fresh(); } catch { S = fresh(); }
+  return S;
+}
+const save = () => AsyncStorage.setItem(KEY, JSON.stringify(S)).catch(() => {});
+
+// live updates
+const msgListeners = {}; const connListeners = new Set();
+const emitConns = () => connListeners.forEach((f) => f());
+function pushMsg(connId, m) {
+  const c = S.conns[connId]; if (!c) return;
+  const msg = { id: String(Date.now()) + Math.random().toString(36).slice(2, 6), at: new Date().toISOString(), ...m };
+  c.msgs.push(msg); save();
+  (msgListeners[connId] || []).forEach((f) => f(msg));
+  emitConns();
+}
+function openChat(connId) {
+  const c = S.conns[connId];
+  c.status = 'accepted'; c.acceptedAt = new Date().toISOString();
+  pushMsg(connId, { system: true, body: 'You both said Interested. Chat is open.' });
+}
+
+// ---------- sign in ----------
+export async function init() {
+  await load();
+  return { signedIn: S.signedIn, profileDone: !!S.me };
+}
+export async function sendPhoneCode(phone) {
+  await load(); await wait();
+  S.phone = phone; S.phoneCode = newCode(); save();
+  return { demoCode: S.phoneCode };
+}
+export async function verifyPhoneCode(phone, code) {
+  await load(); await wait();
+  if (phone !== S.phone || code !== S.phoneCode) throw new Error('That code does not match. Use the demo code shown.');
+  S.signedIn = true; save();
+}
+export async function sendWorkEmailCode(email) {
+  await load(); await wait();
+  const r = companyFromEmail(email);
+  if (!r.ok) throw new Error(r.reason + (r.free ? '. Use your company email, or skip for now.' : '.'));
+  S.email = email.trim().toLowerCase(); S.emailCode = newCode(); save();
+  return { demoCode: S.emailCode };
+}
+export async function verifyWorkEmailCode(email, code) {
+  await load(); await wait();
+  if (email.trim().toLowerCase() !== S.email || code !== S.emailCode) throw new Error('That code does not match. Use the demo code shown.');
+  const r = companyFromEmail(email);
+  S.verified = true; S.company = r.company;
+  if (S.me) { S.me.verified = true; S.me.company = r.company; }
+  save();
+  return { company: r.company };
+}
+export async function getVerification() { await load(); return { verified: S.verified, company: S.company }; }
+export async function signOut() { await load(); S.signedIn = false; save(); }
+
+// ---------- your profile ----------
+export async function getMe() { await load(); return S.me ? { ...S.me, verified: S.verified, company: S.company } : null; }
+export async function saveMe(p) {
+  await load(); await wait();
+  const first = !S.me;
+  S.me = { ...blankProfile(), ...p, id: 'me', verified: S.verified, company: S.company };
+  if (!(S.me.gender === 0 && S.verified)) S.me.womenOnly = false;
+  if (first) seedIncoming();
+  save();
+}
+export async function deleteAccount() { await AsyncStorage.removeItem(KEY); S = fresh(); }
+
+// Two sample people "send you a request" after you finish signing up, so you can try accepting.
+function seedIncoming() {
+  if (S.seeded) return;
+  S.seeded = true;
+  const ms = rankMatches(S.me, SAMPLES).filter((m) => !S.conns[m.id]);
+  [ms[2], ms[5]].filter(Boolean).forEach((m) => {
+    S.conns[m.id] = { id: m.id, status: 'incoming', mine: false, msgs: [], createdAt: new Date().toISOString() };
+  });
+}
+
+// ---------- matches ----------
+const visible = () => SAMPLES.filter((p) => !S.blocked.includes(p.id));
+const me = () => ({ ...S.me, verified: S.verified, company: S.company });
+const strip = (m) => ({ score: m.score, reasons: m.reasons, differ: m.differ, sims: m.sims, blocked: m.blocked });
+
+export async function getMatches() {
+  await load(); await wait(150);
+  if (!S.me) return { matches: [], hidden: false };
+  if (S.me.status === 'hidden') return { matches: [], hidden: true };
+  return { matches: rankMatches(me(), visible()).map((m) => ({ profile: byId(m.id), match: strip(m) })), hidden: false };
+}
+export async function getPerson(id) {
+  await load();
+  const p = byId(id);
+  if (!p || S.blocked.includes(id) || !S.me) return null;
+  return { profile: p, match: strip(match(me(), p)) };
+}
+
+// ---------- requests and chats ----------
+export async function getConnections() {
+  await load();
+  if (!S.me) return [];
+  return Object.values(S.conns)
+    .filter((c) => !S.blocked.includes(c.id))
+    .map((c) => {
+      const p = byId(c.id);
+      const last = c.msgs[c.msgs.length - 1];
+      return { id: c.id, other: p, match: strip(match(me(), p)), status: c.status, mine: c.mine, createdAt: c.createdAt, acceptedAt: c.acceptedAt, movedIn: c.movedIn ?? null, lastMessage: last ? last.body : '' };
+    })
+    .sort((a, b) => (b.createdAt || '').localeCompare(a.createdAt || ''));
+}
+
+export async function sendInterest(personId) {
+  await load();
+  const existing = S.conns[personId];
+  if (existing?.status === 'incoming') { openChat(personId); return { id: personId, status: 'accepted' }; }
+  if (existing) return { id: personId, status: existing.status };
+  S.conns[personId] = { id: personId, status: 'sent', mine: true, msgs: [], createdAt: new Date().toISOString() };
+  save(); emitConns();
+  // Most sample people accept after a moment, so you can try the chat.
+  const m = match(me(), byId(personId));
+  if (m.score >= 68 || personId.charCodeAt(personId.length - 1) % 3) {
+    setTimeout(() => {
+      const c = S.conns[personId]; if (!c || c.status !== 'sent') return;
+      openChat(personId);
+      pushMsg(personId, { mine: false, body: `Hi, I'm ${byId(personId).name}! Your profile looks like a good fit.` });
+    }, 1800);
+  }
+  return { id: personId, status: 'sent' };
+}
+export async function respond(connId, accept) {
+  await load();
+  const c = S.conns[connId]; if (!c) throw new Error('Request not found');
+  if (accept) openChat(connId); else { c.status = 'declined'; delete S.conns[connId]; save(); emitConns(); }
+}
+export async function getMessages(connId) { await load(); return [...(S.conns[connId]?.msgs || [])]; }
+export async function sendMessage(connId, body) {
+  await load();
+  const c = S.conns[connId]; if (!c || c.status !== 'accepted') throw new Error('Chat not open');
+  pushMsg(connId, { mine: true, body });
+  const n = c.msgs.filter((m) => m.mine && !m.system).length - 1;
+  if (n < REPLIES.length) setTimeout(() => pushMsg(connId, { mine: false, body: REPLIES[n] }), 1200);
+}
+export function subscribeMessages(connId, f) {
+  (msgListeners[connId] ||= []).push(f);
+  return () => { msgListeners[connId] = msgListeners[connId].filter((x) => x !== f); };
+}
+export function subscribeConnections(f) { connListeners.add(f); return () => connListeners.delete(f); }
+export async function shareNumber(connId) { await load(); pushMsg(connId, { mine: true, body: `My number is +91 ${S.phone}` }); }
+export async function setMovedIn(connId, moved) { await load(); S.conns[connId].movedIn = moved; save(); emitConns(); }
+
+// ---------- safety ----------
+export async function report(personId, reason) { await load(); S.reports.push({ personId, reason, at: new Date().toISOString() }); save(); }
+export async function block(personId) { await load(); S.blocked.push(personId); delete S.conns[personId]; save(); emitConns(); }

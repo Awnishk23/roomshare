@@ -1,0 +1,87 @@
+// Me tab: your profile, settings and safety, and your activity.
+import { useCallback, useState } from 'react';
+import { router, useFocusEffect } from 'expo-router';
+import { Text, View } from 'react-native';
+import { Screen, H2, H3, Hint, Button, Card, Dialog, Err, Loading, P, Toggle, s as ui } from '../../components/ui';
+import { ProfileCard } from '../../components/profile';
+import { api, IS_DEMO } from '../../data';
+import { useApp } from '../../state';
+import { C } from '../../theme';
+
+export default function Me() {
+  const { me, setMe, reloadMe, startEditing } = useApp();
+  const [stats, setStats] = useState({ sent: 0, mutual: 0, moved: 0 });
+  const [error, setError] = useState('');
+  const [confirm, setConfirm] = useState(false);
+  const [busy, setBusy] = useState(false);
+
+  useFocusEffect(useCallback(() => {
+    reloadMe().catch((e) => setError(e.message));
+    api.getConnections().then((cs) => setStats({
+      sent: cs.filter((c) => c.mine).length,
+      mutual: cs.filter((c) => c.status === 'accepted').length,
+      moved: cs.filter((c) => c.movedIn === true).length,
+    })).catch(() => {});
+  }, [reloadMe]));
+
+  if (!me) return <Screen>{error ? <Err>{error}</Err> : <Loading />}</Screen>;
+
+  async function change(patch) {
+    setError('');
+    const next = { ...me, ...patch };
+    setMe(next);
+    try { await api.saveMe(next); await reloadMe(); } catch (e) { setError(e.message); await reloadMe(); }
+  }
+  async function signOut() { await api.signOut(); setMe(null); router.replace('/welcome'); }
+  async function del() {
+    setBusy(true);
+    try { await api.deleteAccount(); setMe(null); setConfirm(false); router.replace('/welcome'); }
+    catch (e) { setError(e.message); setBusy(false); }
+  }
+
+  return (
+    <Screen>
+      <H2>Me</H2>
+      <ProfileCard p={me} />
+      <View style={[ui.row, { marginTop: 0 }]}>
+        <Button small kind="ghost" title="Edit basics" onPress={() => { startEditing(me); router.push('/onboarding/basics'); }} />
+        <Button small kind="ghost" title="Edit answers" onPress={() => { startEditing(me); router.push('/onboarding/questions'); }} />
+        {me.verified ? null : <Button small title="Verify work email" onPress={() => router.push('/onboarding/work-email?from=me')} />}
+      </View>
+      <Err>{error}</Err>
+
+      <H3 style={{ marginTop: 24 }}>Settings and safety</H3>
+      {me.gender === 0 ? (
+        <Toggle title="Women-only mode" value={me.womenOnly} disabled={!me.verified} onChange={(v) => change({ womenOnly: v })}
+          hint={`See and be seen only by verified women.${me.verified ? '' : ' Verify your work email to turn this on.'}`} />
+      ) : null}
+      <Toggle title="Hide my profile" hint="Pause matching without deleting anything." value={me.status === 'hidden'} onChange={(v) => change({ status: v ? 'hidden' : 'active' })} />
+      <View style={{ paddingVertical: 14, borderBottomWidth: 1, borderBottomColor: C.line }}>
+        <Text style={{ fontWeight: '700', color: C.ink, fontSize: 16 }}>Safety tips</Text>
+        <Hint>Video call first. Meet in public. Never pay a deposit before seeing the flat. Report anyone who asks for money up front.</Hint>
+      </View>
+      <View style={ui.row}>
+        <Button small kind="ghost" title="Sign out" onPress={signOut} />
+        <Button small kind="ghost" title="Delete my account" onPress={() => setConfirm(true)} />
+      </View>
+
+      <H3 style={{ marginTop: 24 }}>Your activity</H3>
+      <Card style={{ flexDirection: 'row', justifyContent: 'space-around' }}>
+        {[['Requests sent', stats.sent], ['Mutual accepts', stats.mutual], ['Move-ins', stats.moved]].map(([l, v]) => (
+          <View key={l} style={{ alignItems: 'center' }}>
+            <Text style={{ fontSize: 26, fontWeight: '800', color: C.ink }}>{v}</Text>
+            <Text style={ui.hint}>{l}</Text>
+          </View>
+        ))}
+      </Card>
+
+      <Dialog visible={confirm} title="Delete all your data?" onClose={() => setConfirm(false)}>
+        <P>Your profile, answers, requests and chats are removed{IS_DEMO ? ' from this device' : ' for good'}. This cannot be undone.</P>
+        <View style={ui.row}>
+          <Button kind="ghost" title="Cancel" onPress={() => setConfirm(false)} />
+          <Button kind="accent" title="Delete everything" busy={busy} onPress={del} />
+        </View>
+      </Dialog>
+    </Screen>
+  );
+}

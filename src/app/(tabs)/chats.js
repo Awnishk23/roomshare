@@ -1,0 +1,48 @@
+// Chats tab: everyone you have connected with.
+import { useCallback, useState } from 'react';
+import { router, useFocusEffect } from 'expo-router';
+import { Pressable, Text, View } from 'react-native';
+import { Screen, H2, Badge, Card, Empty, Err, Loading, Button, Avatar, s as ui } from '../../components/ui';
+import { api } from '../../data';
+import { C } from '../../theme';
+import { moveInDue } from '../../lib/movein';
+
+
+export default function Chats() {
+  const [conns, setConns] = useState(null);
+  const [error, setError] = useState('');
+  const load = useCallback(async () => {
+    try { setConns((await api.getConnections()).filter((c) => c.status === 'accepted')); setError(''); } catch (e) { setError(e.message); }
+  }, []);
+  useFocusEffect(useCallback(() => { load(); return api.subscribeConnections(load); }, [load]));
+
+  if (!conns) return <Screen>{error ? <Err>{error}</Err> : <Loading />}</Screen>;
+  const due = conns.filter(moveInDue);
+
+  return (
+    <Screen>
+      <H2>Chats</H2>
+      <Err>{error}</Err>
+      {due.map((c) => (
+        <Card key={'due' + c.id} style={{ backgroundColor: C.soft }}>
+          <Text style={{ fontWeight: '700', color: C.ink, fontSize: 16 }}>Did you move in with {c.other.name}?</Text>
+          <View style={ui.row}><Button small title="Answer" onPress={() => router.push(`/move-in/${c.id}`)} /></View>
+        </Card>
+      ))}
+      {conns.length ? conns.map((c) => (
+        <Pressable key={c.id} accessibilityRole="button" accessibilityLabel={`Chat with ${c.other.name}`} onPress={() => router.push(`/chat/${c.id}`)}>
+          <Card>
+            <View style={{ flexDirection: 'row', gap: 12, alignItems: 'center' }}>
+              <Avatar p={c.other} />
+              <View style={{ flex: 1 }}>
+                <Text style={{ fontSize: 17, fontWeight: '700', color: C.ink }}>{c.other.name}</Text>
+                <Text style={ui.hint} numberOfLines={1}>{c.lastMessage || 'Say hello'}</Text>
+              </View>
+              {c.movedIn === true ? <Badge tone="ok">Moved in</Badge> : null}
+            </View>
+          </Card>
+        </Pressable>
+      )) : <Empty>No chats yet. Once someone accepts your request, the chat shows up here.</Empty>}
+    </Screen>
+  );
+}

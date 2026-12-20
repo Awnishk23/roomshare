@@ -1,0 +1,69 @@
+// Sign-up step 2 (and from the Me tab later): verify your work email for the badge.
+import { useState } from 'react';
+import { router, useLocalSearchParams } from 'expo-router';
+import { Text, View } from 'react-native';
+import { Screen, H2, Hint, Field, Button, Err, s as ui } from '../../components/ui';
+import { api } from '../../data';
+import { useApp } from '../../state';
+import { C } from '../../theme';
+
+export default function WorkEmail() {
+  const { from } = useLocalSearchParams();
+  const fromMe = from === 'me';
+  const { updateDraft, reloadMe } = useApp();
+  const [email, setEmail] = useState('');
+  const [code, setCode] = useState('');
+  const [sent, setSent] = useState(false);
+  const [demoCode, setDemoCode] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState('');
+
+  const next = () => (fromMe ? router.back() : router.push('/onboarding/basics'));
+
+  async function send() {
+    setBusy(true); setError('');
+    try { const r = await api.sendWorkEmailCode(email); setDemoCode(r.demoCode || ''); setSent(true); }
+    catch (e) { setError(e.message); }
+    finally { setBusy(false); }
+  }
+  async function verify() {
+    setBusy(true); setError('');
+    try {
+      const r = await api.verifyWorkEmailCode(email, code);
+      updateDraft({ verified: true, company: r.company });
+      if (fromMe) await reloadMe();
+      next();
+    } catch (e) { setError(e.message); }
+    finally { setBusy(false); }
+  }
+
+  return (
+    <Screen>
+      {fromMe ? null : <Hint>Step 2 of 4</Hint>}
+      <H2>Verify where you work</H2>
+      <Hint>Enter your company email to get the “Verified at your company” badge. Verified profiles rank higher and can use women-only mode. Others never see your email.</Hint>
+      <Field label="Work email" value={email} onChangeText={(t) => { setEmail(t); setSent(false); }} keyboardType="email-address"
+        autoCapitalize="none" autoComplete="email" placeholder="name@yourcompany.com" />
+      {sent ? (
+        <>
+          <Field label="Enter the code we emailed you" value={code} onChangeText={(t) => setCode(t.replace(/\D/g, '').slice(0, 6))}
+            keyboardType="number-pad" maxLength={6} autoFocus />
+          {demoCode ? <Hint style={{ marginTop: 8 }}>Test code: <Text style={{ fontWeight: '800', color: C.ink }}>{demoCode}</Text> (the real app emails this)</Hint> : null}
+          <Err>{error}</Err>
+          <View style={ui.row}>
+            <Button title="Verify" onPress={verify} busy={busy} />
+            <Button kind="ghost" title="Send a new code" onPress={send} disabled={busy} />
+          </View>
+        </>
+      ) : (
+        <>
+          <Err>{error}</Err>
+          <View style={ui.row}>
+            <Button title="Send code" onPress={send} busy={busy} />
+            <Button kind="ghost" title={fromMe ? 'Cancel' : 'Skip for now'} onPress={next} />
+          </View>
+        </>
+      )}
+    </Screen>
+  );
+}

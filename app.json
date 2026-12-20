@@ -1,0 +1,32 @@
+{
+  "expo": {
+    "name": "Roomshare",
+    "slug": "roomshare",
+    "scheme": "roomshare",
+    "version": "0.1.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "light",
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "app.roomshare"
+    },
+    "android": {
+      "package": "app.roomshare",
+      "adaptiveIcon": {
+        "backgroundColor": "#FFF7EE",
+        "foregroundImage": "./assets/android-icon-foreground.png",
+        "backgroundImage": "./assets/android-icon-background.png",
+        "monochromeImage": "./assets/android-icon-monochrome.png"
+      }
+    },
+    "web": {
+      "favicon": "./assets/favicon.png",
+      "output": "single"
+    },
+    "plugins": [
+      "expo-router",
+      "expo-status-bar"
+    ]
+  }
+}
