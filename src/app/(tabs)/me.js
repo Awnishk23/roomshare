@@ -5,13 +5,14 @@ import { Text, View } from 'react-native';
 import { Screen, H2, H3, Hint, Button, Card, Dialog, Err, Loading, P, Toggle, s as ui } from '../../components/ui';
 import { ProfileCard } from '../../components/profile';
 import { api, IS_DEMO } from '../../data';
-import { InviteButton } from '../../components/invite';
+import { InviteButton, useInvites } from '../../components/invite';
 import { useApp } from '../../state';
 import { C } from '../../theme';
 import { LegalLinks } from '../../components/legal';
 
 export default function Me() {
   const { me, setMe, reloadMe, startEditing } = useApp();
+  const invites = useInvites();
   const [stats, setStats] = useState({ sent: 0, mutual: 0, moved: 0 });
   const [error, setError] = useState('');
   const [confirm, setConfirm] = useState(false);
@@ -70,7 +71,7 @@ export default function Me() {
       </View>
 
       <H3 style={{ marginTop: 24 }}>Bring your friends</H3>
-      <Hint>The more people moving to Bengaluru join, the better everyone's matches get.</Hint>
+      <Hint>The more people moving to Bengaluru join, the better everyone's matches get.{invites.joined ? ` ${invites.joined} ${invites.joined === 1 ? 'person has' : 'people have'} joined with your link so far. Thank you!` : ''}</Hint>
       <View style={ui.row}><InviteButton kind="primary" /></View>
 
       <H3 style={{ marginTop: 24 }}>Your activity</H3>
