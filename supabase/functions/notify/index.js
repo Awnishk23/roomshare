@@ -1,7 +1,10 @@
-// POST /functions/v1/notify   { type: 'request' | 'accepted' | 'message', id }
-// Emails someone when they get a request, when their request is accepted, or when
-// a new chat message arrives. Called by the database (see the pilot migration),
-// not by the app.
+// POST /functions/v1/notify   { type, id }
+// Emails someone when they get a request ('request'), when their request is
+// accepted ('accepted'), or when a new chat message arrives ('message'). Called by
+// the database (see the pilot migration), not by the app.
+// Once a day the database also sends ('nudges' migration):
+//   'reminder'  a request still unanswered after 2 days (once per request), and
+//   'movein'    "Did you move in together?" 14 days after connecting (once per person).
 //
 // Anyone could call this address, so it trusts nothing in the body except the row
 // id: it loads the row itself, only acts on rows from the last few minutes, and
@@ -16,6 +19,9 @@ import { serve, json, fail, admin } from '../_shared/server.js';
 import { mailReady, sendMail, emailFor } from '../_shared/mail.js';
 
 const FRESH_MS = 10 * 60 * 1000;
+const DAY_MS = 24 * 60 * 60 * 1000;
+// Is time t between `from` and `to` days ago?
+const daysAgo = (t, from, to) => { const d = (Date.now() - new Date(t).getTime()) / DAY_MS; return t && d >= from && d < to; };
 const MESSAGE_GAP_MS = 30 * 60 * 1000;
 const APP_URL = Deno.env.get('APP_URL') || 'https://lively-cassata-94dcd1.netlify.app';
 
@@ -23,7 +29,7 @@ const recent = (t) => t && Date.now() - new Date(t).getTime() < FRESH_MS;
 
 serve(async (req) => {
   const { type, id } = await req.json().catch(() => ({}));
-  if (!['request', 'accepted', 'message'].includes(type) || !Number.isInteger(id)) return fail('Bad request');
+  if (!['request', 'accepted', 'message', 'reminder', 'movein'].includes(type) || !Number.isInteger(id)) return fail('Bad request');
   const db = admin();
 
   let to, from, key, subject, text, gap = 0;
@@ -38,10 +44,27 @@ serve(async (req) => {
     gap = MESSAGE_GAP_MS;
     subject = (n) => `New message from ${n} on Roomshare`;
     text = (n) => `${n} sent you a message on Roomshare.\n\nOpen the app to reply: ${APP_URL}/chats`;
+  } else if (type === 'movein') {
+    // Sent to both people, so the id says whose email this is: (connection id * 2) + 0 or 1.
+    const connId = Math.floor(id / 2), side = id % 2;
+    const { data: c } = await db.from('connections').select('id, from_user, to_user, status, accepted_at, moved_in').eq('id', connId).maybeSingle();
+    if (!c || c.status !== 'accepted' || c.moved_in !== null || !daysAgo(c.accepted_at, 14, 21)) return json({ skipped: 'not due' });
+    to = side ? c.to_user : c.from_user;
+    from = side ? c.from_user : c.to_user;
+    key = `movein:${c.id}:${to}`;
+    subject = (n) => `Did you move in with ${n}?`;
+    text = (n) => `It's been two weeks since you and ${n} connected on Roomshare. Did you end up moving in together?\n\n`
+      + `Tap Yes or No in your chat with ${n}: ${APP_URL}/chats\n\nYour answer is private and helps us find better matches for everyone.`;
   } else {
     const { data: c } = await db.from('connections').select('id, from_user, to_user, status, created_at, accepted_at').eq('id', id).maybeSingle();
     if (!c) return json({ skipped: 'not found' });
-    if (type === 'request') {
+    if (type === 'reminder') {
+      if (c.status !== 'interested' || !daysAgo(c.created_at, 2, 7)) return json({ skipped: 'not due' });
+      from = c.from_user; to = c.to_user;
+      subject = (n) => `${n} is still waiting to hear from you`;
+      text = (n) => `${n} said Interested in sharing a flat with you two days ago.\n\n`
+        + `Take a look and accept or decline, so they know either way: ${APP_URL}/requests`;
+    } else if (type === 'request') {
       if (c.status !== 'interested' || !recent(c.created_at)) return json({ skipped: 'not a new request' });
       from = c.from_user; to = c.to_user;
       subject = (n) => `${n} is interested in sharing a flat with you`;
