@@ -1,6 +1,6 @@
 import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
-import { Text, View } from 'react-native';
+import { Platform, Pressable, Text, View } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { AppProvider } from '../state';
 import { IS_DEMO } from '../data';
@@ -11,6 +11,25 @@ function DemoTag() {
   return (
     <View style={{ backgroundColor: C.ink, borderRadius: 99, paddingHorizontal: 10, paddingVertical: 3 }}>
       <Text style={{ color: C.sun, fontSize: 12, fontWeight: '700' }}>DEMO</Text>
+    </View>
+  );
+}
+
+// If a screen ever crashes, show a friendly page instead of a blank one.
+// On the web this is most often an old page open while a new version went live,
+// so reloading fixes it.
+export function ErrorBoundary({ retry }) {
+  const reload = () => (Platform.OS === 'web' ? window.location.reload() : retry());
+  return (
+    <View style={{ flex: 1, backgroundColor: C.bg, alignItems: 'center', justifyContent: 'center', padding: 24, gap: 12 }}>
+      <Text style={{ fontSize: 22, fontWeight: '800', color: C.ink, textAlign: 'center' }}>Something went wrong</Text>
+      <Text style={{ fontSize: 16, color: C.ink, textAlign: 'center', maxWidth: 360 }}>
+        Roomshare may have just been updated. Tap below to reload. You will stay signed in.
+      </Text>
+      <Pressable accessibilityRole="button" onPress={reload}
+        style={{ backgroundColor: C.ink, borderRadius: 12, paddingHorizontal: 22, paddingVertical: 12, marginTop: 8 }}>
+        <Text style={{ color: '#fff', fontSize: 16, fontWeight: '700' }}>Reload</Text>
+      </Pressable>
     </View>
   );
 }
