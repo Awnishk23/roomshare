@@ -1,8 +1,19 @@
 // The app runs in one of two modes:
-// - Demo mode (no settings needed): everyone else is a sample profile, codes are
-//   shown on screen and your data stays on this device. Good for trying it out.
-// - Real mode: turned on automatically when the two Supabase settings below are
-//   filled in (in the .env file). See SETUP.md.
-export const SUPABASE_URL = process.env.EXPO_PUBLIC_SUPABASE_URL || '';
-export const SUPABASE_KEY = process.env.EXPO_PUBLIC_SUPABASE_KEY || '';
+// - Real mode (the default): uses the Roomshare Supabase project below. Real
+//   sign-in, real people, live chat.
+// - Demo mode: everyone else is a sample profile, codes are shown on screen and
+//   your data stays on this device. Good for trying it out. Turn it on by putting
+//   EXPO_PUBLIC_DEMO=true in a .env file (see .env.example).
+//
+// The project address and publishable key are safe to ship inside the app: what
+// each person can see is controlled by the database rules, not by this key.
+// Never put the Supabase SECRET key (or service_role key) here.
+const PROJECT_URL = 'https://ftbmkkskraspugxwnxrc.supabase.co';
+const PUBLISHABLE_KEY = 'sb_publishable_VF_G6_w85hh8oE9NkLQ9EQ_ZpyLZvdZ';
+
+const FORCE_DEMO = process.env.EXPO_PUBLIC_DEMO === 'true';
+
+// A .env file can point the app at a different Supabase project.
+export const SUPABASE_URL = FORCE_DEMO ? '' : process.env.EXPO_PUBLIC_SUPABASE_URL || PROJECT_URL;
+export const SUPABASE_KEY = FORCE_DEMO ? '' : process.env.EXPO_PUBLIC_SUPABASE_KEY || PUBLISHABLE_KEY;
 export const IS_DEMO = !(SUPABASE_URL && SUPABASE_KEY);

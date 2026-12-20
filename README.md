@@ -28,10 +28,11 @@ backed by **Supabase** (database, sign-in, live chat, server functions).
 
 ## Two modes
 
-- **Demo mode** (default, no setup): everyone else is one of 44 sample Bengaluru profiles,
-  codes are shown on screen, replies are scripted, data stays on the device.
-- **Real mode**: switches on by itself when `EXPO_PUBLIC_SUPABASE_URL` and
-  `EXPO_PUBLIC_SUPABASE_KEY` are set in `.env`.
+- **Real mode** (default): connects to the Roomshare Supabase project
+  (`ftbmkkskraspugxwnxrc`, Mumbai) set in `src/data/config.js`. `EXPO_PUBLIC_SUPABASE_URL`
+  and `EXPO_PUBLIC_SUPABASE_KEY` in `.env` point it at a different project.
+- **Demo mode** (`EXPO_PUBLIC_DEMO=true` in `.env`): everyone else is one of 44 sample
+  Bengaluru profiles, codes are shown on screen, replies are scripted, data stays on the device.
 
 Both modes implement the same functions (`src/data/demo.js` and `src/data/supabase.js`),
 so screens never care which one is running.
