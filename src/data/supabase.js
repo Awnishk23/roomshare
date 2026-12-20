@@ -49,7 +49,17 @@ export async function init() {
 }
 
 export async function sendPhoneCode(phone) {
-  must(await supabase.auth.signInWithOtp({ phone: '+91' + phone }));
+  const { error } = await supabase.auth.signInWithOtp({ phone: '+91' + phone });
+  if (error) {
+    // Text message codes are not switched on yet (or the SMS service is down).
+    if (/provider|twilio|sms|authentication error/i.test(error.message)) {
+      const e = new Error('Sign-in by text message is not ready yet. Please use your email for now.');
+      e.smsDown = true;
+      throw e;
+    }
+    if (/rate|seconds/i.test(error.message)) throw new Error('Please wait a minute before asking for another code.');
+    throw new Error(friendly(error));
+  }
   return {};
 }
 
