@@ -57,7 +57,7 @@ export default function Me() {
         <Toggle title="Women-only mode" value={me.womenOnly} disabled={!me.verified} onChange={(v) => change({ womenOnly: v })}
           hint={`See and be seen only by verified women.${me.verified ? '' : ' Verify your work email to turn this on.'}`} />
       ) : null}
-      <Toggle title="Email alerts" hint="Get an email when someone is interested in you, accepts your request or messages you."
+      <Toggle title="Email alerts" hint="Get an email when someone is interested in you, accepts your request, messages you, or a great new match joins."
         value={me.emailAlerts !== false} onChange={(v) => change({ emailAlerts: v })} />
       <Toggle title="Hide my profile" hint="Pause matching without deleting anything." value={me.status === 'hidden'} onChange={(v) => change({ status: v ? 'hidden' : 'active' })} />
       <View style={{ paddingVertical: 14, borderBottomWidth: 1, borderBottomColor: C.line }}>

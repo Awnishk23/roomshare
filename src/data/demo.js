@@ -124,6 +124,9 @@ const visible = () => SAMPLES.filter((p) => !S.blocked.includes(p.id));
 const me = () => ({ ...S.me, verified: S.verified, company: S.company });
 const strip = (m) => ({ score: m.score, reasons: m.reasons, differ: m.differ, sims: m.sims, blocked: m.blocked });
 
+// Real mode emails your best matches that you joined; demo mode has no one to tell.
+export async function announceMe() {}
+
 export async function getMatches() {
   await load(); await wait(150);
   if (!S.me) return { matches: [], hidden: false };

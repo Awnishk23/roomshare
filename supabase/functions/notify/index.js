@@ -13,7 +13,7 @@
 //                    are sent (see _shared/mail.js). Without them, nothing is sent.
 //   APP_URL          link in the email (default: the Netlify site)
 import { serve, json, fail, admin } from '../_shared/server.js';
-import { mailReady, sendMail } from '../_shared/mail.js';
+import { mailReady, sendMail, emailFor } from '../_shared/mail.js';
 
 const FRESH_MS = 10 * 60 * 1000;
 const MESSAGE_GAP_MS = 30 * 60 * 1000;
@@ -89,11 +89,3 @@ serve(async (req) => {
   });
   return ok ? json({ sent: true }) : fail('Email not sent', 502);
 });
-
-// The address someone signed in with, or else their verified work email.
-async function emailFor(db, userId) {
-  const { data } = await db.auth.admin.getUserById(userId);
-  if (data?.user?.email && data.user.email_confirmed_at) return data.user.email;
-  const { data: v } = await db.from('work_verifications').select('work_email, verified_at').eq('user_id', userId).maybeSingle();
-  return v?.verified_at ? v.work_email : null;
-}
