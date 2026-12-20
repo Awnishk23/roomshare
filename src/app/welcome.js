@@ -5,6 +5,7 @@ import { Button, H1, H3, P, Hint, s as ui } from '../components/ui';
 import { IS_DEMO } from '../data';
 import { useApp } from '../state';
 import { C } from '../theme';
+import { LegalLinks } from '../components/legal';
 
 const STEPS = ['Sign in with your phone or email, then verify your work email', 'Answer 12 lifestyle questions in about 5 minutes', 'See ranked matches with a score and reasons', 'Chat once you both tap Interested'];
 
@@ -27,6 +28,8 @@ export default function Welcome() {
         <View style={[ui.wrap, { padding: 20 }]}>
           <H3>How it works</H3>
           {STEPS.map((t, i) => <P key={t} style={{ marginBottom: 6 }}><Text style={{ fontWeight: '800' }}>{i + 1}. </Text>{t}</P>)}
+          <Hint style={{ marginTop: 16 }}>By continuing you agree to our terms and privacy policy. You must be 18 or older.</Hint>
+          <LegalLinks />
           {IS_DEMO ? <Hint style={{ marginTop: 16 }}>This is demo mode. Everyone else in it is a sample profile, codes are shown on screen, and your answers stay on this device.</Hint> : null}
         </View>
       </ScrollView>

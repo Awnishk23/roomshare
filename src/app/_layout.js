@@ -61,6 +61,9 @@ export default function RootLayout() {
           <Stack.Screen name="person/[id]" options={{ title: 'Profile' }} />
           <Stack.Screen name="chat/[id]" options={{ title: 'Chat' }} />
           <Stack.Screen name="move-in/[id]" options={{ title: 'Move-in check', presentation: 'modal' }} />
+          <Stack.Screen name="privacy" options={{ title: 'Privacy' }} />
+          <Stack.Screen name="terms" options={{ title: 'Terms' }} />
+          <Stack.Screen name="delete-data" options={{ title: 'Delete my data' }} />
         </Stack>
       </AppProvider>
     </SafeAreaProvider>
