@@ -10,7 +10,8 @@ import { C } from '../../theme';
 
 export default function Phone() {
   const { reloadMe } = useApp();
-  const [mode, setMode] = useState('phone'); // 'phone' or 'email'
+  const [mode, setMode] = useState('email'); // 'email' (default) or 'phone'
+  const [smsDown, setSmsDown] = useState(false);
   const [phone, setPhone] = useState('');
   const [email, setEmail] = useState('');
   const [code, setCode] = useState('');
@@ -32,7 +33,7 @@ export default function Phone() {
     try {
       const r = byEmail ? await api.sendEmailCode(email) : await api.sendPhoneCode(phone);
       setDemoCode(r.demoCode || ''); setSent(true);
-    } catch (e) { setError(e.message); }
+    } catch (e) { setError(e.message); if (e.smsDown) setSmsDown(true); }
     finally { setBusy(false); }
   }
 
@@ -92,7 +93,7 @@ export default function Phone() {
         </>
       )}
       <View style={[ui.row, { marginTop: 20 }]}>
-        <Button small kind="ghost" title={byEmail ? 'Use my phone number instead' : 'Use email instead'} onPress={switchMode} disabled={busy} />
+        <Button small kind={smsDown && !byEmail ? 'primary' : 'ghost'} title={byEmail ? 'Use my phone number instead' : 'Use email instead'} onPress={switchMode} disabled={busy} />
       </View>
     </Screen>
   );

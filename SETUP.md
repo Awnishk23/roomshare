@@ -84,8 +84,9 @@ the code folder, run `npx supabase login`, then
 ## Part 3. Open it to real testers (about 15 minutes, free)
 
 Real SMS codes need DLT registration (Part 4), which takes about two weeks. Until
-then, testers sign in with **email** instead: on the sign-up screen they tap
-**Use email instead**. If they use their work email, they get the
+then, testers sign in with **email**, which is what the sign-up screen shows
+first. If someone tries a phone number, the app tells them to use email for now.
+If they use their work email, they get the
 "Verified at company" badge in the same step.
 
 Supabase's built-in email only sends to your own team's addresses, so the codes
@@ -120,8 +121,7 @@ the email alerts (new request, request accepted, new message).
    the `DEV_SHOW_CODES` secret so work email codes are emailed instead of shown
    on screen.
 
-✅ On https://lively-cassata-94dcd1.netlify.app tap **Get started > Use email
-instead**, type your email and you get a code. When someone sends you a request,
+✅ On https://lively-cassata-94dcd1.netlify.app tap **Get started**, type your email and you get a code. When someone sends you a request,
 you get an email too. Anyone can turn emails off in the **Me** tab.
 If codes go to spam, ask testers to check there and mark it "Not spam".
 
