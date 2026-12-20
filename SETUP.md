@@ -128,6 +128,9 @@ If codes go to spam, ask testers to check there and mark it "Not spam".
 **Then share it.** Send the link to 20 to 100 people moving to Bengaluru. The
 **Invite a friend** button (Me tab, and empty Matches or Chats screens) lets
 testers pass it on. Netlify rebuilds the site a few minutes after every merge.
+Shared links show a Roomshare preview card on WhatsApp. Testers can also add the
+site to their home screen (Chrome menu > **Add to Home screen**, or Safari's
+Share button > **Add to Home Screen**) and it opens like an app.
 
 **Check how the pilot is going.** In Supabase open **SQL Editor > New query**, type
 `select * from pilot_numbers();` and press **Run**. You see the blueprint's launch
@@ -167,8 +170,12 @@ end of Part 2 first. You can also add each secret in **Edge Functions > Secrets*
    Make sure the `DEV_SHOW_CODES` secret is gone before launch.
 3. **Company names (optional).** In **Table Editor > company_domains** add rows like
    `infosys.com` → `Infosys` so badges show the exact company name.
-4. **Handle reports.** Check **Table Editor > reports** daily. To ban someone, open
-   their row in `users` and set `status` to `banned`.
+4. **Handle reports.** Once a day, open **SQL Editor > New query**, type
+   `select * from reports_to_review;` and press **Run** to see open reports with
+   names and how many times that person was reported. To ban someone, run
+   `select ban_user('paste-their-reported_id-here');` (their chats close and they
+   vanish from matches). To close a report with no action, run
+   `select dismiss_report(12);` with the report's id.
 5. **Privacy policy and terms.** Get them reviewed by a lawyer (DPDP Act 2023).
 6. **Store apps.** Create an Expo account at https://expo.dev, then
    `npx eas-cli@latest build --platform android` builds the Play Store file in the
