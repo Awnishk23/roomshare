@@ -132,6 +132,13 @@ Shared links show a Roomshare preview card on WhatsApp. Testers can also add the
 site to their home screen (Chrome menu > **Add to Home screen**, or Safari's
 Share button > **Add to Home Screen**) and it opens like an app.
 
+**Android test app (free).** Testers on Android can also install Roomshare as a
+real app. On GitHub open your repo > **Releases** and the newest **Android test app**,
+download `roomshare.apk` and send the file to testers (WhatsApp works). On the phone
+they tap the file and allow "Install unknown apps" for WhatsApp or Files when asked.
+To make a new one after changes, go to **Actions > Android test app > Run workflow**
+(about 20 minutes). This test file can't go on the Play Store; see Part 4.
+
 **Check how the pilot is going.** In Supabase open **SQL Editor > New query**, type
 `select * from pilot_numbers();` and press **Run**. You see the blueprint's launch
 numbers (finished sign-up, verified, mutual accepts within 7 days, move-ins,
@@ -176,11 +183,16 @@ end of Part 2 first. You can also add each secret in **Edge Functions > Secrets*
    `select ban_user('paste-their-reported_id-here');` (their chats close and they
    vanish from matches). To close a report with no action, run
    `select dismiss_report(12);` with the report's id.
-5. **Privacy policy and terms.** Get them reviewed by a lawyer (DPDP Act 2023).
+5. **Privacy policy and terms.** They are live at `/privacy`, `/terms` and
+   `/delete-data` on the site, in plain words. Get them reviewed by a lawyer
+   (DPDP Act 2023) before a paid launch.
 6. **Store apps.** Create an Expo account at https://expo.dev, then
    `npx eas-cli@latest build --platform android` builds the Play Store file in the
    cloud. You need a Google Play developer account (one-time $25). iPhone needs an
-   Apple developer account ($99 a year).
+   Apple developer account ($99 a year). The listing text, Data safety answers,
+   icon, feature graphic and screenshots are ready in the "Roomshare Play Store
+   listing" doc and the project's `roomshare-app/play-store` folder. New personal
+   Play accounts must run a closed test with at least 12 testers for 14 days first.
 
 ---
 
