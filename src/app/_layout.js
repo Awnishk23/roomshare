@@ -1,9 +1,10 @@
-import { Stack } from 'expo-router';
+import { useEffect } from 'react';
+import { Stack, useGlobalSearchParams } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { Platform, Pressable, Text, View } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { AppProvider } from '../state';
-import { IS_DEMO } from '../data';
+import { api, IS_DEMO } from '../data';
 import { C } from '../theme';
 
 function DemoTag() {
@@ -35,6 +36,10 @@ export function ErrorBoundary({ retry }) {
 }
 
 export default function RootLayout() {
+  // Opened from a friend's invite link (?ref=CODE)? Remember it for sign-up.
+  const { ref } = useGlobalSearchParams();
+  useEffect(() => { if (typeof ref === 'string') api.rememberInvite(ref); }, [ref]);
+
   return (
     <SafeAreaProvider>
       <AppProvider>

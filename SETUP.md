@@ -139,6 +139,11 @@ they tap the file and allow "Install unknown apps" for WhatsApp or Files when as
 To make a new one after changes, go to **Actions > Android test app > Run workflow**
 (about 20 minutes). This test file can't go on the Play Store; see Part 4.
 
+**Find your ambassadors.** Every tester's **Invite a friend** button shares their
+own link, and the Me tab shows how many people joined with it. To see who brought
+in the most people, run `select * from top_inviters;` in the SQL Editor. Those are
+the people to ask to be campus or company ambassadors.
+
 **Check how the pilot is going.** In Supabase open **SQL Editor > New query**, type
 `select * from pilot_numbers();` and press **Run**. You see the blueprint's launch
 numbers (finished sign-up, verified, mutual accepts within 7 days, move-ins,

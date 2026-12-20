@@ -24,7 +24,8 @@ backed by **Supabase** (database, sign-in, live chat, server functions).
 | Requests | Accept or decline people who said Interested |
 | Chats | Live one-to-one chat with unread dots, share your number, report, block |
 | Move-in check | "Did you move in together?" 14 days after connecting |
-| Me | Edit profile, women-only mode, email alerts, hide profile, safety tips, invite a friend, sign out, delete account |
+| Me | Edit profile, women-only mode, email alerts, hide profile, safety tips, invite a friend (personal link with a count of who joined), sign out, delete account |
+| Privacy, Terms, Delete my data | Plain-language legal pages, also public on the website |
 
 ## Two modes
 

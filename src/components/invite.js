@@ -1,14 +1,24 @@
 // "Invite a friend" button. Matching only works when enough people in the city
 // join, so every screen that can feel empty offers this.
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Platform, Share } from 'react-native';
 import { Button, Hint } from './ui';
+import { api } from '../data';
 
 const APP_URL = process.env.EXPO_PUBLIC_APP_URL || 'https://lively-cassata-94dcd1.netlify.app';
-const MESSAGE = `Moving to Bengaluru for work? I'm using Roomshare to find a verified roommate who lives the way I do. Join here: ${APP_URL}`;
+const message = (link) => `Moving to Bengaluru for work? I'm using Roomshare to find a verified roommate who lives the way I do. Join here: ${link}`;
+
+// Your personal link, so we can count who joined through you.
+export function useInvites() {
+  const [inv, setInv] = useState({ code: '', joined: 0 });
+  useEffect(() => { api.getInvites().then(setInv).catch(() => {}); }, []);
+  return { ...inv, link: inv.code ? `${APP_URL}/?ref=${inv.code}` : APP_URL };
+}
 
 export function InviteButton({ small = true, kind = 'ghost' }) {
   const [note, setNote] = useState('');
+  const { link } = useInvites();
+  const MESSAGE = message(link);
 
   async function invite() {
     setNote('');
@@ -22,7 +32,7 @@ export function InviteButton({ small = true, kind = 'ghost' }) {
       }
       await Share.share({ message: MESSAGE });
     } catch (e) {
-      if (e?.name !== 'AbortError') setNote('Could not open sharing. Send your friends this link: ' + APP_URL);
+      if (e?.name !== 'AbortError') setNote('Could not open sharing. Send your friends this link: ' + link);
     }
   }
 

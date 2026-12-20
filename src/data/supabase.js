@@ -152,6 +152,25 @@ export async function deleteAccount() {
   await supabase.auth.signOut();
 }
 
+// ---------- invites ----------
+// Invite links look like https://.../?ref=CODE. We remember the code on this
+// device until sign-up finishes, then claim it once (see the invites migration).
+const REF_KEY = 'roomshare.ref';
+export async function rememberInvite(code) {
+  if (/^[0-9a-f]{8}$/i.test(code || '')) await AsyncStorage.setItem(REF_KEY, code.toLowerCase()).catch(() => {});
+}
+export async function claimInvite() {
+  const code = await AsyncStorage.getItem(REF_KEY).catch(() => null);
+  if (!code) return;
+  await supabase.rpc('claim_invite', { code }).catch(() => {});
+  await AsyncStorage.removeItem(REF_KEY).catch(() => {});
+}
+export async function getInvites() {
+  const { data, error } = await supabase.rpc('my_invites');
+  if (error || !data?.[0]) return { code: '', joined: 0 };
+  return { code: data[0].code, joined: Number(data[0].joined) || 0 };
+}
+
 // ---------- matches ----------
 // Called once when sign-up finishes: emails your best matches that you joined.
 export async function announceMe() {
