@@ -10,8 +10,8 @@ Claude chat. That is the fastest way to get unstuck.
 
 ## Part 1. Run the app on your own phone (about 20 minutes, free)
 
-The app starts in **demo mode**: you sign up with any phone number, the codes are shown
-on screen, and everyone you match with is a sample person. Nothing is sent anywhere.
+The app is connected to your Supabase project **roomshare** (Mumbai). Before anyone
+can sign in, finish Part 2 step 1 (phone sign-in), which takes 5 minutes.
 
 1. **Install Node.js** (the engine that runs the app's tools).
    Go to https://nodejs.org, download the **LTS** version, and install it with the
@@ -40,24 +40,22 @@ on screen, and everyone you match with is a sample person. Nothing is sent anywh
    app (Ctrl+C) and run `npx expo start --tunnel` instead.
 7. **Or open it in your browser:** with the app running, press `w` in the terminal.
 
-✅ You should see the yellow Roomshare welcome screen with a **DEMO** tag.
+✅ You should see the yellow Roomshare welcome screen, with no **DEMO** tag.
+
+**Want the demo with sample people instead?** Make a copy of `.env.example`, name it
+`.env`, change the line `EXPO_PUBLIC_DEMO=` to `EXPO_PUBLIC_DEMO=true`, save, and
+restart the app. Delete the `.env` file to go back to the real app.
 
 ---
 
-## Part 2. Create the real backend on Supabase (about 30 minutes, free)
+## Part 2. Finish the Supabase setup (about 10 minutes, free)
 
-Supabase stores real users, handles sign-in codes and runs live chat.
+Supabase stores real users, handles sign-in codes and runs live chat. Claude already
+created the **roomshare** project (Mumbai region), built the database tables and
+uploaded the server code. Two things can only be done by you in the Supabase website.
+Open https://supabase.com/dashboard and click the **roomshare** project.
 
-1. **Create an account** at https://supabase.com and click **New project**.
-   - Name: `roomshare`
-   - Database password: click **Generate**, then save it in your password manager.
-   - Region: **South Asia (Mumbai)**, so Indian users' data stays in India.
-2. **Create the database.** In your project open **SQL Editor**, click **New query**,
-   open the file `supabase/migrations/20261220000000_init.sql` from the code folder in
-   Notepad (or TextEdit), copy everything, paste it in, and press **Run**.
-   ✅ You should see "Success. No rows returned". In **Table Editor** you now have
-   tables such as `users`, `preferences`, `connections` and `messages`.
-3. **Turn on phone sign-in for testing** (no real SMS yet).
+1. **Turn on phone sign-in for testing** (no real SMS yet).
    - Go to **Authentication > Sign In / Providers > Phone** and switch it on.
    - SMS provider: choose **Twilio** and type `test` into each Twilio box. Supabase
      needs some provider filled in, but it never sends to test numbers.
@@ -65,34 +63,21 @@ Supabase stores real users, handles sign-in codes and runs live chat.
      for example: `919999900001=123456, 919999900002=123456`
      (91 plus the 10-digit number, no plus sign or spaces).
    - Pick a **Test OTPs Valid Until** date a few months away and press **Save**.
-4. **Send the server code to Supabase.** In the terminal, in the code folder, run these
-   one by one. The first opens your browser to log in.
-   ```
-   npx supabase login
-   npx supabase link --project-ref YOUR-PROJECT-REF
-   npx supabase functions deploy
-   npx supabase secrets set DEV_SHOW_CODES=true
-   ```
-   If it asks for a database password, use the one you saved in step 1.
-   Your project ref is the part of your Supabase address between `https://` and
-   `.supabase.co` (also under **Project Settings > General**).
-   `DEV_SHOW_CODES=true` shows work email codes on screen while you test. You will
-   remove it before launch (Part 4).
-5. **Connect the app to Supabase.**
-   - In Supabase click **Connect** (top of the page) or go to
-     **Project Settings > API Keys**. Copy the **Project URL** and the
-     **Publishable key** (starts with `sb_publishable_`). These two are safe to put in
-     the app. Never copy the **secret** key into the app.
-   - In the code folder, make a copy of `.env.example` and name it `.env`.
-     Paste the two values after the `=` signs and save.
-6. **Restart the app** (Ctrl+C, then `npm start`).
+2. **Show work email codes on screen while testing.**
+   Go to **Edge Functions > Secrets**, add a secret named `DEV_SHOW_CODES` with the
+   value `true`, and press **Save**. You will remove it before launch (Part 4).
 
-✅ The **DEMO** tag is gone. Sign up with test number `9999900001` and code `123456`.
-Do it again with `9999900002` on another phone or browser, and the two test people can
-match, send requests and chat live. You will see the rows appear in **Table Editor**.
+✅ Sign up with test number `9999900001` and code `123456`. Do it again with
+`9999900002` on another phone or browser, and the two test people can match, send
+requests and chat live. You will see the rows appear in **Table Editor**.
 
 > Nobody will match until there are at least two people whose budget, dates, gender
 > preference and dealbreakers fit. Make your two test profiles similar.
+
+**Changing the server code later** (only if Claude asks you to): in the terminal, in
+the code folder, run `npx supabase login`, then
+`npx supabase link --project-ref ftbmkkskraspugxwnxrc`, then
+`npx supabase functions deploy`. Claude can usually do this for you instead.
 
 ---
 
@@ -101,7 +86,7 @@ match, send requests and chat live. You will see the rows appear in **Table Edit
 1. Share the web version: run `npm run export:web`, then drag the `dist` folder onto
    https://app.netlify.com/drop (free). You get a link anyone can open.
    (Real sign-in needs Part 4's SMS setup, or add each tester's number as a test
-   number in step 2.3.)
+   number in step 2.1.)
 2. Get 20 to 100 people moving to Bengaluru to try it, and watch the funnel in
    Supabase: profiles in `users`, requests in `connections`, move-ins in
    `connections.moved_in`.
@@ -111,6 +96,8 @@ match, send requests and chat live. You will see the rows appear in **Table Edit
 ## Part 4. Before a public launch
 
 These need your business details and take time, so start early.
+Commands that start with `npx supabase` need the `login` and `link` commands from the
+end of Part 2 first. You can also add each secret in **Edge Functions > Secrets**.
 
 1. **Real SMS codes (MSG91).** Register your business and your SMS template on the
    DLT portal (needed for any SMS in India, takes about 2 weeks). Then in MSG91 create
@@ -120,7 +107,7 @@ These need your business details and take time, so start early.
    npx supabase secrets set MSG91_AUTH_KEY=... MSG91_TEMPLATE_ID=...
    ```
    In Supabase go to **Authentication > Hooks**, add a **Send SMS hook**, type
-   **HTTPS**, URL `https://YOUR-PROJECT-REF.supabase.co/functions/v1/send-sms`.
+   **HTTPS**, URL `https://ftbmkkskraspugxwnxrc.supabase.co/functions/v1/send-sms`.
    Copy the secret it shows and run
    `npx supabase secrets set SEND_SMS_HOOK_SECRET=...`
 2. **Real work email codes (Resend).** Create a Resend account, add and verify your
