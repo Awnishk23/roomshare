@@ -16,10 +16,21 @@ export function blankProfile(id = 'me') {
   };
 }
 
+export const FLAT_BHK = ['1 BHK', '2 BHK', '3 BHK', '4+ BHK'];
+export const FURNISHING = ['Unfurnished', 'Semi-furnished', 'Fully furnished'];
+export const blankFlat = () => ({ bhk: 1, rent: 0, deposit: 0, furnished: 1, note: '' });
+const rupees = (n) => '₹' + Number(n).toLocaleString('en-IN');
+// "2 BHK · room ₹14,000 a month · deposit ₹50,000 · Semi-furnished"
+export function flatLine(f) {
+  if (!f) return '';
+  return [FLAT_BHK[f.bhk], `room ${rupees(f.rent)} a month`, f.deposit ? `deposit ${rupees(f.deposit)}` : 'no deposit', FURNISHING[f.furnished]].join(' · ');
+}
+
 export function basicsError(p) {
   if (!p.name.trim()) return 'Add your first name.';
   if (!p.areas.length) return 'Pick at least one area.';
   if (!p.moveIn) return 'Pick a move-in date.';
+  if (p.housing === 0 && !(p.flat?.rent >= 1000 && p.flat?.rent <= 300000)) return 'Add the monthly rent for the room you are offering.';
   return '';
 }
 

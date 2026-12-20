@@ -16,13 +16,13 @@ backed by **Supabase** (database, sign-in, live chat, server functions).
 | Welcome | Value line and "Get started" |
 | Phone | Sign up or sign in with a one-time code by SMS, or by email (a work email also gives the badge) |
 | Work email | Code sent to your company email gives a "Verified at Company" badge |
-| Basics | Name, background, budget, areas, move-in date, has a flat or needs one |
+| Basics | Name, background, budget, areas, move-in date, has a flat or needs one (with room details: BHK, rent, deposit, furnishing) |
 | Questionnaire | 12 lifestyle questions in 6 short steps, each with "Don't care / Prefer / Dealbreaker" |
 | Profile preview | How others see you |
 | Matches | Ranked list with a 0 to 100 score, top three reasons, and filters |
 | Match detail | Score breakdown and answers side by side |
 | Requests | Accept or decline people who said Interested |
-| Chats | Live one-to-one chat with unread dots, share your number, report, block |
+| Chats | Live one-to-one chat with unread dots, share your number, a rent split calculator, report, block |
 | Move-in check | "Did you move in together?" 14 days after connecting |
 | Me | Edit profile, women-only mode, email alerts, hide profile, safety tips, invite a friend (personal link with a count of who joined), sign out, delete account |
 | Privacy, Terms, Delete my data | Plain-language legal pages, also public on the website |

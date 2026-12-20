@@ -5,6 +5,7 @@ import { FlatList, KeyboardAvoidingView, Platform, Text, TextInput, View } from 
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Button, Err, Loading, Card, s as ui } from '../../components/ui';
 import { useSafety } from '../../components/safety';
+import { useRentSplit } from '../../components/rentsplit';
 import { api, IS_DEMO } from '../../data';
 import { useApp } from '../../state';
 import { moveInDue } from '../../lib/movein';
@@ -42,6 +43,7 @@ export default function Chat() {
   useEffect(() => { if (open) api.markRead(id).catch(() => {}); }, [id, lastId, open]);
 
   const safety = useSafety(conn?.other, { onBlocked: () => router.back() });
+  const rentSplit = useRentSplit((text) => api.sendMessage(id, text).catch((e) => setError(e.message)));
 
   async function send() {
     const t = draft.trim();
@@ -62,6 +64,7 @@ export default function Chat() {
       <View style={[ui.row, { marginTop: 0 }]}>
         {me?.hasPhone === false ? null : <Button small kind="ghost" title={shared ? 'Number shared' : 'Share my number'} disabled={shared} busy={sharing} onPress={share} />}
         <Button small kind="ghost" title="Profile" onPress={() => router.push(`/person/${conn.other.id}`)} />
+        {rentSplit.button}
         {safety.buttons}
       </View>
       <Card style={{ backgroundColor: C.soft, marginTop: 14 }}>
@@ -117,6 +120,7 @@ export default function Chat() {
         </View>
       </KeyboardAvoidingView>
       {safety.dialogs}
+      {rentSplit.dialog}
     </SafeAreaView>
   );
 }

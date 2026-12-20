@@ -4,7 +4,7 @@ import { router } from 'expo-router';
 import { View } from 'react-native';
 import { Screen, H2, Hint, Field, Button, Err, Label, Chips, DateStepper, VerifiedBadge, s as ui } from '../../components/ui';
 import { AGES, GENDERS, HOMETOWNS, LANGS, BUDGETS, AREAS, HOUSING } from '../../lib/engine';
-import { basicsError, iso, today } from '../../data/profile';
+import { basicsError, iso, today, FLAT_BHK, FURNISHING, blankFlat } from '../../data/profile';
 import { useApp } from '../../state';
 
 export default function Basics() {
@@ -49,10 +49,31 @@ export default function Basics() {
       <Label>Move-in date</Label>
       <DateStepper value={p.moveIn} min={iso(today())} onChange={(v) => set({ moveIn: v })} />
       <Label>Do you have a flat already?</Label>
-      <Chips options={HOUSING} value={p.housing} onChange={(v) => set({ housing: v })} />
+      <Chips options={HOUSING} value={p.housing} onChange={(v) => set({ housing: v, flat: v === 0 ? (p.flat || blankFlat()) : p.flat })} />
+      {p.housing === 0 ? <FlatFields flat={p.flat || blankFlat()} onChange={(f) => set({ flat: { ...(p.flat || blankFlat()), ...f } })} /> : null}
 
       <Err>{error}</Err>
       <View style={ui.row}><Button title={editing ? 'Review changes' : 'Continue to questions'} onPress={next} /></View>
     </Screen>
+  );
+}
+
+// "I have a flat": details of the room on offer, shown on your profile.
+function FlatFields({ flat, onChange }) {
+  const num = (t) => Number(t.replace(/\D/g, '').slice(0, 7)) || 0;
+  return (
+    <View style={{ marginTop: 8 }}>
+      <Hint>Tell people about the room you are offering. It shows on your profile.</Hint>
+      <Label>Flat size</Label>
+      <Chips options={FLAT_BHK} value={flat.bhk} onChange={(v) => onChange({ bhk: v })} />
+      <Field label="Rent for the room (₹ a month)" value={flat.rent ? String(flat.rent) : ''} onChangeText={(t) => onChange({ rent: num(t) })}
+        keyboardType="number-pad" placeholder="15000" />
+      <Field label="Deposit (₹, 0 if none)" value={flat.deposit ? String(flat.deposit) : ''} onChangeText={(t) => onChange({ deposit: num(t) })}
+        keyboardType="number-pad" placeholder="50000" />
+      <Label>Furnishing</Label>
+      <Chips options={FURNISHING} value={flat.furnished} onChange={(v) => onChange({ furnished: v })} />
+      <Field label="Anything else? (optional)" value={flat.note} onChangeText={(t) => onChange({ note: t.slice(0, 200) })}
+        placeholder="Near the metro, balcony, cook comes daily" />
+    </View>
   );
 }

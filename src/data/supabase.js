@@ -118,7 +118,9 @@ export async function getMe() {
     city: user.city, role: user.role || '', bio: user.bio || '', interests: user.interests, status: user.status,
     verified: !!v?.verified_at, company: v?.verified_at ? v.company_name : '',
     areas: p.areas, budget: p.budget_band, moveIn: p.move_in_date, housing: p.housing_status, genderPref: p.gender_pref,
-    womenOnly: p.women_only, a, imp, emailAlerts: user.email_alerts !== false, hasPhone,
+    womenOnly: p.women_only, flat: p.housing_status === 0 && p.flat_room_rent != null ? {
+      bhk: p.flat_bhk ?? 1, rent: p.flat_room_rent, deposit: p.flat_deposit ?? 0, furnished: p.flat_furnished ?? 1, note: p.flat_note || '',
+    } : null, a, imp, emailAlerts: user.email_alerts !== false, hasPhone,
   };
 }
 
@@ -141,10 +143,20 @@ export async function saveMe(p) {
   must(await supabase.from('preferences').upsert({
     user_id: user.id, areas: p.areas, budget_band: p.budget, move_in_date: p.moveIn, housing_status: p.housing,
     gender_pref: p.genderPref, women_only: p.gender === 0 && p.verified ? !!p.womenOnly : false,
+    ...flatColumns(p),
   }));
   must(await supabase.from('answers').upsert(QUESTIONS.map((q) => ({
     user_id: user.id, question_key: q.k, answer_value: p.a[q.k], importance: p.imp[q.k] ?? 1,
   }))));
+}
+
+// Only people with a flat keep room details; switching away clears them.
+function flatColumns(p) {
+  const f = p.housing === 0 ? p.flat : null;
+  return {
+    flat_bhk: f ? f.bhk : null, flat_room_rent: f ? Math.round(f.rent) : null, flat_deposit: f ? Math.round(f.deposit || 0) : null,
+    flat_furnished: f ? f.furnished : null, flat_note: f ? (f.note || '').trim().slice(0, 200) || null : null,
+  };
 }
 
 export async function deleteAccount() {

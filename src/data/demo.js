@@ -104,6 +104,7 @@ export async function saveMe(p) {
   const first = !S.me;
   S.me = { ...blankProfile(), ...p, id: 'me', verified: S.verified, company: S.company };
   if (!(S.me.gender === 0 && S.verified)) S.me.womenOnly = false;
+  if (S.me.housing !== 0) S.me.flat = null;
   if (first) seedIncoming();
   save();
 }
