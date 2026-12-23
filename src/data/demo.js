@@ -20,7 +20,7 @@ const wait = (ms = 250) => new Promise((r) => setTimeout(r, ms));
 const newCode = () => String(100000 + Math.floor(Math.random() * 899999));
 
 let S = null;
-const fresh = () => ({ signedIn: false, phone: '', phoneCode: '', email: '', emailCode: '', verified: false, company: '', me: null, conns: {}, blocked: [], reports: [], seeded: false });
+const fresh = () => ({ signedIn: false, phone: '', signInCode: '', email: '', emailCode: '', verified: false, company: '', me: null, conns: {}, blocked: [], reports: [], seeded: false });
 async function load() {
   if (S) return S;
   try { const t = await AsyncStorage.getItem(KEY); S = t ? { ...fresh(), ...JSON.parse(t) } : fresh(); } catch { S = fresh(); }
@@ -49,26 +49,16 @@ export async function init() {
   await load();
   return { signedIn: S.signedIn, profileDone: !!S.me };
 }
-export async function sendPhoneCode(phone) {
-  await load(); await wait();
-  S.phone = phone; S.loginEmail = ''; S.phoneCode = newCode(); save();
-  return { demoCode: S.phoneCode };
-}
-export async function verifyPhoneCode(phone, code) {
-  await load(); await wait();
-  if (phone !== S.phone || code !== S.phoneCode) throw new Error('That code does not match. Use the demo code shown.');
-  S.signedIn = true; save();
-}
 export async function sendEmailCode(email) {
   await load(); await wait();
   const e = email.trim().toLowerCase();
   if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(e)) throw new Error('Enter a valid email address.');
-  S.loginEmail = e; S.phone = ''; S.phoneCode = newCode(); save();
-  return { demoCode: S.phoneCode };
+  S.loginEmail = e; S.phone = ''; S.signInCode = newCode(); save();
+  return { demoCode: S.signInCode };
 }
 export async function verifyEmailCode(email, code) {
   await load(); await wait();
-  if (email.trim().toLowerCase() !== S.loginEmail || code !== S.phoneCode) throw new Error('That code does not match. Use the demo code shown.');
+  if (email.trim().toLowerCase() !== S.loginEmail || code !== S.signInCode) throw new Error('That code does not match. Use the demo code shown.');
   S.signedIn = true; save();
 }
 export async function verifyWorkFromSignIn() {

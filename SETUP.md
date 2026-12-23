@@ -11,7 +11,7 @@ Claude chat. That is the fastest way to get unstuck.
 ## Part 1. Run the app on your own phone (about 20 minutes, free)
 
 The app is connected to your Supabase project **roomshare** (Mumbai). Before anyone
-can sign in, finish Part 2 step 1 (phone sign-in), which takes 5 minutes.
+can sign in, finish Part 3 steps 1 to 5 (email codes), which takes about 15 minutes.
 
 1. **Install Node.js** (the engine that runs the app's tools).
    Go to https://nodejs.org, download the **LTS** version, and install it with the
@@ -55,21 +55,18 @@ created the **roomshare** project (Mumbai region), built the database tables and
 uploaded the server code. Two things can only be done by you in the Supabase website.
 Open https://supabase.com/dashboard and click the **roomshare** project.
 
-1. **Turn on phone sign-in for testing** (no real SMS yet).
-   - Go to **Authentication > Sign In / Providers > Phone** and switch it on.
-   - SMS provider: choose **Twilio** and type `test` into each Twilio box. Supabase
-     needs some provider filled in, but it never sends to test numbers.
-   - In **Test Phone Numbers and OTPs** add your test numbers with a fixed code,
-     for example: `919999900001=123456, 919999900002=123456`
-     (91 plus the 10-digit number, no plus sign or spaces).
-   - Pick a **Test OTPs Valid Until** date a few months away and press **Save**.
+1. **Switch phone sign-in off.** People sign in with an email code, which is free.
+   Text message codes cost money, so the app does not use them.
+   Go to **Authentication > Sign In / Providers > Phone**, switch it off if it is on,
+   and press **Save**.
 2. **Show work email codes on screen while testing.**
    Go to **Edge Functions > Secrets**, add a secret named `DEV_SHOW_CODES` with the
    value `true`, and press **Save**. You will remove it in Part 3.
 
-✅ Sign up with test number `9999900001` and code `123456`. Do it again with
-`9999900002` on another phone or browser, and the two test people can match, send
-requests and chat live. You will see the rows appear in **Table Editor**.
+✅ Both settings are saved. Do Part 3 steps 1 to 5 next so sign-in codes reach people
+by email. Then sign up with two different email addresses, on two phones or browsers,
+and the two test people can match, send requests and chat live. You will see the rows
+appear in **Table Editor**.
 
 > Nobody will match until there are at least two people whose budget, dates, gender
 > preference and dealbreakers fit. Make your two test profiles similar.
@@ -83,11 +80,8 @@ the code folder, run `npx supabase login`, then
 
 ## Part 3. Open it to real testers (about 15 minutes, free)
 
-Real SMS codes need DLT registration (Part 4), which takes about two weeks. Until
-then, testers sign in with **email**, which is what the sign-up screen shows
-first. If someone tries a phone number, the app tells them to use email for now.
-If they use their work email, they get the
-"Verified at company" badge in the same step.
+Testers sign in with a code sent to their **email**. If they use their work email,
+they get the "Verified at company" badge in the same step.
 
 Supabase's built-in email only sends to your own team's addresses, so the codes
 are sent from a **Gmail account** instead. That is free and covers about 500
@@ -162,19 +156,7 @@ These need your business details and take time, so start early.
 Commands that start with `npx supabase` need the `login` and `link` commands from the
 end of Part 2 first. You can also add each secret in **Edge Functions > Secrets**.
 
-1. **Real SMS codes (MSG91).** Email sign-in (Part 3) keeps working alongside it.
-   Register your business and your SMS template on the DLT portal (needed for any
-   SMS in India, takes about 2 weeks). Then in MSG91 create
-   an OTP/Flow template with a variable named `otp`, for example
-   `Your Roomshare code is ##otp##`. Then:
-   ```
-   npx supabase secrets set MSG91_AUTH_KEY=... MSG91_TEMPLATE_ID=...
-   ```
-   In Supabase go to **Authentication > Hooks**, add a **Send SMS hook**, type
-   **HTTPS**, URL `https://ftbmkkskraspugxwnxrc.supabase.co/functions/v1/send-sms`.
-   Copy the secret it shows and run
-   `npx supabase secrets set SEND_SMS_HOOK_SECRET=...`
-2. **Email from your own domain (Resend).** Gmail is fine for a pilot, but for launch
+1. **Email from your own domain (Resend).** Gmail is fine for a pilot, but for launch
    send from your own domain so emails look trustworthy and skip spam. Buy a domain
    (for example `roomshare.in`), create a free Resend account at https://resend.com,
    add and verify the domain under **Domains**, and create an API key. Then:
@@ -185,18 +167,18 @@ end of Part 2 first. You can also add each secret in **Edge Functions > Secrets*
      (`Roomshare <hello@yourdomain.in>`). Resend is used instead of Gmail once
      this key exists.
    Make sure the `DEV_SHOW_CODES` secret is gone before launch.
-3. **Company names (optional).** In **Table Editor > company_domains** add rows like
+2. **Company names (optional).** In **Table Editor > company_domains** add rows like
    `infosys.com` → `Infosys` so badges show the exact company name.
-4. **Handle reports.** Once a day, open **SQL Editor > New query**, type
+3. **Handle reports.** Once a day, open **SQL Editor > New query**, type
    `select * from reports_to_review;` and press **Run** to see open reports with
    names and how many times that person was reported. To ban someone, run
    `select ban_user('paste-their-reported_id-here');` (their chats close and they
    vanish from matches). To close a report with no action, run
    `select dismiss_report(12);` with the report's id.
-5. **Privacy policy and terms.** They are live at `/privacy`, `/terms` and
+4. **Privacy policy and terms.** They are live at `/privacy`, `/terms` and
    `/delete-data` on the site, in plain words. Get them reviewed by a lawyer
    (DPDP Act 2023) before a paid launch.
-6. **Store apps.** Create an Expo account at https://expo.dev, then
+5. **Store apps.** Create an Expo account at https://expo.dev, then
    `npx eas-cli@latest build --platform android` builds the Play Store file in the
    cloud. You need a Google Play developer account (one-time $25). iPhone needs an
    Apple developer account ($99 a year). The listing text, Data safety answers,

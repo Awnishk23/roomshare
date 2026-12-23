@@ -9,7 +9,7 @@ const SECTIONS = [
     'Your sign-in, profile, answers, matches, requests, chats, blocks and work verification are all deleted for good.',
     'Reports you made about other people are kept without your name, so we can still act on them.'],
   ['Can\'t sign in?',
-    'Email us from the address you used to sign up, or tell us the phone number you used, and we will delete your account within 7 days.'],
+    'Email us from the address you used to sign up, and we will delete your account within 7 days.'],
 ];
 
 export default function DeleteData() {

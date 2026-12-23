@@ -7,7 +7,7 @@ import { useApp } from '../state';
 import { C } from '../theme';
 import { LegalLinks } from '../components/legal';
 
-const STEPS = ['Sign in with your phone or email, then verify your work email', 'Answer 12 lifestyle questions in about 5 minutes', 'See ranked matches with a score and reasons', 'Chat once you both tap Interested'];
+const STEPS = ['Sign in with your email, then verify your work email', 'Answer 12 lifestyle questions in about 5 minutes', 'See ranked matches with a score and reasons', 'Chat once you both tap Interested'];
 
 export default function Welcome() {
   const { startSignup } = useApp();
@@ -22,7 +22,7 @@ export default function Welcome() {
             </View>
             <H1>Find a verified roommate who lives the way you do, before you land.</H1>
             <P style={{ fontSize: 17, marginBottom: 20 }}>Verified people, real compatibility, lower rent. Built for people moving to Bengaluru for work.</P>
-            <Button kind="sun" title="Get started" onPress={() => { startSignup(); router.push('/onboarding/phone'); }} />
+            <Button kind="sun" title="Get started" onPress={() => { startSignup(); router.push('/onboarding/email'); }} />
           </View>
         </View>
         <View style={[ui.wrap, { padding: 20 }]}>
