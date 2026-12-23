@@ -2,13 +2,13 @@ import { LegalPage } from '../components/legal';
 
 const SECTIONS = [
   ['What we collect',
-    'Your phone number or email, used only to sign you in.',
+    'Your email, used only to sign you in.',
     'Your work email, if you choose to verify it. We keep the company name so we can show your "Verified" badge.',
     'Your profile: first name, gender, age range, hometown, languages, role, areas, budget, move-in date, whether you have a flat, your lifestyle answers, a short bio and interests.',
     'Your activity in the app: who you sent or accepted requests from, your chat messages, reports, blocks and your answer to "Did you move in together?".'],
   ['What other people see',
     'Other members see your first name, company (if verified), age range, role, areas, budget, move-in date and your lifestyle answers.',
-    'They never see your phone number or email. Your number is only shared with someone if you tap "Share my number" in a chat with them.'],
+    'They never see your email. Your phone number is only shared if you choose to share it yourself in a chat.'],
   ['How we use it',
     'To find and rank roommate matches, to run chat, to send you sign-in codes and (if you leave them on) email alerts about requests and messages, and to keep the community safe by reviewing reports.',
     'We do not sell your data and we do not show ads.'],

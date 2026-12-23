@@ -2,7 +2,7 @@ import { LegalPage } from '../components/legal';
 
 const SECTIONS = [
   ['Who can use Roomshare',
-    'You must be 18 or older, and use your own phone number or email. One account per person.'],
+    'You must be 18 or older, and use your own email. One account per person.'],
   ['Be honest and respectful',
     'Use your real first name and true answers. Do not harass, threaten, scam or discriminate against anyone. Do not ask for money or deposits through Roomshare.',
     'We can hide or ban accounts that break these rules, or that other members report and we confirm.'],

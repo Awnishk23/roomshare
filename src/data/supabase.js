@@ -48,27 +48,6 @@ export async function init() {
   return { signedIn: true, profileDone: !!me };
 }
 
-export async function sendPhoneCode(phone) {
-  const { error } = await supabase.auth.signInWithOtp({ phone: '+91' + phone });
-  if (error) {
-    // Text message codes are not switched on yet (or the SMS service is down).
-    if (/provider|twilio|sms|authentication error/i.test(error.message)) {
-      const e = new Error('Sign-in by text message is not ready yet. Please use your email for now.');
-      e.smsDown = true;
-      throw e;
-    }
-    if (/rate|seconds/i.test(error.message)) throw new Error('Please wait a minute before asking for another code.');
-    throw new Error(friendly(error));
-  }
-  return {};
-}
-
-export async function verifyPhoneCode(phone, code) {
-  const { error } = await supabase.auth.verifyOtp({ phone: '+91' + phone, token: code, type: 'sms' });
-  if (error) throw new Error(/expired|invalid/i.test(error.message) ? 'That code does not match or has expired.' : friendly(error));
-}
-
-// Email sign-in (used while SMS codes are not set up yet, and by people who prefer it).
 export async function sendEmailCode(email) {
   const { error } = await supabase.auth.signInWithOtp({ email: email.trim().toLowerCase(), options: { shouldCreateUser: true } });
   if (error) throw new Error(/rate|seconds/i.test(error.message) ? 'Please wait a minute before asking for another code.' : friendly(error));

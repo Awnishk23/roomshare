@@ -14,7 +14,7 @@ backed by **Supabase** (database, sign-in, live chat, server functions).
 | Screen | What it does |
 | --- | --- |
 | Welcome | Value line and "Get started" |
-| Phone | Sign up or sign in with a one-time code by SMS, or by email (a work email also gives the badge) |
+| Email | Sign up or sign in with a one-time code by email (a work email also gives the badge) |
 | Work email | Code sent to your company email gives a "Verified at Company" badge |
 | Basics | Name, background, budget, areas, move-in date, has a flat or needs one (with room details: BHK, rent, deposit, furnishing) |
 | Questionnaire | 12 lifestyle questions in 6 short steps, each with "Don't care / Prefer / Dealbreaker" |
@@ -42,7 +42,7 @@ so screens never care which one is running.
 
 ```
 src/app/                  Screens (Expo Router: every file is a route)
-  onboarding/             phone, work-email, basics, questions, preview
+  onboarding/             email, work-email, basics, questions, preview
   (tabs)/                 matches, requests, chats, me
   person/[id].js          match detail
   chat/[id].js            chat
@@ -56,7 +56,6 @@ supabase/
   functions/matches/      ranks people on the server so private data stays private
   functions/work-email/   sends and checks work email codes (Resend)
   functions/delete-account/
-  functions/send-sms/     sends phone codes through MSG91 (for launch)
   functions/notify/       emails people about new requests, accepts and messages (Gmail or Resend)
 tests/                    matching engine tests (npm test)
 ```

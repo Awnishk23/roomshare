@@ -57,7 +57,7 @@ export default function RootLayout() {
         >
           <Stack.Screen name="index" options={{ headerShown: false }} />
           <Stack.Screen name="welcome" options={{ headerShown: false }} />
-          <Stack.Screen name="onboarding/phone" options={{ title: 'Sign up' }} />
+          <Stack.Screen name="onboarding/email" options={{ title: 'Sign up' }} />
           <Stack.Screen name="onboarding/work-email" options={{ title: 'Work email' }} />
           <Stack.Screen name="onboarding/basics" options={{ title: 'The basics' }} />
           <Stack.Screen name="onboarding/questions" options={{ title: 'Your lifestyle' }} />
