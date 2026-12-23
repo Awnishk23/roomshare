@@ -48,6 +48,13 @@ export async function init() {
   return { signedIn: true, profileDone: !!me };
 }
 
+// Calls onChange(true or false) once at the start, then whenever someone signs in
+// or out, or the sign-in runs out. Returns a stop function.
+export function subscribeSignedIn(onChange) {
+  const { data } = supabase.auth.onAuthStateChange((_event, session) => onChange(!!session));
+  return () => data.subscription.unsubscribe();
+}
+
 // newAccount: true for Sign up, false for Sign in. Signing in with an email that
 // has no account sends nothing and returns { noAccount: true }.
 export async function sendEmailCode(email, { newAccount }) {
