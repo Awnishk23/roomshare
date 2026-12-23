@@ -48,8 +48,11 @@ export async function init() {
   return { signedIn: true, profileDone: !!me };
 }
 
-export async function sendEmailCode(email) {
-  const { error } = await supabase.auth.signInWithOtp({ email: email.trim().toLowerCase(), options: { shouldCreateUser: true } });
+// newAccount: true for Sign up, false for Sign in. Signing in with an email that
+// has no account sends nothing and returns { noAccount: true }.
+export async function sendEmailCode(email, { newAccount }) {
+  const { error } = await supabase.auth.signInWithOtp({ email: email.trim().toLowerCase(), options: { shouldCreateUser: newAccount } });
+  if (!newAccount && error?.code === 'otp_disabled') return { noAccount: true };
   if (error) throw new Error(/rate|seconds/i.test(error.message) ? 'Please wait a minute before asking for another code.' : friendly(error));
   return {};
 }

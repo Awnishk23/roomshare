@@ -11,6 +11,8 @@ export function AppProvider({ children }) {
   const [draft, setDraft] = useState(blankProfile());
   const [editing, setEditing] = useState(false); // true when editing from the Me tab
 
+  const [loginEmail, setLoginEmail] = useState(''); // carries a typed email between Sign in and Sign up
+
   const reloadMe = useCallback(async () => {
     const m = await api.getMe();
     setMe(m);
@@ -24,8 +26,8 @@ export function AppProvider({ children }) {
   const startSignup = useCallback(() => { setDraft(blankProfile()); setEditing(false); }, []);
   const updateDraft = useCallback((patch) => setDraft((d) => ({ ...d, ...(typeof patch === 'function' ? patch(d) : patch) })), []);
 
-  const value = useMemo(() => ({ me, setMe, reloadMe, draft, updateDraft, editing, startEditing, startSignup }),
-    [me, reloadMe, draft, updateDraft, editing, startEditing, startSignup]);
+  const value = useMemo(() => ({ me, setMe, reloadMe, draft, updateDraft, editing, startEditing, startSignup, loginEmail, setLoginEmail }),
+    [me, reloadMe, draft, updateDraft, editing, startEditing, startSignup, loginEmail]);
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }
 

@@ -13,7 +13,7 @@ backed by **Supabase** (database, sign-in, live chat, server functions).
 
 | Screen | What it does |
 | --- | --- |
-| Welcome | Value line and "Get started" |
+| Welcome | Value line, "Sign up" for new people and "Sign in" for existing accounts |
 | Email | Sign up or sign in with a one-time code by email (a work email also gives the badge) |
 | Work email | Code sent to your company email gives a "Verified at Company" badge |
 | Basics | Name, background, budget, areas, move-in date, has a flat or needs one (with room details: BHK, rent, deposit, furnishing) |

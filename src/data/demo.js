@@ -49,17 +49,19 @@ export async function init() {
   await load();
   return { signedIn: S.signedIn, profileDone: !!S.me };
 }
-export async function sendEmailCode(email) {
+// newAccount: true for Sign up, false for Sign in. Demo mode has one account per device.
+export async function sendEmailCode(email, { newAccount }) {
   await load(); await wait();
   const e = email.trim().toLowerCase();
   if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(e)) throw new Error('Enter a valid email address.');
+  if (!newAccount && !S.me && !S.hasAccount) return { noAccount: true };
   S.loginEmail = e; S.phone = ''; S.signInCode = newCode(); save();
   return { demoCode: S.signInCode };
 }
 export async function verifyEmailCode(email, code) {
   await load(); await wait();
   if (email.trim().toLowerCase() !== S.loginEmail || code !== S.signInCode) throw new Error('That code does not match. Use the demo code shown.');
-  S.signedIn = true; save();
+  S.signedIn = true; S.hasAccount = true; save();
 }
 export async function verifyWorkFromSignIn() {
   await load();
