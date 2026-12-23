@@ -1,7 +1,7 @@
 // Checks the matching rules from the blueprint. Run with: npm test
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { match, rankMatches, hardFilter, companyFromEmail, QUESTIONS, FACTORS } from '../supabase/functions/_shared/engine.js';
+import { match, rankMatches, hardFilter, companyFromEmail, QUESTIONS, FACTORS, STATES, CITIES_BY_STATE, ANY_AREA, stateOf, areasIn, nearbyTo } from '../supabase/functions/_shared/engine.js';
 
 const person = (id, over = {}) => {
   const imp = {}; QUESTIONS.forEach((q) => (imp[q.k] = 1));
@@ -36,6 +36,38 @@ test('hard filters', () => {
   assert.equal(hardFilter(person('a', { genderPref: 0 }), person('b', { gender: 1 })), 'Gender preference');
   assert.equal(hardFilter(person('a', { housing: 0 }), person('b', { housing: 0 })), 'Both already have a flat');
   assert.equal(hardFilter(person('a', { womenOnly: true }), person('b', { verified: false })), 'Women-only mode');
+});
+
+test('all 28 states and 8 union territories, every city name used once', () => {
+  assert.equal(STATES.length, 36);
+  const cities = Object.values(CITIES_BY_STATE).flat();
+  assert.equal(new Set(cities).size, cities.length);
+  assert.ok(Object.values(CITIES_BY_STATE).every((c) => c.length > 0));
+  assert.equal(stateOf('Bengaluru'), 'Karnataka');
+});
+
+test('area lists are clean and nearby works both ways round a city', () => {
+  for (const city of Object.values(CITIES_BY_STATE).flat()) {
+    const areas = areasIn(city);
+    assert.equal(new Set(areas).size, areas.length, city);
+    for (const a of areas) {
+      assert.ok(nearbyTo(city, a).length > 0, `${city}: ${a}`);
+      assert.ok(nearbyTo(city, a).every((n) => areas.includes(n)), `${city}: ${a}`);
+    }
+  }
+});
+
+test('location: same area, nearby, far apart, and any area', () => {
+  const at = (id, areas) => person(id, { city: 'Pune', areas });
+  const loc = (x, y) => match(at('a', x), at('b', y)).sims.location;
+  assert.equal(loc(['Baner'], ['Baner']), 1);
+  assert.equal(loc(['Baner'], ['Wakad']), 0.5);
+  assert.equal(loc(['Baner'], ['Hadapsar']), 0);
+  assert.equal(loc([ANY_AREA], ['Hadapsar']), 1);
+  const small = (id) => person(id, { city: 'Gaya', areas: [ANY_AREA] });
+  const m = match(small('a'), small('b'));
+  assert.equal(m.blocked, null);
+  assert.ok(!m.reasons.some((r) => r.includes(ANY_AREA)));
 });
 
 test('a dealbreaker hides people who answer differently', () => {

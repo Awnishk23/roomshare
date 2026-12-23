@@ -21,7 +21,7 @@ export default function Welcome() {
               <View style={ui.score}><Text style={ui.scoreNum}>84</Text><Text style={ui.scoreSmall}>match</Text></View>
             </View>
             <H1>Find a verified roommate who lives the way you do, before you land.</H1>
-            <P style={{ fontSize: 17, marginBottom: 20 }}>Verified people, real compatibility, lower rent. Built for people moving to Bengaluru for work.</P>
+            <P style={{ fontSize: 17, marginBottom: 20 }}>Verified people, real compatibility, lower rent. Built for people moving anywhere in India for work.</P>
             <View style={ui.row}>
               <Button kind="sun" title="Sign up" onPress={() => { setLoginEmail(''); startSignup(); router.push('/onboarding/email'); }} />
               <Button kind="ghost" title="Sign in" onPress={() => { setLoginEmail(''); router.push('/sign-in'); }} />

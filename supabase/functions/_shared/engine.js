@@ -1,5 +1,6 @@
 /* Roomshare matching engine.
-   Plain JavaScript with no dependencies. The SAME file runs in two places:
+   Plain JavaScript with no dependencies (places.js beside it holds the list of
+   states, cities and areas). The SAME file runs in two places:
    - the app (imported by src/lib/engine.js) to show scores and reasons, and
    - the Supabase Edge Function "matches" (Deno), which ranks real users on the server.
    Implements the blueprint: pass 1 hard filters, pass 2 weighted 0-100 score,
@@ -9,6 +10,9 @@
    { id, name, gender, genderPref, age, hometown, langs, company, role, verified, city,
      budget, areas, moveIn: 'YYYY-MM-DD', housing, womenOnly, a: {question: optionIndex},
      imp: {question: 0|1|2}, bio, interests } */
+
+import { STATES, ANY_AREA, nearbyTo } from './places.js';
+export * from './places.js';
 
 // ---------- Questionnaire config (answers are stored as option indexes) ----------
 export const QUESTIONS = [
@@ -27,33 +31,13 @@ export const QUESTIONS = [
 ];
 export const IMPORTANCE = ["Don't care", 'Prefer', 'Dealbreaker'];
 
-export const BUDGETS = ['₹8k to 12k', '₹12k to 18k', '₹18k to 25k', '₹25k+'];
+export const BUDGETS = ['Up to ₹12k', '₹12k to 18k', '₹18k to 25k', '₹25k+'];
 export const HOUSING = ['I have a flat', 'I need a flat', 'Open to both'];
 export const AGES = ['21 to 24', '25 to 27', '28 to 30', '31+'];
 export const GENDERS = ['Woman', 'Man', 'Non-binary'];
-export const LANGS = ['English', 'Hindi', 'Kannada', 'Tamil', 'Telugu', 'Malayalam', 'Marathi', 'Bengali', 'Gujarati', 'Odia'];
+export const LANGS = ['English', 'Hindi', 'Kannada', 'Tamil', 'Telugu', 'Malayalam', 'Marathi', 'Bengali', 'Gujarati', 'Odia', 'Punjabi', 'Assamese', 'Urdu', 'Konkani', 'Nepali', 'Maithili', 'Manipuri', 'Kashmiri'];
 export const INTERESTS = ['Cricket', 'Running', 'Gym', 'Cooking', 'Gaming', 'Music', 'Reading', 'Movies', 'Trekking', 'Photography', 'Yoga', 'Board games', 'Cycling', 'Startups', 'Dance', 'Football'];
-export const HOMETOWNS = ['Andhra Pradesh', 'Assam', 'Bihar', 'Delhi', 'Gujarat', 'Jharkhand', 'Karnataka', 'Kerala', 'Madhya Pradesh', 'Maharashtra', 'Odisha', 'Punjab', 'Rajasthan', 'Tamil Nadu', 'Telangana', 'Uttar Pradesh', 'Uttarakhand', 'West Bengal'];
-
-// Bengaluru areas and which ones count as "nearby" (half points for commute).
-export const AREAS = {
-  'Whitefield': ['Marathahalli', 'Brookefield', 'KR Puram'],
-  'Brookefield': ['Whitefield', 'Marathahalli', 'KR Puram'],
-  'Marathahalli': ['Whitefield', 'Brookefield', 'Bellandur', 'Indiranagar'],
-  'KR Puram': ['Whitefield', 'Brookefield', 'Hebbal'],
-  'Bellandur': ['Marathahalli', 'Sarjapur Road', 'HSR Layout', 'Koramangala'],
-  'Sarjapur Road': ['Bellandur', 'HSR Layout', 'Electronic City'],
-  'HSR Layout': ['Bellandur', 'Koramangala', 'BTM Layout', 'Sarjapur Road'],
-  'Koramangala': ['HSR Layout', 'Indiranagar', 'BTM Layout', 'Bellandur'],
-  'Indiranagar': ['Koramangala', 'Marathahalli', 'Domlur'],
-  'Domlur': ['Indiranagar', 'Koramangala'],
-  'BTM Layout': ['HSR Layout', 'Koramangala', 'JP Nagar', 'Electronic City'],
-  'JP Nagar': ['BTM Layout', 'Electronic City'],
-  'Electronic City': ['BTM Layout', 'JP Nagar', 'Sarjapur Road'],
-  'Hebbal': ['Manyata Tech Park', 'Yelahanka', 'KR Puram'],
-  'Manyata Tech Park': ['Hebbal', 'Yelahanka'],
-  'Yelahanka': ['Hebbal', 'Manyata Tech Park']
-};
+export const HOMETOWNS = STATES;
 
 export const FREE_DOMAINS = ['gmail.com', 'yahoo.com', 'yahoo.co.in', 'outlook.com', 'hotmail.com', 'live.com', 'rediffmail.com', 'icloud.com', 'proton.me', 'protonmail.com', 'aol.com', 'zoho.com', 'ymail.com'];
 
@@ -111,9 +95,15 @@ export function qsim(k, A, B) {
   }
 }
 
-function sharedAreas(A, B) { return A.areas.filter(x => B.areas.includes(x)); }
+function sharedAreas(A, B) { return A.areas.filter(x => x !== ANY_AREA && B.areas.includes(x)); }
 function nearbyAreas(A, B) {
-  return A.areas.some(x => (AREAS[x] || []).some(n => B.areas.includes(n)));
+  return A.areas.some(x => nearbyTo(A.city, x).some(n => B.areas.includes(n)));
+}
+const anywhere = P => P.areas.includes(ANY_AREA); // open to the whole city
+function locationSim(A, B) {
+  if (A.city !== B.city) return 0;
+  if (anywhere(A) || anywhere(B) || sharedAreas(A, B).length) return 1;
+  return nearbyAreas(A, B) ? 0.5 : 0;
 }
 
 function factorSim(f, A, B) {
@@ -123,7 +113,7 @@ function factorSim(f, A, B) {
     case 'rhythm': return 0.6 * qsim('bedtime', A, B) + 0.4 * qsim('work', A, B);
     case 'habits': return (qsim('smoking', A, B) + qsim('drinking', A, B)) / 2;
     case 'social': return 0.4 * qsim('guests', A, B) + 0.4 * qsim('vibe', A, B) + 0.2 * qsim('pets', A, B);
-    case 'location': return sharedAreas(A, B).length ? 1 : nearbyAreas(A, B) ? 0.5 : 0;
+    case 'location': return locationSim(A, B);
     case 'budget': return A.budget === B.budget ? 1 : Math.abs(A.budget - B.budget) === 1 ? 0.5 : 0;
     case 'background': {
       let s = 0;
@@ -188,7 +178,7 @@ function reasons(A, B, sims) {
   if (A.a.smoking === 0 && B.a.smoking === 0) add('habits', 'Neither smokes');
   else if (sims.habits >= 0.75) add('habits', 'Similar smoking and drinking habits');
   const sh = sharedAreas(A, B);
-  if (sh.length) add('location', 'Same area: ' + sh[0]);
+  if (sims.location === 1) add('location', sh.length ? 'Same area: ' + sh[0] : 'Both looking in ' + A.city);
   else if (sims.location > 0) add('location', 'Nearby areas');
   if (A.a.vibe === B.a.vibe) add('social', 'Both want a ' + low(QUESTIONS[10].o[A.a.vibe]) + ' home');
   if (A.budget === B.budget) add('budget', 'Same budget');

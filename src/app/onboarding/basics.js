@@ -2,14 +2,34 @@
 import { useState } from 'react';
 import { router } from 'expo-router';
 import { View } from 'react-native';
-import { Screen, H2, Hint, Field, Button, Err, Label, Chips, DateStepper, VerifiedBadge, s as ui } from '../../components/ui';
-import { AGES, GENDERS, HOMETOWNS, LANGS, BUDGETS, AREAS, HOUSING } from '../../lib/engine';
+import { Screen, H2, Hint, Field, Button, Err, Label, Chips, Picker, DateStepper, VerifiedBadge, s as ui } from '../../components/ui';
+import { AGES, GENDERS, HOMETOWNS, LANGS, BUDGETS, HOUSING, STATES, CITIES_BY_STATE, stateOf, areasIn, ANY_AREA } from '../../lib/engine';
 import { basicsError, iso, today, FLAT_BHK, FURNISHING, blankFlat } from '../../data/profile';
 import { useApp } from '../../state';
 
 export default function Basics() {
   const { draft: p, updateDraft: set, editing } = useApp();
   const [error, setError] = useState('');
+  const [state, setState] = useState(stateOf(p.city)); // only used to shorten the city list
+  const cities = CITIES_BY_STATE[state] || [];
+  const areas = areasIn(p.city);
+
+  // Areas belong to a city, so a new city starts with none picked. Cities without
+  // an area list use the whole city.
+  function pickCity(city) {
+    if (city !== p.city) set({ city, areas: city && !areasIn(city).length ? [ANY_AREA] : [] });
+  }
+  function pickState(v) {
+    if (v === state) return;
+    setState(v);
+    const only = CITIES_BY_STATE[v];
+    pickCity(only.length === 1 ? only[0] : '');
+  }
+  // "Any area" and named areas switch each other off.
+  function pickAreas(v) {
+    const any = v.includes(ANY_AREA) && !p.areas.includes(ANY_AREA);
+    set({ areas: any ? [ANY_AREA] : v.filter((a) => a !== ANY_AREA) });
+  }
 
   function next() {
     const e = basicsError(p);
@@ -32,20 +52,21 @@ export default function Basics() {
       <Chips options={GENDERS} value={p.gender} onChange={(v) => set({ gender: v })} />
       <Label>Age</Label>
       <Chips options={AGES} value={p.age} onChange={(v) => set({ age: v })} />
-      <Label>Hometown (state)</Label>
-      <Chips options={HOMETOWNS.map((h) => ({ label: h, value: h }))} value={p.hometown} onChange={(v) => set({ hometown: v })} />
+      <Picker label="Hometown (state)" options={HOMETOWNS} placeholder="Choose your home state" value={p.hometown} onChange={(v) => set({ hometown: v })} />
       <Label>Languages you speak</Label>
       <Chips multi options={LANGS.map((l) => ({ label: l, value: l }))} value={p.langs} onChange={(v) => set({ langs: v.length ? v : ['English'] })} />
       <Label>Roommate gender</Label>
       <Chips options={['Same gender only', 'Any']} value={p.genderPref} onChange={(v) => set({ genderPref: v })} />
 
-      <Label>City</Label>
-      <Chips options={[{ label: 'Bengaluru', value: 'Bengaluru' }]} value={p.city} onChange={() => {}} />
-      <Hint style={{ marginTop: 4 }}>Launching in Bengaluru first.</Hint>
+      <Picker label="State you are moving to" options={STATES} placeholder="Choose a state" value={state} onChange={pickState} />
+      {state ? <Picker label="City" options={cities} placeholder="Choose a city" value={p.city} onChange={pickCity} /> : null}
+      <Hint style={{ marginTop: 4 }}>You match with people looking in the same city. If yours is not listed, pick the nearest one.</Hint>
       <Label>Budget for your share of rent</Label>
       <Chips options={BUDGETS} value={p.budget} onChange={(v) => set({ budget: v })} />
-      <Label>Preferred areas or tech park (up to 3)</Label>
-      <Chips multi max={3} options={Object.keys(AREAS).map((a) => ({ label: a, value: a }))} value={p.areas} onChange={(v) => set({ areas: v })} />
+      {areas.length ? <>
+        <Label>Preferred areas in {p.city} (up to 3)</Label>
+        <Chips multi max={3} options={[ANY_AREA, ...areas].map((a) => ({ label: a, value: a }))} value={p.areas} onChange={pickAreas} />
+      </> : null}
       <Label>Move-in date</Label>
       <DateStepper value={p.moveIn} min={iso(today())} onChange={(v) => set({ moveIn: v })} />
       <Label>Do you have a flat already?</Label>

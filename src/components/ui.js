@@ -65,6 +65,37 @@ export function Chips({ options, value, onChange, multi, max }) {
   return <View style={s.chips}>{items.map((o) => <Chip key={String(o.value)} label={o.label} on={isOn(o.value)} onPress={() => press(o.value)} />)}</View>;
 }
 
+// For long lists (states, cities): shows your choice, and opens a list you can search.
+export function Picker({ label, options, value, onChange, placeholder }) {
+  const [open, setOpen] = useState(false);
+  const [q, setQ] = useState('');
+  const find = q.trim().toLowerCase();
+  const list = options.filter((o) => o.toLowerCase().includes(find));
+  const close = () => { setOpen(false); setQ(''); };
+  return (
+    <View>
+      <Label>{label}</Label>
+      <Pressable accessibilityRole="button" accessibilityLabel={`${label}: ${value || placeholder}`} onPress={() => setOpen(true)} style={[s.input, s.picker]}>
+        <Text style={{ flex: 1, fontSize: 16, color: value ? C.ink : C.mute }}>{value || placeholder}</Text>
+        <Text style={{ fontSize: 16, color: C.mute }}>▾</Text>
+      </Pressable>
+      <Dialog visible={open} title={label} onClose={close}>
+        {options.length > 8 ? <Field value={q} onChangeText={setQ} placeholder="Search" accessibilityLabel={`Search ${label}`} autoCorrect={false} /> : null}
+        <ScrollView style={s.pickerList} keyboardShouldPersistTaps="handled">
+          {list.map((o) => (
+            <Pressable key={o} accessibilityRole="button" accessibilityState={{ selected: o === value }} onPress={() => { onChange(o); close(); }} style={s.pickerRow}>
+              <Text style={{ flex: 1, fontSize: 16, color: C.ink, fontWeight: o === value ? '700' : '400' }}>{o}</Text>
+              {o === value ? <Text style={{ color: C.ok, fontWeight: '800' }}>✓</Text> : null}
+            </Pressable>
+          ))}
+          {list.length ? null : <Hint style={{ paddingVertical: 14 }}>Nothing found. Check the spelling, or pick the nearest one.</Hint>}
+        </ScrollView>
+        <View style={s.row}><Button small kind="ghost" title="Cancel" onPress={close} /></View>
+      </Dialog>
+    </View>
+  );
+}
+
 export function Segmented({ options, value, onChange, dangerIndex }) {
   return (
     <View style={s.seg} accessibilityRole="radiogroup">
@@ -205,6 +236,9 @@ export const s = StyleSheet.create({
   segDivider: { borderRightWidth: 1, borderRightColor: C.line },
   segText: { fontSize: 14, color: C.ink, textAlign: 'center' },
   input: { minHeight: 48, paddingHorizontal: 12, paddingVertical: 10, borderWidth: 1.5, borderColor: C.line, borderRadius: 10, backgroundColor: C.card, fontSize: 16, color: C.ink },
+  picker: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+  pickerList: { height: 320, marginTop: 10 },
+  pickerRow: { minHeight: 48, flexDirection: 'row', alignItems: 'center', paddingVertical: 10, borderBottomWidth: 1, borderBottomColor: C.line },
   card: { borderWidth: 1.5, borderColor: C.line, borderRadius: 16, padding: 16, marginBottom: 14, backgroundColor: C.card },
   badge: { alignSelf: 'flex-start', borderRadius: 99, paddingHorizontal: 10, paddingVertical: 3, borderWidth: 1, borderColor: C.line, backgroundColor: '#f6f3ee' },
   badgeOk: { backgroundColor: '#e5f4ea', borderColor: '#bfe3cd' },

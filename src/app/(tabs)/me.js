@@ -71,7 +71,7 @@ export default function Me() {
       </View>
 
       <H3 style={{ marginTop: 24 }}>Bring your friends</H3>
-      <Hint>The more people moving to Bengaluru join, the better everyone's matches get.{invites.joined ? ` ${invites.joined} ${invites.joined === 1 ? 'person has' : 'people have'} joined with your link so far. Thank you!` : ''}</Hint>
+      <Hint>The more people moving to your city join, the better everyone's matches get.{invites.joined ? ` ${invites.joined} ${invites.joined === 1 ? 'person has' : 'people have'} joined with your link so far. Thank you!` : ''}</Hint>
       <View style={ui.row}><InviteButton kind="primary" /></View>
 
       <H3 style={{ marginTop: 24 }}>Your activity</H3>

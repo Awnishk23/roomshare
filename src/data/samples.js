@@ -1,10 +1,10 @@
-/* Sample people for demo mode only. Seeded, so everyone who tries the demo sees the
-   same 44 Bengaluru profiles. Real mode never uses this file. */
-import { QUESTIONS, LANGS, INTERESTS, HOMETOWNS, AREAS } from '../lib/engine';
+/* Sample people for demo mode only. Seeded, so everyone who tries the demo in
+   the same city sees the same 44 people. Real mode never uses this file. */
+import { QUESTIONS, LANGS, INTERESTS, HOMETOWNS, ANY_AREA, areasIn, nearbyTo } from '../lib/engine';
 
 const FLAT_NOTES = ['Balcony, power backup and a cook who comes daily.', 'Five minutes walk to the metro.', 'Gated society with a gym and pool.', 'Room has an attached bathroom.', 'Quiet lane, good water supply, WiFi included in rent.', ''];
 
-export function samples(today) {
+export function samples(today, city) {
   let s = 20261220;
   const rnd = () => { s |= 0; s = (s + 0x6D2B79F5) | 0; let t = Math.imul(s ^ (s >>> 15), 1 | s); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
   const pick = a => a[Math.floor(rnd() * a.length)];
@@ -24,14 +24,16 @@ export function samples(today) {
     'Moving from my hometown for my first job. Open and friendly.'
   ];
   const out = [];
-  const keys = Object.keys(AREAS);
+  const keys = areasIn(city);
   for (let i = 0; i < 44; i++) {
     const gender = i % 2 === 0 ? 0 : 1;
     const name = (gender === 0 ? W : M)[Math.floor(i / 2) % 20];
-    const home = pick(keys);
+    const home = keys.length ? pick(keys) : ANY_AREA; // small cities have no area list
     const areas = [home];
-    if (rnd() < 0.7) areas.push(pick(AREAS[home]));
-    if (rnd() < 0.3) { const x = pick(keys); if (!areas.includes(x)) areas.push(x); }
+    if (keys.length) {
+      if (rnd() < 0.7) areas.push(pick(nearbyTo(city, home)));
+      if (rnd() < 0.3) { const x = pick(keys); if (!areas.includes(x)) areas.push(x); }
+    }
     const verified = rnd() > 0.18;
     const company = verified ? CO[Math.floor(rnd() * CO.length)] : '';
     const diet = wpick([38, 14, 44, 4]);
@@ -57,7 +59,7 @@ export function samples(today) {
     const mv = new Date(today); mv.setDate(mv.getDate() + Math.floor(rnd() * 55) - 5);
     out.push({
       id: 's' + i, sample: true, name, gender, genderPref: rnd() < 0.55 ? 0 : 1, age: wpick([35, 35, 20, 10]),
-      hometown: pick(HOMETOWNS), langs, company, role: pick(ROLES), verified, city: 'Bengaluru',
+      hometown: pick(HOMETOWNS), langs, company, role: pick(ROLES), verified, city,
       budget: wpick([25, 40, 25, 10]), areas, moveIn: mv.toISOString().slice(0, 10), housing, flat,
       womenOnly: gender === 0 && rnd() < 0.25, a, imp, bio: pick(BIOS), interests: ints
     });

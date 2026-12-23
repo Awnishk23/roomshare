@@ -120,7 +120,9 @@ People who already have an account tap **Sign in** instead. When someone sends y
 you get an email too. Anyone can turn emails off in the **Me** tab.
 If codes go to spam, ask testers to check there and mark it "Not spam".
 
-**Then share it.** Send the link to 20 to 100 people moving to Bengaluru. The
+**Then share it.** Send the link to 20 to 100 people moving for work. It works for every state
+and union territory, but people only match inside the same city, so it helps to
+start with a group headed to one city. The
 **Invite a friend** button (Me tab, and empty Matches or Chats screens) lets
 testers pass it on. Netlify rebuilds the site a few minutes after every merge.
 Shared links show a Roomshare preview card on WhatsApp. Testers can also add the

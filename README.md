@@ -1,7 +1,7 @@
 # Roomshare
 
 Roommate matching for people moving to a new Indian city for work. Verified people,
-real compatibility, lower rent. Launching in Bengaluru.
+real compatibility, lower rent. Covers every state and union territory.
 
 One codebase runs as an **Android app, iPhone app and website** (Expo / React Native),
 backed by **Supabase** (database, sign-in, live chat, server functions).
@@ -16,7 +16,7 @@ backed by **Supabase** (database, sign-in, live chat, server functions).
 | Welcome | Value line, "Sign up" for new people and "Sign in" for existing accounts |
 | Email | Sign up or sign in with a one-time code by email (a work email also gives the badge) |
 | Work email | Code sent to your company email gives a "Verified at Company" badge |
-| Basics | Name, background, budget, areas, move-in date, has a flat or needs one (with room details: BHK, rent, deposit, furnishing) |
+| Basics | Name, background, budget, state, city, areas, move-in date, has a flat or needs one (with room details: BHK, rent, deposit, furnishing) |
 | Questionnaire | 12 lifestyle questions in 6 short steps, each with "Don't care / Prefer / Dealbreaker" |
 | Profile preview | How others see you |
 | Matches | Ranked list with a 0 to 100 score, top three reasons, and filters |
@@ -33,7 +33,7 @@ backed by **Supabase** (database, sign-in, live chat, server functions).
   (`ftbmkkskraspugxwnxrc`, Mumbai) set in `src/data/config.js`. `EXPO_PUBLIC_SUPABASE_URL`
   and `EXPO_PUBLIC_SUPABASE_KEY` in `.env` point it at a different project.
 - **Demo mode** (`EXPO_PUBLIC_DEMO=true` in `.env`): everyone else is one of 44 sample
-  Bengaluru profiles, codes are shown on screen, replies are scripted, data stays on the device.
+  profiles in the city you pick, codes are shown on screen, replies are scripted, data stays on the device.
 
 Both modes implement the same functions (`src/data/demo.js` and `src/data/supabase.js`),
 so screens never care which one is running.
@@ -53,6 +53,7 @@ src/lib/engine.js         re-exports the matching engine
 supabase/
   migrations/             database tables, privacy rules and server-side actions (SQL)
   functions/_shared/      engine.js (the matching engine, shared with the app)
+                          and places.js (states, cities and areas)
   functions/matches/      ranks people on the server so private data stays private
   functions/work-email/   sends and checks work email codes (Resend)
   functions/delete-account/
