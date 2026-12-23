@@ -115,7 +115,8 @@ the email alerts (new request, request accepted, new message).
    the `DEV_SHOW_CODES` secret so work email codes are emailed instead of shown
    on screen.
 
-✅ On https://lively-cassata-94dcd1.netlify.app tap **Get started**, type your email and you get a code. When someone sends you a request,
+✅ On https://lively-cassata-94dcd1.netlify.app tap **Sign up**, type your email and you get a code.
+People who already have an account tap **Sign in** instead. When someone sends you a request,
 you get an email too. Anyone can turn emails off in the **Me** tab.
 If codes go to spam, ask testers to check there and mark it "Not spam".
 

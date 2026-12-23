@@ -7,10 +7,10 @@ import { useApp } from '../state';
 import { C } from '../theme';
 import { LegalLinks } from '../components/legal';
 
-const STEPS = ['Sign in with your email, then verify your work email', 'Answer 12 lifestyle questions in about 5 minutes', 'See ranked matches with a score and reasons', 'Chat once you both tap Interested'];
+const STEPS = ['Sign up with your email, then verify your work email', 'Answer 12 lifestyle questions in about 5 minutes', 'See ranked matches with a score and reasons', 'Chat once you both tap Interested'];
 
 export default function Welcome() {
-  const { startSignup } = useApp();
+  const { startSignup, setLoginEmail } = useApp();
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: C.sun }} edges={['top']}>
       <ScrollView style={{ backgroundColor: C.bg }} contentContainerStyle={{ flexGrow: 1 }}>
@@ -22,7 +22,11 @@ export default function Welcome() {
             </View>
             <H1>Find a verified roommate who lives the way you do, before you land.</H1>
             <P style={{ fontSize: 17, marginBottom: 20 }}>Verified people, real compatibility, lower rent. Built for people moving to Bengaluru for work.</P>
-            <Button kind="sun" title="Get started" onPress={() => { startSignup(); router.push('/onboarding/email'); }} />
+            <View style={ui.row}>
+              <Button kind="sun" title="Sign up" onPress={() => { setLoginEmail(''); startSignup(); router.push('/onboarding/email'); }} />
+              <Button kind="ghost" title="Sign in" onPress={() => { setLoginEmail(''); router.push('/sign-in'); }} />
+            </View>
+            <P style={{ marginTop: 12 }}>New here? Sign up. Already have an account? Sign in.</P>
           </View>
         </View>
         <View style={[ui.wrap, { padding: 20 }]}>
