@@ -6,7 +6,7 @@ import { Button, Hint } from './ui';
 import { api } from '../data';
 
 const APP_URL = process.env.EXPO_PUBLIC_APP_URL || 'https://lively-cassata-94dcd1.netlify.app';
-const message = (link) => `Moving to Bengaluru for work? I'm using Roomshare to find a verified roommate who lives the way I do. Join here: ${link}`;
+const message = (link) => `Moving to a new city for work? I'm using Roomshare to find a verified roommate who lives the way I do. Join here: ${link}`;
 
 // Your personal link, so we can count who joined through you.
 export function useInvites() {

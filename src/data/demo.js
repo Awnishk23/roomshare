@@ -7,8 +7,14 @@ import { samples } from './samples';
 import { blankProfile, today } from './profile';
 
 const KEY = 'roomshare-demo-v2';
-const SAMPLES = samples(today());
-const byId = (id) => SAMPLES.find((p) => p.id === id);
+// The sample people all live in the city you picked.
+let SAMPLES = [], sampleCity = null;
+function people() {
+  const city = S?.me?.city || 'Bengaluru';
+  if (city !== sampleCity) { SAMPLES = samples(today(), city); sampleCity = city; }
+  return SAMPLES;
+}
+const byId = (id) => people().find((p) => p.id === id);
 const REPLIES = [
   'Hi! Nice to meet you. When are you planning to move in?',
   'Sounds good. I mostly look around the areas on my profile, but I am flexible.',
@@ -106,14 +112,14 @@ export async function deleteAccount() { await AsyncStorage.removeItem(KEY); S = 
 function seedIncoming() {
   if (S.seeded) return;
   S.seeded = true;
-  const ms = rankMatches(S.me, SAMPLES).filter((m) => !S.conns[m.id]);
+  const ms = rankMatches(S.me, people()).filter((m) => !S.conns[m.id]);
   [ms[2], ms[5]].filter(Boolean).forEach((m) => {
     S.conns[m.id] = { id: m.id, status: 'incoming', mine: false, msgs: [], createdAt: new Date().toISOString() };
   });
 }
 
 // ---------- matches ----------
-const visible = () => SAMPLES.filter((p) => !S.blocked.includes(p.id));
+const visible = () => people().filter((p) => !S.blocked.includes(p.id));
 const me = () => ({ ...S.me, verified: S.verified, company: S.company });
 const strip = (m) => ({ score: m.score, reasons: m.reasons, differ: m.differ, sims: m.sims, blocked: m.blocked });
 

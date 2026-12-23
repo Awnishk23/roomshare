@@ -10,8 +10,8 @@ export function blankProfile(id = 'me') {
   const a = { bedtime: 1, work: 1, clean: 1, chores: 0, diet: 0, nonveg: 1, cooking: 1, smoking: 0, drinking: 1, guests: 1, vibe: 1, pets: 1 };
   const imp = {}; QUESTIONS.forEach((q) => (imp[q.k] = 1));
   return {
-    id, name: '', gender: 0, genderPref: 1, age: 0, hometown: 'Karnataka', langs: ['English'], company: '', role: '',
-    verified: false, city: 'Bengaluru', budget: 1, areas: [], moveIn: iso(addDays(21)), housing: 1, womenOnly: false,
+    id, name: '', gender: 0, genderPref: 1, age: 0, hometown: '', langs: ['English'], company: '', role: '',
+    verified: false, city: '', budget: 1, areas: [], moveIn: iso(addDays(21)), housing: 1, womenOnly: false,
     a, imp, bio: '', interests: [], status: 'active',
   };
 }
@@ -28,6 +28,8 @@ export function flatLine(f) {
 
 export function basicsError(p) {
   if (!p.name.trim()) return 'Add your first name.';
+  if (!p.hometown) return 'Pick your hometown state.';
+  if (!p.city) return 'Pick the state and city you are moving to.';
   if (!p.areas.length) return 'Pick at least one area.';
   if (!p.moveIn) return 'Pick a move-in date.';
   if (p.housing === 0 && !(p.flat?.rent >= 1000 && p.flat?.rent <= 300000)) return 'Add the monthly rent for the room you are offering.';

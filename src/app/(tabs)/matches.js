@@ -6,12 +6,14 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { H2, Hint, Button, Empty, Err, Loading, Label, Chips, s as ui } from '../../components/ui';
 import { InviteButton } from '../../components/invite';
 import { MatchCard, STATUS_TEXT } from '../../components/profile';
-import { AREAS, HOUSING } from '../../lib/engine';
+import { ANY_AREA, areasIn, HOUSING } from '../../lib/engine';
 import { api, IS_DEMO } from '../../data';
+import { useApp } from '../../state';
 
 const MIN_SCORES = [{ label: 'Any score', value: 0 }, { label: '60+', value: 60 }, { label: '70+', value: 70 }, { label: '80+', value: 80 }];
 
 export default function Matches() {
+  const { me } = useApp();
   const [data, setData] = useState(null);
   const [conns, setConns] = useState({});
   const [error, setError] = useState('');
@@ -43,19 +45,23 @@ export default function Matches() {
   if (!data) return <View style={{ flex: 1, padding: 16 }}>{error ? <><Err>{error}</Err><Button title="Try again" onPress={load} /></> : <Loading />}</View>;
 
   const all = data.matches;
-  const list = all.filter(({ profile: p, match: m }) => m.score >= f.min && (!f.area || p.areas.includes(f.area)) && (f.housing < 0 || p.housing === f.housing));
+  const areas = areasIn(me?.city);
+  const area = areas.includes(f.area) ? f.area : ''; // forget it if you moved to another city
+  const list = all.filter(({ profile: p, match: m }) => m.score >= f.min && (!area || p.areas.includes(area) || p.areas.includes(ANY_AREA)) && (f.housing < 0 || p.housing === f.housing));
 
   const header = (
     <View>
       <H2>Your matches</H2>
-      <Hint>{all.length} compatible {all.length === 1 ? 'person' : 'people'} in Bengaluru, best first.{IS_DEMO ? ' Sample profiles for this demo.' : ''}</Hint>
+      <Hint>{all.length} compatible {all.length === 1 ? 'person' : 'people'}{me?.city ? ` in ${me.city}` : ''}, best first.{IS_DEMO ? ' Sample profiles for this demo.' : ''}</Hint>
       <View style={ui.row}><Button small kind="ghost" title={showFilters ? 'Hide filters' : 'Filters'} onPress={() => setShowFilters(!showFilters)} /></View>
       {showFilters ? (
         <View style={{ marginBottom: 10 }}>
           <Label>Minimum score</Label>
           <Chips options={MIN_SCORES} value={f.min} onChange={(v) => setF({ ...f, min: v })} />
-          <Label>Area</Label>
-          <Chips options={[{ label: 'Any area', value: '' }, ...Object.keys(AREAS).map((a) => ({ label: a, value: a }))]} value={f.area} onChange={(v) => setF({ ...f, area: v })} />
+          {areas.length ? <>
+            <Label>Area</Label>
+            <Chips options={[{ label: 'Any area', value: '' }, ...areas.map((a) => ({ label: a, value: a }))]} value={area} onChange={(v) => setF({ ...f, area: v })} />
+          </> : null}
           <Label>Flat</Label>
           <Chips options={[{ label: 'Either', value: -1 }, ...HOUSING.map((h, i) => ({ label: h, value: i }))]} value={f.housing} onChange={(v) => setF({ ...f, housing: v })} />
         </View>

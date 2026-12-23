@@ -1,12 +1,13 @@
 // Cards that show a person: in your matches, on requests, and your own preview.
 import { Pressable, Text, View } from 'react-native';
-import { AGES, BUDGETS, HOUSING } from '../lib/engine';
+import { AGES, ANY_AREA, BUDGETS, HOUSING } from '../lib/engine';
 import { fmtDate, flatLine } from '../data/profile';
 import { Avatar, Badge, Card, Score, VerifiedBadge, s as ui } from './ui';
 import { C } from '../theme';
 
 export const subline = (p) => `${AGES[p.age]} · ${p.role || 'Role not added'} · ${HOUSING[p.housing]}`;
-export const logistics = (p) => `${p.areas.join(', ') || 'No areas yet'} · ${BUDGETS[p.budget]} · moving ${fmtDate(p.moveIn)}`;
+const place = (p) => (p.areas.includes(ANY_AREA) ? `Anywhere in ${p.city}` : [...p.areas, p.city].join(', '));
+export const logistics = (p) => `${place(p)} · ${BUDGETS[p.budget]} · moving ${fmtDate(p.moveIn)}`;
 
 // "Has a flat: 2 BHK · room ₹14,000 a month · ..." for people offering a room.
 export function FlatInfo({ p, full }) {

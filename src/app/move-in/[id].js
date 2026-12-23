@@ -27,7 +27,7 @@ export default function MoveIn() {
     return (
       <Screen>
         <H2>{done ? 'Congratulations on the new home!' : 'Thanks for letting us know'}</H2>
-        <P>{done ? 'We hope it works out brilliantly. Tell a friend who is moving to Bengaluru.' : 'Your matches are still there whenever you want to keep looking.'}</P>
+        <P>{done ? 'We hope it works out brilliantly. Tell a friend who is moving to a new city.' : 'Your matches are still there whenever you want to keep looking.'}</P>
         <View style={ui.row}><Button title="Done" onPress={() => router.back()} /></View>
       </Screen>
     );
