@@ -340,8 +340,14 @@ export async function shareNumber(connId) { must(await supabase.rpc('share_my_nu
 export async function setMovedIn(connId, moved) { must(await supabase.rpc('set_moved_in', { conn_id: Number(connId), moved })); }
 
 // ---------- safety ----------
+export async function hasReported(personId) { return must(await supabase.rpc('has_reported', { target: personId })); }
 export async function report(personId, reason) {
   const me = await uid();
-  must(await supabase.from('reports').insert({ reporter_id: me, reported_id: personId, reason }));
+  const res = await supabase.from('reports').insert({ reporter_id: me, reported_id: personId, reason });
+  if (res.error?.code === '23505') throw new Error('You have already reported this person.'); // the database allows one each
+  must(res);
 }
 export async function block(personId) { must(await supabase.rpc('block_user', { target: personId })); }
+export async function unblock(personId) { must(await supabase.rpc('unblock_user', { target: personId })); }
+// People you blocked, newest first: [{ id, name }]
+export async function getBlocked() { return must(await supabase.rpc('my_blocks')); }
