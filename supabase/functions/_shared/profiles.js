@@ -17,6 +17,7 @@ export function toProfile(u, pref, answers, verification) {
     bio: u.bio || '',
     interests: u.interests || [],
     status: u.status,
+    photoPath: u.photo_path || null, // storage path, only for the server (see photos.js)
     verified,
     company: verified ? verification.company_name : '',
     areas: pref?.areas || [],
@@ -43,7 +44,7 @@ export function flatFrom(pref) {
 // Loads full profiles for the given user ids (or every active user in a city).
 export async function loadProfiles(db, { ids, city } = {}) {
   const users = await readAll(() => {
-    let q = db.from('users').select('id, name, gender, age_range, hometown, languages, city, role, bio, interests, status');
+    let q = db.from('users').select('id, name, gender, age_range, hometown, languages, city, role, bio, interests, status, photo_path');
     if (ids) q = q.in('id', ids);
     if (city) q = q.eq('city', city).eq('status', 'active');
     return q.order('id');
