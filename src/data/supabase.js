@@ -93,10 +93,11 @@ export async function getMe() {
   ]);
   const user = must(u), p = must(pref), answers = must(ans), v = must(ver);
   if (!user || !p) return null;
+  const photo = user.photo_path ? (await photos().createSignedUrl(user.photo_path, 6 * 60 * 60)).data?.signedUrl || null : null;
   const a = {}, imp = {};
   for (const r of answers) { a[r.question_key] = r.answer_value; imp[r.question_key] = r.importance; }
   return {
-    id, name: user.name, gender: user.gender, age: user.age_range, hometown: user.hometown || '', langs: user.languages,
+    id, name: user.name, photo, gender: user.gender, age: user.age_range, hometown: user.hometown || '', langs: user.languages,
     city: user.city, role: user.role || '', bio: user.bio || '', interests: user.interests, status: user.status,
     verified: !!v?.verified_at, company: v?.verified_at ? v.company_name : '',
     areas: p.areas, budget: p.budget_band, moveIn: p.move_in_date, housing: p.housing_status, genderPref: p.gender_pref,
@@ -130,6 +131,29 @@ export async function saveMe(p) {
   must(await supabase.from('answers').upsert(QUESTIONS.map((q) => ({
     user_id: user.id, question_key: q.k, answer_value: p.a[q.k], importance: p.imp[q.k] ?? 1,
   }))));
+}
+
+// Your picture is a private file in your own folder. Other people get a link to it
+// from the matches function.
+const photos = () => supabase.storage.from('profile-photos');
+
+// photo: a "data:image/jpeg;base64,..." picture from components/photo.js, or null to remove yours.
+export async function setPhoto(photo) {
+  const id = await uid();
+  const old = must(await supabase.from('users').select('photo_path').eq('id', id).single()).photo_path;
+  let path = null;
+  if (photo) {
+    // A new name each time, so no one keeps seeing the old picture.
+    path = `${id}/${Date.now().toString(36)}${Math.random().toString(36).slice(2, 10)}.jpg`;
+    const bytes = Uint8Array.from(atob(photo.split(',')[1]), (c) => c.charCodeAt(0));
+    must(await photos().upload(path, bytes.buffer, { contentType: 'image/jpeg' }));
+  }
+  const { error } = await supabase.from('users').update({ photo_path: path }).eq('id', id);
+  if (error) {
+    if (path) await photos().remove([path]);
+    throw new Error(friendly(error));
+  }
+  if (old) must(await photos().remove([old]));
 }
 
 // Only people with a flat keep room details; switching away clears them.

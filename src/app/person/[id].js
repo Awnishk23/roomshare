@@ -44,7 +44,7 @@ export default function Person() {
   return (
     <Screen>
       <Stack.Screen options={{ title: p.name }} />
-      <PersonHeader p={p} score={m.score} size={64} />
+      <PersonHeader p={p} score={m.score} size={72} zoom />
       <Hint style={{ marginTop: 10 }}>From {p.hometown} · speaks {p.langs.join(', ')}</Hint>
       {p.bio ? <P style={{ marginTop: 10 }}>{p.bio}</P> : null}
       <Interests p={p} />

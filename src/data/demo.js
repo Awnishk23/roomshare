@@ -100,6 +100,8 @@ export async function saveMe(p) {
   if (first) seedIncoming();
   save();
 }
+// photo: a "data:image/jpeg;base64,..." picture from components/photo.js, or null to remove yours.
+export async function setPhoto(photo) { await load(); await wait(); S.me.photo = photo; save(); }
 export async function deleteAccount() { await AsyncStorage.removeItem(KEY); S = fresh(); }
 
 // Two sample people "send you a request" after you finish signing up, so you can try accepting.
