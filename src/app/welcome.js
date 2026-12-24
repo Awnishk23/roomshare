@@ -70,11 +70,11 @@ export default function Welcome() {
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: C.sun }} edges={['top']}>
       <WelcomeHeader wide={wide} onSignIn={signIn} onSignUp={signUp}
-        links={[[ 'How it works', jump('how')], ['Your score', jump('score')], ['Safety', jump('safety')]]} />
+        links={[['How it works', jump('how')], ['Your score', jump('score')], ['Safety', jump('safety')]]} />
       <ScrollView ref={scroller} style={{ backgroundColor: C.bg }}>
         <Band color={C.sun}>
-          <View style={[row, { alignItems: wide ? 'center' : 'stretch', gap: wide ? 36 : 28, paddingTop: wide ? 42 : 32, paddingBottom: wide ? 54 : 40 }]}>
-            <View style={{ flex: wide ? 1 : undefined, minWidth: 0, paddingBottom: wide ? 24 : 0 }}>
+          <View style={[row, { alignItems: wide ? 'center' : 'stretch', gap: wide ? 36 : 28, paddingTop: wide ? 42 : 32 }]}>
+            <View style={{ flex: wide ? 1 : undefined, minWidth: 0, paddingBottom: wide ? 72 : 0 }}>
               <View style={{ width: 44, height: 5, borderRadius: 3, backgroundColor: C.acc, marginBottom: 22 }} />
               <Text accessibilityRole="header" aria-level={1} style={{ fontSize: width >= 1240 ? 58 : wide ? 48 : width < 360 ? 37 : 42, lineHeight: width >= 1240 ? 62 : wide ? 52 : width < 360 ? 41 : 46, fontWeight: '800', letterSpacing: wide ? -1.9 : -1.3, color: C.ink }}>
                 Find a verified roommate who lives the way you do, before you land.
@@ -87,16 +87,16 @@ export default function Welcome() {
                 </Pressable>
               </View>
             </View>
-            <View style={{ flex: wide ? 1 : undefined, minWidth: 0, paddingBottom: wide ? 32 : 0 }}>
-              <View style={{ height: wide ? 440 : Math.min(340, (width - 48) * 0.79), justifyContent: 'flex-end' }}>
-                <HomeScene />
-              </View>
-              <ExampleMatch style={{ alignSelf: wide ? 'flex-start' : 'center', marginTop: wide ? -88 : -48, marginLeft: wide ? 4 : 0 }} />
+            {/* The picture sits on the bottom edge of the yellow band, so the house stands on the ground. */}
+            <View style={{ flex: wide ? 1 : undefined, minWidth: 0, alignSelf: wide ? 'flex-end' : 'stretch', height: wide ? 560 : Math.min(340, (width - 48) * 0.79) }}>
+              <HomeScene />
+              {wide ? <ExampleMatch style={{ position: 'absolute', left: width >= 1240 ? -88 : -24, bottom: 16 }} /> : null}
             </View>
           </View>
         </Band>
 
         <Band onLayout={place('how')} color={C.bg} style={{ paddingVertical: sectionSpace }}>
+          {wide ? null : <ExampleMatch style={{ width: '100%', marginTop: -(sectionSpace + 40), marginBottom: 52 }} />}
           <View style={{ width: 44, height: 5, borderRadius: 3, backgroundColor: C.sun, marginBottom: 22 }} />
           <Heading wide={wide}>From sign-up to a first chat</Heading>
           <View style={[row, { gap: wide ? 16 : 12, marginTop: wide ? 44 : 30 }]}>
