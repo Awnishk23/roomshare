@@ -21,7 +21,7 @@ export default function Basics() {
   }
 
   return (
-    <Screen>
+    <Screen card>
       {editing ? null : <Hint>Step 3 of 4</Hint>}
       <H2>The basics</H2>
       <View style={{ marginTop: 4 }}><VerifiedBadge p={p} /></View>
@@ -67,7 +67,7 @@ export default function Basics() {
       {p.housing === 0 ? <FlatFields flat={p.flat || blankFlat()} onChange={(f) => set({ flat: { ...(p.flat || blankFlat()), ...f } })} /> : null}
 
       <Err>{error}</Err>
-      <View style={ui.row}><Button title={editing ? 'Review changes' : 'Continue to questions'} onPress={next} /></View>
+      <View style={ui.row}><Button kind="accent" title={editing ? 'Review changes' : 'Continue to questions'} onPress={next} /></View>
     </Screen>
   );
 }

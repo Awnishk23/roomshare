@@ -27,7 +27,7 @@ export default function Blocked() {
   }
 
   return (
-    <Screen>
+    <Screen card>
       <Hint style={{ marginBottom: 8 }}>People you block can't see you or message you. If you unblock someone, you can see each other again and any chat you had comes back.</Hint>
       <Err>{error}</Err>
       {note ? <Text accessibilityLiveRegion="polite" style={{ color: C.ok, fontSize: 15, marginVertical: 8 }}>{note}</Text> : null}

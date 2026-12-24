@@ -57,10 +57,10 @@ export default function WorkEmail() {
     finally { setBusy(false); }
   }
 
-  if (checking) return <Screen><Loading /></Screen>;
+  if (checking) return <Screen art={!fromMe} card width={fromMe ? 560 : undefined}><Loading /></Screen>;
   if (waiting) {
     return (
-      <Screen>
+      <Screen art={!fromMe} card width={fromMe ? 560 : undefined}>
         {fromMe ? null : <Hint>Step 2 of 4</Hint>}
         <H2>Your work email is confirmed</H2>
         <Hint>We do not have {waiting} on our company list yet. We will check it, and your badge will appear once it is approved. You can use Roomshare in the meantime.</Hint>
@@ -70,7 +70,7 @@ export default function WorkEmail() {
   }
 
   return (
-    <Screen>
+    <Screen art={!fromMe} card width={fromMe ? 560 : undefined}>
       {fromMe ? null : <Hint>Step 2 of 4</Hint>}
       <H2>Verify where you work</H2>
       <Hint>Enter your company email to get the “Verified at your company” badge. Verified profiles rank higher and can use women-only mode. Others never see your email.</Hint>
@@ -83,7 +83,7 @@ export default function WorkEmail() {
           {demoCode ? <Hint style={{ marginTop: 8 }}>Test code: <Text style={{ fontWeight: '800', color: C.ink }}>{demoCode}</Text> (the real app emails this)</Hint> : null}
           <Err>{error}</Err>
           <View style={ui.row}>
-            <Button title="Verify" onPress={verify} busy={busy} />
+            <Button kind="accent" title="Verify" onPress={verify} busy={busy} />
             <Button kind="ghost" title={wait ? `New code in ${wait}s` : 'Send a new code'} onPress={send} disabled={busy || wait > 0} />
           </View>
         </>
@@ -91,7 +91,7 @@ export default function WorkEmail() {
         <>
           <Err>{error}</Err>
           <View style={ui.row}>
-            <Button title="Send code" onPress={send} busy={busy} />
+            <Button kind="accent" title="Send code" onPress={send} busy={busy} />
             <Button kind="ghost" title={fromMe ? 'Cancel' : 'Skip for now'} onPress={next} />
           </View>
         </>

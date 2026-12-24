@@ -71,7 +71,7 @@ export function EmailCode({ mode }) {
 
   if (hasAccount) {
     return (
-      <Screen>
+      <Screen art>
         <H2>You already have an account</H2>
         <P>Welcome back! This email already has a Roomshare profile, so we signed you in. There is nothing to fill in again.</P>
         {hasAccount.username ? null : <P>Next, make a username and password so signing in is quicker.</P>}
@@ -85,7 +85,7 @@ export function EmailCode({ mode }) {
   }
 
   return (
-    <Screen>
+    <Screen art>
       {signUp ? <Hint>Step 1 of 4</Hint> : null}
       <H2>{signUp ? 'Create your account' : 'Sign in with an email code'}</H2>
       <Hint>{signUp
@@ -108,22 +108,22 @@ export function EmailCode({ mode }) {
           {IS_DEMO ? null : <Hint style={{ marginTop: 8 }}>Can't find it? Check your spam folder.</Hint>}
           <Err>{error}</Err>
           <View style={ui.row}>
-            <Button title={verified ? 'Try again' : signUp ? 'Verify' : 'Sign in'} onPress={verify} busy={busy} />
+            <Button kind="accent" title={verified ? 'Try again' : signUp ? 'Verify' : 'Sign in'} onPress={verify} busy={busy} />
             {verified ? null : <Button kind="ghost" title={wait ? `New code in ${wait}s` : 'Send a new code'} onPress={send} disabled={busy || wait > 0} />}
           </View>
         </>
       ) : (
         <>
           <Err>{error}</Err>
-          <View style={ui.row}><Button title="Send code" onPress={send} busy={busy} /></View>
+          <View style={ui.row}><Button kind="accent" title="Send code" onPress={send} busy={busy} style={{ flex: 1 }} /></View>
           {IS_DEMO || !signUp ? null : <Hint style={{ marginTop: 12 }}>We will send you a one-time code by email.</Hint>}
         </>
       )}
       {noAccount || verified ? null : (
         <View style={{ marginTop: 28 }}>
-          <Hint>{signUp ? 'Already have an account?' : 'New to Roomshare?'}</Hint>
-          <View style={ui.row}>
-            <Button kind="ghost" small title={signUp ? 'Sign in instead' : 'Sign up instead'} disabled={busy}
+          <View style={[ui.row, { marginTop: 0 }]}>
+            <Hint>{signUp ? 'Already have an account?' : 'New to Roomshare?'}</Hint>
+            <Button kind="link" small title={signUp ? 'Sign in instead' : 'Sign up instead'} disabled={busy}
               onPress={() => switchTo(signUp ? '/sign-in' : '/onboarding/email')} />
           </View>
         </View>

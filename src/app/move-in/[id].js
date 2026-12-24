@@ -25,7 +25,7 @@ export default function MoveIn() {
   if (!conn) return <Screen>{error ? <Err>{error}</Err> : <Loading />}</Screen>;
   if (done != null) {
     return (
-      <Screen>
+      <Screen card width={560}>
         <H2>{done ? 'Congratulations on the new home!' : 'Thanks for letting us know'}</H2>
         <P>{done ? 'We hope it works out brilliantly. Tell a friend who is moving to Bengaluru.' : 'Your matches are still there whenever you want to keep looking.'}</P>
         <View style={ui.row}><Button title="Done" onPress={() => router.back()} /></View>
@@ -33,7 +33,7 @@ export default function MoveIn() {
     );
   }
   return (
-    <Screen>
+    <Screen card width={560}>
       <H2>Did you move in with {conn.other.name}?</H2>
       <Hint>This is how we learn which matches really work. Only our team sees your answer.</Hint>
       <Err>{error}</Err>

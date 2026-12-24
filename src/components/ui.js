@@ -2,16 +2,34 @@
 import { useState } from 'react';
 import { ActivityIndicator, Image, Pressable, ScrollView, StyleSheet, Text, TextInput, View, Modal as RNModal, KeyboardAvoidingView, Platform } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { C, avatarColor } from '../theme';
+import Svg, { Circle } from 'react-native-svg';
+import { C, SHADOW, avatarColor, useWide } from '../theme';
+import { Icon } from './icons';
+import { HomeScene } from './scene';
 
-export function Screen({ children, scroll = true, edges = ['bottom'], style }) {
-  const body = scroll
-    ? <ScrollView contentContainerStyle={[s.pad, style]} keyboardShouldPersistTaps="handled">{children}</ScrollView>
-    : <View style={[s.pad, { flex: 1 }, style]}>{children}</View>;
+// A page. The whole width scrolls, and the content sits in the middle.
+// card: puts the content on a white card on wide screens. For forms and reading.
+// art: on wide screens, shows the picture beside the content. For signing up and in.
+export function Screen({ children, edges = ['bottom'], style, width = 720, card, art }) {
+  const wide = useWide();
+  const split = art && wide;
+  const boxed = card && wide && !split;
+  const plain = split || ((card || art) && !wide);
+  const body = (
+    <ScrollView style={{ flex: 1 }} contentContainerStyle={[s.pad, s.center, { maxWidth: split ? 480 : width }, wide && s.padWide, wide && !split && { maxWidth: width + 48 }, split && { paddingTop: 56 }, style]} keyboardShouldPersistTaps="handled">
+      {boxed ? <View style={[s.card, { padding: 32 }]}>{children}</View> : children}
+    </ScrollView>
+  );
   return (
-    <SafeAreaView style={s.screen} edges={edges}>
-      <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
-        <View style={s.wrap}>{body}</View>
+    <SafeAreaView style={[s.screen, plain && { backgroundColor: C.bg }]} edges={edges}>
+      <KeyboardAvoidingView style={{ flex: 1, flexDirection: 'row' }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+        {split ? (
+          <View style={s.art}>
+            <Text style={s.artText}>Find a roommate who lives the way you do.</Text>
+            <View style={{ flex: 1, justifyContent: 'flex-end' }}><HomeScene /></View>
+          </View>
+        ) : null}
+        {body}
       </KeyboardAvoidingView>
     </SafeAreaView>
   );
@@ -25,8 +43,8 @@ export const Hint = (p) => <Text {...p} style={[s.hint, p.style]} />;
 export const Label = (p) => <Text {...p} style={[s.label, p.style]} />;
 export const Err = ({ children }) => (children ? <Text accessibilityLiveRegion="polite" style={s.err}>{children}</Text> : null);
 
-export function Button({ title, onPress, kind = 'primary', small, disabled, busy, style, accessibilityLabel }) {
-  const k = { primary: [s.btn, s.btnPrimary, s.btnTextLight], ghost: [s.btn, s.btnGhost, s.btnTextDark], accent: [s.btn, s.btnAccent, s.btnTextLight], sun: [s.btn, s.btnPrimary, s.btnTextSun] }[kind];
+export function Button({ title, onPress, kind = 'primary', small, disabled, busy, style, accessibilityLabel, icon, textColor }) {
+  const k = { primary: [s.btnPrimary, '#fff'], ghost: [s.btnGhost, C.ink], accent: [s.btnAccent, '#fff'], link: [s.btnLink, textColor || C.acc] }[kind];
   return (
     <Pressable
       accessibilityRole="button"
@@ -34,10 +52,39 @@ export function Button({ title, onPress, kind = 'primary', small, disabled, busy
       accessibilityState={{ disabled: !!(disabled || busy) }}
       disabled={disabled || busy}
       onPress={onPress}
-      style={({ pressed }) => [k[0], k[1], small && s.btnSmall, (disabled || busy) && { opacity: 0.5 }, pressed && { opacity: 0.8 }, style]}
+      style={({ pressed, hovered }) => [s.btn, k[0], small && s.btnSmall, kind === 'link' && { paddingHorizontal: 0 },
+        hovered && (kind === 'ghost' ? { borderColor: C.ink } : { opacity: 0.88 }), (disabled || busy) && { opacity: 0.5 }, pressed && { opacity: 0.75 }, style]}
     >
-      {busy ? <ActivityIndicator color={kind === 'ghost' ? C.ink : '#fff'} /> : <Text style={[s.btnText, k[2], small && { fontSize: 15 }]}>{title}</Text>}
+      {busy ? <ActivityIndicator color={k[1]} /> : (
+        <>
+          {icon ? <Icon name={icon} size={small ? 16 : 18} color={k[1]} /> : null}
+          <Text style={[s.btnText, { color: k[1] }, small && { fontSize: 15 }]}>{title}</Text>
+        </>
+      )}
     </Pressable>
+  );
+}
+
+// A tappable line in a list, with an icon in front and an arrow at the end.
+export function ListRow({ icon, title, onPress, danger, last }) {
+  const color = danger ? C.err : C.ink;
+  return (
+    <Pressable accessibilityRole="button" accessibilityLabel={title} onPress={onPress}
+      style={({ pressed, hovered }) => [s.listRow, last && { borderBottomWidth: 0 }, (hovered || pressed) && { opacity: 0.65 }]}>
+      <Icon name={icon} size={20} color={color} />
+      <Text style={{ flex: 1, fontSize: 16, fontWeight: '600', color }}>{title}</Text>
+      <Icon name="next" size={18} color={C.mute} />
+    </Pressable>
+  );
+}
+
+// A small icon followed by a line of text.
+export function IconLine({ icon, children, color = C.mute, style, textStyle }) {
+  return (
+    <View style={[{ flexDirection: 'row', gap: 8 }, style]}>
+      <View style={{ height: 21, justifyContent: 'center' }}><Icon name={icon} size={16} color={color} /></View>
+      <Text style={[{ flex: 1, fontSize: 15, lineHeight: 21, color: C.ink }, textStyle]}>{children}</Text>
+    </View>
   );
 }
 
@@ -46,7 +93,7 @@ export const Row = ({ children, style }) => <View style={[s.row, style]}>{childr
 export function Chip({ label, on, onPress, disabled }) {
   return (
     <Pressable accessibilityRole="button" accessibilityState={{ selected: !!on, disabled: !!disabled }} onPress={onPress} disabled={disabled}
-      style={[s.chip, on && s.chipOn, disabled && { opacity: 0.5 }]}>
+      style={({ hovered }) => [s.chip, hovered && { borderColor: C.ink }, on && s.chipOn, disabled && { opacity: 0.5 }]}>
       <Text style={[s.chipText, on && { color: '#fff' }]}>{label}</Text>
     </Pressable>
   );
@@ -81,19 +128,29 @@ export function Segmented({ options, value, onChange, dangerIndex }) {
   );
 }
 
-export function Field({ label, hint, ...props }) {
+// password: hides what you type, with an eye button to show it.
+export function Field({ label, hint, password, ...props }) {
   const [focus, setFocus] = useState(false);
+  const [show, setShow] = useState(false);
   return (
     <View>
       {label ? <Label>{label}</Label> : null}
-      <TextInput
-        placeholderTextColor="#9a948a"
-        {...props}
-        accessibilityLabel={props.accessibilityLabel || label}
-        onFocus={() => setFocus(true)}
-        onBlur={() => setFocus(false)}
-        style={[s.input, focus && { borderColor: C.ink }, props.multiline && { minHeight: 96, textAlignVertical: 'top' }, props.style]}
-      />
+      <View>
+        <TextInput
+          placeholderTextColor="#7d766b"
+          {...props}
+          secureTextEntry={password ? !show : props.secureTextEntry}
+          accessibilityLabel={props.accessibilityLabel || label}
+          onFocus={() => setFocus(true)}
+          onBlur={() => setFocus(false)}
+          style={[s.input, focus && s.inputFocus, props.multiline && { minHeight: 96, textAlignVertical: 'top' }, password && { paddingRight: 52 }, props.style]}
+        />
+        {password ? (
+          <Pressable accessibilityRole="button" accessibilityLabel={show ? 'Hide password' : 'Show password'} onPress={() => setShow(!show)} style={s.clear}>
+            <Icon name={show ? 'eyeOff' : 'eye'} size={20} color={C.mute} />
+          </Pressable>
+        ) : null}
+      </View>
       {hint ? <Hint style={{ marginTop: 4 }}>{hint}</Hint> : null}
     </View>
   );
@@ -104,10 +161,11 @@ export function SearchField({ label, placeholder, value, onChange }) {
   return (
     <View style={{ flex: 1, minWidth: 180 }}>
       <Field accessibilityLabel={label} placeholder={placeholder} value={value} onChangeText={onChange}
-        inputMode="search" enterKeyHint="search" autoCorrect={false} autoCapitalize="none" autoComplete="off" maxLength={60} style={value ? { paddingRight: 48 } : null} />
+        inputMode="search" enterKeyHint="search" autoCorrect={false} autoCapitalize="none" autoComplete="off" maxLength={60} style={{ paddingLeft: 42, paddingRight: value ? 48 : 12 }} />
+      <View style={s.searchIcon}><Icon name="search" color={C.mute} /></View>
       {value ? (
         <Pressable accessibilityRole="button" accessibilityLabel="Clear search" onPress={() => onChange('')} style={s.clear}>
-          <Text style={{ fontSize: 18, color: C.mute }}>✕</Text>
+          <Icon name="close" color={C.mute} />
         </Pressable>
       ) : null}
     </View>
@@ -116,12 +174,17 @@ export function SearchField({ label, placeholder, value, onChange }) {
 
 export const Card = ({ children, style }) => <View style={[s.card, style]}>{children}</View>;
 
-export function Badge({ children, tone }) {
-  const t = { ok: [s.badgeOk, { color: C.ok }], warn: [s.badgeWarn, { color: '#7a4d00' }], acc: [{ backgroundColor: C.acc, borderColor: C.acc }, { color: '#fff' }] }[tone] || [null, null];
-  return <View style={[s.badge, t[0]]}><Text style={[s.badgeText, t[1]]}>{children}</Text></View>;
+export function Badge({ children, tone, icon }) {
+  const [box, color] = { ok: [s.badgeOk, C.ok], warn: [s.badgeWarn, '#7a4d00'], acc: [s.badgeAcc, C.acc] }[tone] || [null, C.ink];
+  return (
+    <View style={[s.badge, box]}>
+      {icon ? <Icon name={icon} size={14} color={color} /> : null}
+      <Text style={[s.badgeText, { color }]}>{children}</Text>
+    </View>
+  );
 }
 
-export const VerifiedBadge = ({ p }) => (p.verified ? <Badge tone="ok">✓ Verified at {p.company}</Badge> : <Badge tone="warn">Unverified</Badge>);
+export const VerifiedBadge = ({ p }) => (p.verified ? <Badge tone="ok" icon="verified">Verified at {p.company}</Badge> : <Badge tone="warn">Unverified</Badge>);
 
 // Every load brings a new link to the same picture. Reusing the first link for a few
 // hours lets the phone show the copy it already has instead of downloading it again.
@@ -162,11 +225,20 @@ export function Avatar({ p, size = 48, zoom }) {
   );
 }
 
-export function Score({ value }) {
+// The match score, as a ring that fills up to 100.
+export function Score({ value, size = 64 }) {
+  const r = size / 2 - 3;
+  const round = 2 * Math.PI * r;
   return (
-    <View style={s.score} accessibilityLabel={`${value} percent match`}>
-      <Text style={s.scoreNum}>{value}</Text>
-      <Text style={s.scoreSmall}>match</Text>
+    <View style={{ width: size, height: size, alignItems: 'center', justifyContent: 'center' }} accessibilityLabel={`${value} percent match`}>
+      <View style={{ position: 'absolute', transform: [{ rotate: '-90deg' }] }}>
+        <Svg width={size} height={size}>
+          <Circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke={C.accSoft} strokeWidth={6} />
+          <Circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke={C.acc} strokeWidth={6} strokeLinecap="round" strokeDasharray={`${(round * value) / 100} ${round}`} />
+        </Svg>
+      </View>
+      <Text style={{ color: C.ink, fontWeight: '800', fontSize: size * 0.33, lineHeight: size * 0.36 }}>{value}</Text>
+      <Text style={{ color: C.mute, fontSize: Math.max(11, size * 0.16), lineHeight: Math.max(13, size * 0.19) }}>match</Text>
     </View>
   );
 }
@@ -185,8 +257,13 @@ export function Bar({ label, value }) {
   );
 }
 
-export function Empty({ children }) {
-  return <View style={s.empty}><Text style={s.hint}>{children}</Text></View>;
+export function Empty({ children, icon = 'inbox' }) {
+  return (
+    <View style={s.empty}>
+      <View style={s.emptyIcon}><Icon name={icon} size={24} color={C.acc} /></View>
+      <Text style={[s.hint, { fontSize: 15, lineHeight: 22, textAlign: 'center', maxWidth: 420 }]}>{children}</Text>
+    </View>
+  );
 }
 
 export function Loading() {
@@ -222,58 +299,62 @@ export function Toggle({ title, hint, value, onChange, disabled }) {
 }
 
 export const s = StyleSheet.create({
-  screen: { flex: 1, backgroundColor: C.bg },
-  wrap: { flex: 1, width: '100%', maxWidth: 720, alignSelf: 'center' },
-  pad: { padding: 16, paddingBottom: 48 },
-  h1: { fontSize: 32, fontWeight: '800', color: C.ink, lineHeight: 36, marginBottom: 10 },
-  h2: { fontSize: 24, fontWeight: '700', color: C.ink, marginBottom: 6 },
-  h3: { fontSize: 18, fontWeight: '700', color: C.ink, marginTop: 14, marginBottom: 6 },
+  screen: { flex: 1, backgroundColor: C.page },
+  wrap: { width: '100%', maxWidth: 1120, alignSelf: 'center' },
+  pad: { padding: 16, paddingTop: 20, paddingBottom: 48 },
+  padWide: { paddingTop: 32, paddingHorizontal: 24 },
+  center: { width: '100%', marginHorizontal: 'auto' },
+  art: { flex: 1, backgroundColor: C.sun, paddingTop: 56, paddingHorizontal: 48, overflow: 'hidden' },
+  artText: { fontSize: 36, lineHeight: 40, fontWeight: '800', letterSpacing: -0.8, color: C.ink, maxWidth: 420, marginBottom: 24 },
+  h1: { fontSize: 36, fontWeight: '800', color: C.ink, lineHeight: 39, letterSpacing: -0.8, marginBottom: 12 },
+  h2: { fontSize: 28, lineHeight: 33, fontWeight: '800', letterSpacing: -0.5, color: C.ink, marginBottom: 6 },
+  h3: { fontSize: 19, lineHeight: 25, fontWeight: '700', letterSpacing: -0.2, color: C.ink, marginTop: 14, marginBottom: 6 },
   p: { fontSize: 16, lineHeight: 24, color: C.ink },
-  hint: { fontSize: 14, lineHeight: 20, color: C.mute },
+  hint: { fontSize: 15, lineHeight: 21, color: C.mute },
   label: { fontWeight: '600', fontSize: 15, color: C.ink, marginTop: 16, marginBottom: 6 },
   err: { color: C.err, marginTop: 10, fontSize: 15 },
-  btn: { minHeight: 48, paddingHorizontal: 20, paddingVertical: 10, borderRadius: 12, borderWidth: 2, alignItems: 'center', justifyContent: 'center' },
+  btn: { minHeight: 48, paddingHorizontal: 20, paddingVertical: 10, borderRadius: 12, borderWidth: 1.5, flexDirection: 'row', gap: 8, alignItems: 'center', justifyContent: 'center' },
   btnSmall: { minHeight: 40, paddingHorizontal: 14, paddingVertical: 6 },
   btnPrimary: { backgroundColor: C.ink, borderColor: C.ink },
-  btnGhost: { backgroundColor: 'transparent', borderColor: C.ink },
+  btnGhost: { backgroundColor: C.card, borderColor: C.edge },
+  btnLink: { backgroundColor: 'transparent', borderColor: 'transparent' },
+  listRow: { flexDirection: 'row', alignItems: 'center', gap: 14, minHeight: 56, borderBottomWidth: 1, borderBottomColor: C.line },
   btnAccent: { backgroundColor: C.acc, borderColor: C.acc },
   btnText: { fontSize: 16, fontWeight: '600' },
-  btnTextLight: { color: '#fff' },
-  btnTextDark: { color: C.ink },
-  btnTextSun: { color: C.sun },
   row: { flexDirection: 'row', flexWrap: 'wrap', gap: 10, alignItems: 'center', marginTop: 14 },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
-  chip: { minHeight: 44, paddingHorizontal: 14, justifyContent: 'center', borderRadius: 99, borderWidth: 1.5, borderColor: C.line, backgroundColor: C.card },
+  chip: { minHeight: 44, paddingHorizontal: 16, justifyContent: 'center', borderRadius: 99, borderWidth: 1.5, borderColor: C.edge, backgroundColor: C.card },
   chipOn: { backgroundColor: C.ink, borderColor: C.ink },
   chipText: { fontSize: 15, color: C.ink },
-  seg: { flexDirection: 'row', borderWidth: 1.5, borderColor: C.line, borderRadius: 10, overflow: 'hidden', marginTop: 8 },
+  seg: { flexDirection: 'row', borderWidth: 1.5, borderColor: C.edge, borderRadius: 10, overflow: 'hidden', marginTop: 10, backgroundColor: C.card },
   segBtn: { flex: 1, minHeight: 40, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 4 },
-  segDivider: { borderRightWidth: 1, borderRightColor: C.line },
+  segDivider: { borderRightWidth: 1, borderRightColor: C.edge },
   segText: { fontSize: 14, color: C.ink, textAlign: 'center' },
-  input: { minHeight: 48, paddingHorizontal: 12, paddingVertical: 10, borderWidth: 1.5, borderColor: C.line, borderRadius: 10, backgroundColor: C.card, fontSize: 16, color: C.ink },
+  input: { minHeight: 48, paddingHorizontal: 14, paddingVertical: 10, borderWidth: 1.5, borderColor: C.edge, borderRadius: 12, backgroundColor: C.card, fontSize: 16, color: C.ink, outlineWidth: 0 },
+  inputFocus: { borderColor: C.acc, boxShadow: '0 0 0 3px #fdeaf1' },
+  searchIcon: { position: 'absolute', left: 14, top: 15, pointerEvents: 'none' },
   clear: { position: 'absolute', right: 2, top: 2, width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
-  card: { borderWidth: 1.5, borderColor: C.line, borderRadius: 16, padding: 16, marginBottom: 14, backgroundColor: C.card },
-  badge: { alignSelf: 'flex-start', borderRadius: 99, paddingHorizontal: 10, paddingVertical: 3, borderWidth: 1, borderColor: C.line, backgroundColor: '#f6f3ee' },
-  badgeOk: { backgroundColor: '#e5f4ea', borderColor: '#bfe3cd' },
-  badgeWarn: { backgroundColor: '#fff3d6', borderColor: '#f3dc9e' },
-  badgeText: { fontSize: 13, fontWeight: '600', color: C.ink },
+  card: { borderWidth: 1, borderColor: C.line, borderRadius: 18, padding: 18, marginBottom: 14, backgroundColor: C.card, boxShadow: SHADOW },
+  badge: { alignSelf: 'flex-start', flexDirection: 'row', alignItems: 'center', gap: 5, borderRadius: 99, paddingHorizontal: 10, paddingVertical: 3, backgroundColor: '#f1eee8' },
+  badgeOk: { backgroundColor: C.okSoft },
+  badgeWarn: { backgroundColor: '#fff0cc' },
+  badgeAcc: { backgroundColor: C.accSoft },
+  badgeText: { fontSize: 13, lineHeight: 18, fontWeight: '600', flexShrink: 1 },
   av: { alignItems: 'center', justifyContent: 'center' },
-  score: { width: 64, height: 64, borderRadius: 32, backgroundColor: C.acc, alignItems: 'center', justifyContent: 'center' },
-  scoreNum: { color: '#fff', fontWeight: '800', fontSize: 22, lineHeight: 24 },
-  scoreSmall: { color: '#fff', fontSize: 11 },
   progress: { height: 8, backgroundColor: C.line, borderRadius: 99, overflow: 'hidden', marginTop: 4, marginBottom: 18 },
   progressFill: { height: 8, backgroundColor: C.acc },
-  barRow: { flexDirection: 'row', alignItems: 'center', gap: 10, marginVertical: 4 },
+  barRow: { flexDirection: 'row', alignItems: 'center', gap: 12, marginVertical: 6 },
   barLabel: { width: 150, fontSize: 14, color: C.ink },
   barTrack: { flex: 1, height: 8, backgroundColor: C.line, borderRadius: 99, overflow: 'hidden' },
   barFill: { height: 8, backgroundColor: C.ok },
   barPct: { width: 42, textAlign: 'right', fontSize: 14, color: C.mute },
-  empty: { padding: 20, borderWidth: 1.5, borderStyle: 'dashed', borderColor: C.line, borderRadius: 14, marginBottom: 14 },
+  empty: { paddingVertical: 32, paddingHorizontal: 20, gap: 12, alignItems: 'center', borderWidth: 1, borderColor: C.line, borderRadius: 18, marginBottom: 14, backgroundColor: C.card },
+  emptyIcon: { width: 52, height: 52, borderRadius: 26, backgroundColor: C.accSoft, alignItems: 'center', justifyContent: 'center' },
   modalBg: { flex: 1, backgroundColor: 'rgba(0,0,0,0.45)', alignItems: 'center', justifyContent: 'center', padding: 20 },
-  modalCard: { backgroundColor: C.bg, borderRadius: 18, padding: 20, width: '100%', maxWidth: 440 },
+  modalCard: { backgroundColor: C.bg, borderRadius: 20, padding: 24, width: '100%', maxWidth: 460 },
   toggle: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 14, borderBottomWidth: 1, borderBottomColor: C.line },
-  switch: { width: 48, height: 28, borderRadius: 14, backgroundColor: C.line, padding: 4 },
-  knob: { width: 20, height: 20, borderRadius: 10, backgroundColor: '#fff' },
+  switch: { width: 48, height: 28, borderRadius: 14, backgroundColor: '#aaa294', padding: 4 },
+  knob: { width: 20, height: 20, borderRadius: 10, backgroundColor: '#fff', boxShadow: '0 1px 2px rgba(0,0,0,0.25)' },
 });
 
 // Date picker that works the same on Android, iPhone and web: step by days or weeks.

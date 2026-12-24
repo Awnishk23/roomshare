@@ -2,18 +2,19 @@
 import { useCallback, useState } from 'react';
 import { router, useFocusEffect } from 'expo-router';
 import { Text, View } from 'react-native';
-import { Screen, H2, H3, Hint, Button, Card, Dialog, Err, Loading, P, Toggle, s as ui } from '../../components/ui';
+import { Screen, H2, H3, Hint, Button, Card, ListRow, Dialog, Err, Loading, P, Toggle, s as ui } from '../../components/ui';
 import { ProfileCard } from '../../components/profile';
 import { PhotoButtons } from '../../components/photo';
 import { api, IS_DEMO } from '../../data';
 import { InviteButton, useInvites } from '../../components/invite';
 import { useApp } from '../../state';
-import { C } from '../../theme';
+import { C, useWide } from '../../theme';
 import { LegalLinks } from '../../components/legal';
 
 export default function Me() {
   const { me, setMe, reloadMe, startEditing } = useApp();
   const invites = useInvites();
+  const wide = useWide();
   const [stats, setStats] = useState({ sent: 0, mutual: 0, moved: 0 });
   const [error, setError] = useState('');
   const [confirm, setConfirm] = useState(false);
@@ -44,51 +45,59 @@ export default function Me() {
   }
 
   return (
-    <Screen>
-      <H2>Me</H2>
-      <ProfileCard p={me} />
-      <PhotoButtons photo={me.photo} onChange={async (photo) => { await api.setPhoto(photo); await reloadMe(); }} />
-      <View style={ui.row}>
-        <Button small kind="ghost" title="Edit basics" onPress={() => { startEditing(me); router.push('/onboarding/basics'); }} />
-        <Button small kind="ghost" title="Edit answers" onPress={() => { startEditing(me); router.push('/onboarding/questions'); }} />
-        {me.verified || me.waitingDomain ? null : <Button small title="Verify work email" onPress={() => router.push('/onboarding/work-email?from=me')} />}
-      </View>
-      {me.waitingDomain ? <Hint style={{ marginTop: 10 }}>Your work email is confirmed. We are checking {me.waitingDomain}, and your badge will appear once we approve it.</Hint> : null}
+    <Screen width={1120}>
+      <H2 style={{ marginBottom: 14 }}>Me</H2>
       <Err>{error}</Err>
-
-      <H3 style={{ marginTop: 24 }}>Settings and safety</H3>
-      {me.gender === 0 ? (
-        <Toggle title="Women-only mode" value={me.womenOnly} disabled={!me.verified && !me.womenOnly} onChange={(v) => change({ womenOnly: v })}
-          hint={`See and be seen only by people who joined as women and confirmed a work email. We do not check ID, so video call first.${me.verified ? '' : ' Verify your work email to turn this on.'}`} />
-      ) : null}
-      <Toggle title="Email alerts" hint="Get an email when someone is interested in you, accepts your request, messages you, or a great new match joins."
-        value={me.emailAlerts !== false} onChange={(v) => change({ emailAlerts: v })} />
-      <Toggle title="Hide my profile" hint="Pause matching without deleting anything." value={me.status === 'hidden'} onChange={(v) => change({ status: v ? 'hidden' : 'active' })} />
-      <View style={{ paddingVertical: 14, borderBottomWidth: 1, borderBottomColor: C.line }}>
-        <Text style={{ fontWeight: '700', color: C.ink, fontSize: 16 }}>Safety tips</Text>
-        <Hint>Video call first. Meet in public. Never pay a deposit before seeing the flat. Report anyone who asks for money up front.</Hint>
-      </View>
-      <View style={ui.row}>
-        <Button small kind="ghost" title="Blocked people" onPress={() => router.push('/blocked')} />
-        <Button small kind="ghost" title="Username and password" onPress={() => router.push('/onboarding/password?from=me')} />
-        <Button small kind="ghost" title="Sign out" onPress={signOut} />
-        <Button small kind="ghost" title="Delete my account" onPress={() => setConfirm(true)} />
-      </View>
-
-      <H3 style={{ marginTop: 24 }}>Bring your friends</H3>
-      <Hint>The more people moving to Bengaluru join, the better everyone's matches get.{invites.joined ? ` ${invites.joined} ${invites.joined === 1 ? 'person has' : 'people have'} joined with your link so far. Thank you!` : ''}</Hint>
-      <View style={ui.row}><InviteButton kind="primary" /></View>
-
-      <H3 style={{ marginTop: 24 }}>Your activity</H3>
-      <Card style={{ flexDirection: 'row', justifyContent: 'space-around' }}>
-        {[['Requests sent', stats.sent], ['Mutual accepts', stats.mutual], ['Move-ins', stats.moved]].map(([l, v]) => (
-          <View key={l} style={{ alignItems: 'center' }}>
-            <Text style={{ fontSize: 26, fontWeight: '800', color: C.ink }}>{v}</Text>
-            <Text style={ui.hint}>{l}</Text>
+      <View style={wide && { flexDirection: 'row', alignItems: 'flex-start', gap: 24 }}>
+        <View style={wide && { flex: 1 }}>
+          <ProfileCard p={me} />
+          <PhotoButtons photo={me.photo} onChange={async (photo) => { await api.setPhoto(photo); await reloadMe(); }} />
+          <View style={ui.row}>
+            <Button small kind="ghost" icon="edit" title="Edit basics" onPress={() => { startEditing(me); router.push('/onboarding/basics'); }} />
+            <Button small kind="ghost" icon="answers" title="Edit answers" onPress={() => { startEditing(me); router.push('/onboarding/questions'); }} />
+            {me.verified || me.waitingDomain ? null : <Button small title="Verify work email" onPress={() => router.push('/onboarding/work-email?from=me')} />}
           </View>
-        ))}
-      </Card>
+          {me.waitingDomain ? <Hint style={{ marginTop: 10 }}>Your work email is confirmed. We are checking {me.waitingDomain}, and your badge will appear once we approve it.</Hint> : null}
 
+          <H3 style={{ marginTop: 10, marginBottom: 10 }}>Your activity</H3>
+          <Card style={{ flexDirection: 'row', justifyContent: 'space-around' }}>
+            {[['Requests sent', stats.sent], ['Mutual accepts', stats.mutual], ['Move-ins', stats.moved]].map(([l, v]) => (
+              <View key={l} style={{ alignItems: 'center' }}>
+                <Text style={{ fontSize: 26, fontWeight: '800', color: C.ink }}>{v}</Text>
+                <Text style={ui.hint}>{l}</Text>
+              </View>
+            ))}
+          </Card>
+
+        </View>
+        <View style={wide && { flex: 1.1 }}>
+          <Card style={!wide && { marginTop: 10 }}>
+            <H3 style={{ marginTop: 0 }}>Settings and safety</H3>
+            {me.gender === 0 ? (
+              <Toggle title="Women-only mode" value={me.womenOnly} disabled={!me.verified && !me.womenOnly} onChange={(v) => change({ womenOnly: v })}
+                hint={`See and be seen only by people who joined as women and confirmed a work email. We do not check ID, so video call first.${me.verified ? '' : ' Verify your work email to turn this on.'}`} />
+            ) : null}
+            <Toggle title="Email alerts" hint="Get an email when someone is interested in you, accepts your request, messages you, or a great new match joins."
+              value={me.emailAlerts !== false} onChange={(v) => change({ emailAlerts: v })} />
+            <Toggle title="Hide my profile" hint="Pause matching without deleting anything." value={me.status === 'hidden'} onChange={(v) => change({ status: v ? 'hidden' : 'active' })} />
+            <View style={{ paddingVertical: 14 }}>
+              <Text style={{ fontWeight: '700', color: C.ink, fontSize: 16 }}>Safety tips</Text>
+              <Hint>Video call first. Meet in public. Never pay a deposit before seeing the flat. Report anyone who asks for money up front.</Hint>
+            </View>
+          </Card>
+          <Card style={{ paddingVertical: 4 }}>
+            <ListRow icon="ban" title="Blocked people" onPress={() => router.push('/blocked')} />
+            <ListRow icon="lock" title="Username and password" onPress={() => router.push('/onboarding/password?from=me')} />
+            <ListRow icon="signout" title="Sign out" onPress={signOut} />
+            <ListRow icon="trash" title="Delete my account" danger last onPress={() => setConfirm(true)} />
+          </Card>
+          <Card style={{ backgroundColor: C.soft }}>
+            <H3 style={{ marginTop: 0 }}>Bring your friends</H3>
+            <Hint>The more people moving to Bengaluru join, the better everyone's matches get.{invites.joined ? ` ${invites.joined} ${invites.joined === 1 ? 'person has' : 'people have'} joined with your link so far. Thank you!` : ''}</Hint>
+            <View style={ui.row}><InviteButton kind="primary" /></View>
+          </Card>
+        </View>
+      </View>
       <LegalLinks />
 
       <Dialog visible={confirm} title="Delete all your data?" onClose={() => setConfirm(false)}>

@@ -6,13 +6,14 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { H2, Hint, Field, Button, Err, Label, Chips, Segmented, Progress, s as ui } from '../../components/ui';
 import { QUESTIONS, IMPORTANCE, INTERESTS } from '../../lib/engine';
 import { useApp } from '../../state';
-import { C } from '../../theme';
+import { C, useWide } from '../../theme';
 
 const STEPS = ['About you', 'Daily rhythm', 'Home', 'Food', 'Habits', 'Social'];
 
 export default function Questions() {
   const { draft: p, updateDraft: set, editing } = useApp();
   const [step, setStep] = useState(0);
+  const wide = useWide();
   const [error, setError] = useState('');
   const scroller = useRef(null);
   const go = (n) => { setStep(n); setError(''); scroller.current?.scrollTo({ y: 0, animated: false }); };
@@ -25,9 +26,9 @@ export default function Questions() {
 
   const group = STEPS[step];
   return (
-    <SafeAreaView style={ui.screen} edges={['bottom']}>
-      <View style={ui.wrap}>
-        <ScrollView ref={scroller} contentContainerStyle={ui.pad} keyboardShouldPersistTaps="handled">
+    <SafeAreaView style={[ui.screen, !wide && { backgroundColor: C.bg }]} edges={['bottom']}>
+        <ScrollView ref={scroller} contentContainerStyle={[ui.pad, ui.center, { maxWidth: 720 }, wide && { paddingTop: 32 }]} keyboardShouldPersistTaps="handled">
+          <View style={wide && [ui.card, { padding: 32 }]}>
           <Hint>{editing ? '' : 'Step 4 of 4 · '}{group} ({step + 1} of {STEPS.length})</Hint>
           <Progress value={(step + 1) / STEPS.length} />
           <H2>{group}</H2>
@@ -53,10 +54,10 @@ export default function Questions() {
           <Err>{error}</Err>
           <View style={ui.row}>
             {step > 0 ? <Button kind="ghost" title="Back" onPress={() => go(step - 1)} /> : null}
-            <Button title={step === STEPS.length - 1 ? 'See my profile' : 'Next'} onPress={next} />
+            <Button kind="accent" title={step === STEPS.length - 1 ? 'See my profile' : 'Next'} onPress={next} />
+          </View>
           </View>
         </ScrollView>
-      </View>
     </SafeAreaView>
   );
 }
