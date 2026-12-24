@@ -1,8 +1,9 @@
 import { LegalPage } from '../components/legal';
+import { SITE_NAME } from '../site';
 
 const SECTIONS = [
   ['Delete it yourself (fastest)',
-    '1. Open Roomshare in the app or at lively-cassata-94dcd1.netlify.app and sign in.',
+    `1. Open Roomshare in the app or at ${SITE_NAME} and sign in.`,
     '2. Go to the Me tab and tap "Delete my account".',
     '3. Tap "Delete everything". It happens straight away.'],
   ['What gets deleted',

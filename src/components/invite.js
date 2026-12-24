@@ -4,15 +4,15 @@ import { useEffect, useState } from 'react';
 import { Platform, Share } from 'react-native';
 import { Button, Hint } from './ui';
 import { api } from '../data';
+import { SITE_URL } from '../site';
 
-const APP_URL = process.env.EXPO_PUBLIC_APP_URL || 'https://lively-cassata-94dcd1.netlify.app';
 const message = (link) => `Moving to Bengaluru for work? I'm using Roomshare to find a verified roommate who lives the way I do. Join here: ${link}`;
 
 // Your personal link, so we can count who joined through you.
 export function useInvites() {
   const [inv, setInv] = useState({ code: '', joined: 0 });
   useEffect(() => { api.getInvites().then(setInv).catch(() => {}); }, []);
-  return { ...inv, link: inv.code ? `${APP_URL}/?ref=${inv.code}` : APP_URL };
+  return { ...inv, link: inv.code ? `${SITE_URL}/?ref=${inv.code}` : SITE_URL };
 }
 
 export function InviteButton({ small = true, kind = 'ghost' }) {

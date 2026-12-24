@@ -13,7 +13,7 @@ const SECTIONS = [
     'To find and rank roommate matches, to run chat, to send you sign-in codes and (if you leave them on) email alerts about requests and messages, and to keep the community safe by reviewing reports.',
     'We do not sell your data and we do not show ads.'],
   ['Where it is stored',
-    'Your data is stored with Supabase in their Mumbai, India data centre. Emails are sent through Gmail. The website is hosted by Netlify.'],
+    'Your data is stored with Supabase in their Mumbai, India data centre. Emails are sent through Gmail. The website is hosted by Cloudflare.'],
   ['How long we keep it',
     'Until you delete your account. When you do, your profile, picture, answers, requests and chats are deleted straight away. Reports you made about someone else are kept without your name, so we can still act on them.',
     'To keep people safe, a few things stay after an account is deleted: reports about that person with their first name, and a scrambled form of their email if they were reported, blocked or banned. We use it only to recognise a banned or blocked person who comes back.'],
