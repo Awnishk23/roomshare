@@ -47,6 +47,21 @@ export function Reasons({ items }) {
   );
 }
 
+// Big differences that lowered the score, such as "Different price range".
+export function Stretches({ items }) {
+  if (!items?.length) return null;
+  return (
+    <View style={{ marginTop: 6, gap: 4 }}>
+      {items.map((t) => (
+        <View key={t} style={{ flexDirection: 'row', gap: 8 }}>
+          <Text style={{ color: C.acc, fontWeight: '800' }}>!</Text>
+          <Text style={{ color: C.ink, fontSize: 15, flex: 1 }}>{t}</Text>
+        </View>
+      ))}
+    </View>
+  );
+}
+
 export function Interests({ p }) {
   if (!p.interests?.length) return null;
   return <View style={[ui.chips, { marginTop: 10 }]}>{p.interests.map((i) => <Badge key={i}>{i}</Badge>)}</View>;
@@ -71,6 +86,7 @@ export function MatchCard({ item, status, onOpen, actions }) {
       <Pressable accessibilityRole="button" accessibilityLabel={`${p.name}, ${m.score} percent match. View profile`} onPress={onOpen}>
         <PersonHeader p={p} score={m.score} />
         <Reasons items={m.reasons} />
+        <Stretches items={m.stretch} />
         <Text style={[ui.hint, { marginTop: 8 }]}>{logistics(p)}</Text>
         <FlatInfo p={p} />
       </Pressable>

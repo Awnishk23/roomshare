@@ -3,7 +3,7 @@ import { useCallback, useState } from 'react';
 import { router, useFocusEffect, useLocalSearchParams, Stack } from 'expo-router';
 import { Text, View } from 'react-native';
 import { Screen, H3, Hint, Button, Badge, Bar, Err, Loading, P, s as ui } from '../../components/ui';
-import { PersonHeader, Reasons, Interests, FlatInfo, logistics, STATUS_TEXT } from '../../components/profile';
+import { PersonHeader, Reasons, Stretches, Interests, FlatInfo, logistics, STATUS_TEXT } from '../../components/profile';
 import { useSafety } from '../../components/safety';
 import { QUESTIONS, FACTORS, qsim } from '../../lib/engine';
 import { api } from '../../data';
@@ -64,6 +64,7 @@ export default function Person() {
 
       <H3 style={{ marginTop: 22 }}>Why you match</H3>
       <Reasons items={m.reasons} />
+      <Stretches items={m.stretch} />
       {m.differ.length ? <Hint style={{ marginTop: 8 }}>Where you differ: {m.differ.join(', ').toLowerCase()}</Hint> : null}
       <View style={{ marginTop: 14 }}>{FACTORS.map((x) => <Bar key={x.f} label={x.label} value={m.sims[x.f]} />)}</View>
 

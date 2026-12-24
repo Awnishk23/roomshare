@@ -78,7 +78,7 @@ export default function Matches() {
             <View>
               <Empty>{data.hidden ? 'Your profile is hidden, so matching is paused. Turn it back on from the Me tab.'
                 : all.length ? 'No one matches these filters. Try widening them.'
-                : 'No matches yet. As more people join, they will show up here. Check that your budget, dates and dealbreakers are not too strict, and invite friends who are moving too.'}</Empty>
+                : 'No matches yet. As more people join, they will show up here. Check that your dates and dealbreakers are not too strict, and invite friends who are moving too.'}</Empty>
               {data.hidden || all.length ? null : <View style={[ui.row, { justifyContent: 'center' }]}><InviteButton /></View>}
             </View>
           }

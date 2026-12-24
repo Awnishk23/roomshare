@@ -68,7 +68,7 @@ by email. Then sign up with two different email addresses, on two phones or brow
 and the two test people can match, send requests and chat live. You will see the rows
 appear in **Table Editor**.
 
-> Nobody will match until there are at least two people whose budget, dates, gender
+> Nobody will match until there are at least two people whose dates, gender
 > preference and dealbreakers fit. Make your two test profiles similar.
 
 **Changing the server code later** (only if Claude asks you to): in the terminal, in

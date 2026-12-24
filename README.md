@@ -65,9 +65,11 @@ tests/                    matching engine tests (npm test)
 
 `supabase/functions/_shared/engine.js` implements the blueprint:
 
-1. **Hard filters:** same city, budgets at most one band apart, move-in dates within
+1. **Hard filters:** same city, move-in dates within
    30 days, gender preference, women-only mode, not both already having a flat, and
-   no dealbreaker broken (checked both ways).
+   no dealbreaker broken (checked both ways). Price range and smoking never hide
+   anyone: a price range two or more bands apart, or a broken smoking dealbreaker,
+   cuts the score sharply and is named on the card.
 2. **Weighted score (0 to 100):** food 20, cleanliness 15, sleep and work rhythm 15,
    smoking and drinking 15, location 15, guests and home vibe 10, budget 5, shared
    background 5. "Don't care" counts a quarter. The score is the average of both

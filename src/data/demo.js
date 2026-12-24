@@ -137,7 +137,7 @@ function seedIncoming() {
 // ---------- matches ----------
 const visible = () => SAMPLES.filter((p) => !S.blocked.includes(p.id));
 const me = () => ({ ...S.me, verified: S.verified, company: S.company });
-const strip = (m) => ({ score: m.score, reasons: m.reasons, differ: m.differ, sims: m.sims, blocked: m.blocked });
+const strip = (m) => ({ score: m.score, reasons: m.reasons, stretch: m.stretch, differ: m.differ, sims: m.sims, blocked: m.blocked });
 
 // Invite tracking only counts real sign-ups.
 export async function rememberInvite() {}
