@@ -22,7 +22,7 @@ backed by **Supabase** (database, sign-in, live chat, server functions).
 | Matches | Ranked list with a 0 to 100 score, top three reasons, and filters |
 | Match detail | Score breakdown and answers side by side |
 | Requests | Accept or decline people who said Interested |
-| Chats | Live one-to-one chat with unread dots, share your number, a rent split calculator, report, block |
+| Chats | Live one-to-one chat with unread dots, share your number, a rent split calculator, report, block (and unblock from the Me tab) |
 | Move-in check | "Did you move in together?" 14 days after connecting |
 | Me | Edit profile, women-only mode, email alerts, hide profile, safety tips, invite a friend (personal link with a count of who joined), sign out, delete account |
 | Privacy, Terms, Delete my data | Plain-language legal pages, also public on the website |
@@ -79,7 +79,7 @@ tests/                    matching engine tests (npm test)
   first name, company, age range, answers and logistics. Never phone or email.
 - Requests, accepting, sharing a number, blocking and the move-in answer go through
   SQL functions that check the rules (`send_interest`, `respond_interest`,
-  `share_my_number`, `block_user`, `set_moved_in`).
+  `share_my_number`, `block_user`, `unblock_user`, `set_moved_in`).
 - Chat opens only after both people say Interested.
 - Delete account removes everything (DPDP Act, right to erasure).
 

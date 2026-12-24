@@ -66,6 +66,7 @@ export default function Me() {
         <Hint>Video call first. Meet in public. Never pay a deposit before seeing the flat. Report anyone who asks for money up front.</Hint>
       </View>
       <View style={ui.row}>
+        <Button small kind="ghost" title="Blocked people" onPress={() => router.push('/blocked')} />
         <Button small kind="ghost" title="Sign out" onPress={signOut} />
         <Button small kind="ghost" title="Delete my account" onPress={() => setConfirm(true)} />
       </View>

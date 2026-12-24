@@ -1,21 +1,35 @@
 // Report and Block dialogs, used on profiles and in chats.
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { View } from 'react-native';
-import { Button, Chips, Dialog, Err, P, s as ui } from './ui';
+import { Button, Chips, Dialog, Err, Field, P, s as ui } from './ui';
 import { api } from '../data';
 
-const REASONS = ['Fake profile', 'Asked for money', 'Harassment or abuse', 'Spam', 'Something else'];
+const REASONS = ['Fake profile', 'Asked for money', 'Harassment or abuse', 'Spam', 'Other'];
+const OTHER = 'Other';
 
 export function useSafety(person, { onBlocked } = {}) {
   const [mode, setMode] = useState(null); // 'report' | 'reported' | 'block'
   const [reason, setReason] = useState(REASONS[0]);
+  const [details, setDetails] = useState('');
+  const [reported, setReported] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const close = () => { setMode(null); setError(''); };
 
+  // You can report each person once, so show it if you already did.
+  const personId = person?.id;
+  useEffect(() => {
+    let live = true;
+    setReported(false);
+    if (personId) api.hasReported(personId).then((r) => live && setReported(!!r)).catch(() => {});
+    return () => { live = false; };
+  }, [personId]);
+
   async function sendReport() {
+    const text = details.trim();
+    if (reason === OTHER && !text) return setError('Please write what happened.');
     setBusy(true); setError('');
-    try { await api.report(person.id, reason); setMode('reported'); } catch (e) { setError(e.message); }
+    try { await api.report(person.id, reason === OTHER ? `${OTHER}: ${text}` : reason); setReported(true); setMode('reported'); } catch (e) { setError(e.message); }
     finally { setBusy(false); }
   }
   async function doBlock() {
@@ -26,7 +40,7 @@ export function useSafety(person, { onBlocked } = {}) {
 
   const buttons = (
     <>
-      <Button small kind="ghost" title="Report" onPress={() => setMode('report')} accessibilityLabel={`Report ${person?.name}`} />
+      <Button small kind="ghost" title={reported ? 'Reported' : 'Report'} disabled={reported} onPress={() => setMode('report')} accessibilityLabel={reported ? `You reported ${person?.name}` : `Report ${person?.name}`} />
       <Button small kind="ghost" title="Block" onPress={() => setMode('block')} accessibilityLabel={`Block ${person?.name}`} />
     </>
   );
@@ -35,7 +49,11 @@ export function useSafety(person, { onBlocked } = {}) {
     <>
       <Dialog visible={mode === 'report'} title={`Report ${person.name}`} onClose={close}>
         <P style={{ marginBottom: 10 }}>What happened?</P>
-        <Chips options={REASONS.map((r) => ({ label: r, value: r }))} value={reason} onChange={setReason} />
+        <Chips options={REASONS.map((r) => ({ label: r, value: r }))} value={reason} onChange={(r) => { setReason(r); setError(''); }} />
+        {reason === OTHER ? (
+          <Field label="Tell us why" value={details} onChangeText={(t) => { setDetails(t); setError(''); }} multiline maxLength={400}
+            placeholder="Write what happened" hint="Only our team reads this." />
+        ) : null}
         <Err>{error}</Err>
         <View style={ui.row}><Button kind="ghost" title="Cancel" onPress={close} /><Button kind="accent" title="Send report" busy={busy} onPress={sendReport} /></View>
       </Dialog>
@@ -44,7 +62,7 @@ export function useSafety(person, { onBlocked } = {}) {
         <View style={ui.row}><Button title="Done" onPress={close} /></View>
       </Dialog>
       <Dialog visible={mode === 'block'} title={`Block ${person.name}?`} onClose={close}>
-        <P>They will disappear from your matches, requests and chats, and will not see you.</P>
+        <P>They will disappear from your matches, requests and chats, and will not see you. You can unblock them any time from the Me tab.</P>
         <Err>{error}</Err>
         <View style={ui.row}><Button kind="ghost" title="Cancel" onPress={close} /><Button kind="accent" title="Block" busy={busy} onPress={doBlock} /></View>
       </Dialog>

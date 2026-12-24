@@ -151,12 +151,12 @@ export function Loading() {
 export function Dialog({ visible, title, children, onClose }) {
   return (
     <RNModal visible={visible} transparent animationType="fade" onRequestClose={onClose}>
-      <View style={s.modalBg}>
+      <KeyboardAvoidingView style={s.modalBg} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
         <View style={s.modalCard} accessibilityViewIsModal>
           {title ? <H3>{title}</H3> : null}
           {children}
         </View>
-      </View>
+      </KeyboardAvoidingView>
     </RNModal>
   );
 }

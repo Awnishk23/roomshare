@@ -203,5 +203,12 @@ export async function shareNumber(connId) {
 export async function setMovedIn(connId, moved) { await load(); S.conns[connId].movedIn = moved; save(); emitConns(); }
 
 // ---------- safety ----------
-export async function report(personId, reason) { await load(); S.reports.push({ personId, reason, at: new Date().toISOString() }); save(); }
-export async function block(personId) { await load(); S.blocked.push(personId); delete S.conns[personId]; save(); emitConns(); }
+export async function hasReported(personId) { await load(); return S.reports.some((r) => r.personId === personId); }
+export async function report(personId, reason) {
+  if (await hasReported(personId)) throw new Error('You have already reported this person.');
+  S.reports.push({ personId, reason, at: new Date().toISOString() }); save();
+}
+export async function block(personId) { await load(); if (!S.blocked.includes(personId)) S.blocked.push(personId); save(); emitConns(); }
+export async function unblock(personId) { await load(); S.blocked = S.blocked.filter((id) => id !== personId); save(); emitConns(); }
+// People you blocked, newest first: [{ id, name }]
+export async function getBlocked() { await load(); return [...S.blocked].reverse().map(byId).filter(Boolean).map(({ id, name }) => ({ id, name })); }
