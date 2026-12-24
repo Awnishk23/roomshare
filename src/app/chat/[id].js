@@ -20,13 +20,16 @@ export default function Chat() {
   const [error, setError] = useState('');
   const [sharing, setSharing] = useState(false);
   const list = useRef(null);
+  // Blocking and the live update it causes both close the chat; only go back once.
+  const left = useRef(false);
+  const leave = useCallback(() => { if (!left.current) { left.current = true; router.back(); } }, []);
 
   const loadConn = useCallback(async () => {
     const cs = await api.getConnections();
     const c = cs.find((x) => x.id === String(id) && x.status === 'accepted');
-    if (!c) { router.back(); return; }
+    if (!c) { leave(); return; }
     setConn(c);
-  }, [id]);
+  }, [id, leave]);
 
   useEffect(() => {
     let live = true;
@@ -42,7 +45,7 @@ export default function Chat() {
   const open = !!conn;
   useEffect(() => { if (open) api.markRead(id).catch(() => {}); }, [id, lastId, open]);
 
-  const safety = useSafety(conn?.other, { onBlocked: () => router.back() });
+  const safety = useSafety(conn?.other, { onBlocked: leave });
   const rentSplit = useRentSplit((text) => api.sendMessage(id, text).catch((e) => setError(e.message)));
 
   async function send() {

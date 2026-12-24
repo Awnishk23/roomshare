@@ -184,7 +184,8 @@ end of Part 2 first. You can also add each secret in **Edge Functions > Secrets*
    `infosys.com` → `Infosys` so badges show the exact company name.
 3. **Handle reports.** Once a day, open **SQL Editor > New query**, type
    `select * from reports_to_review;` and press **Run** to see open reports with
-   names and how many times that person was reported. To ban someone, run
+   names and how many different people reported that person (each member can report
+   someone only once). To ban someone, run
    `select ban_user('paste-their-reported_id-here');` (their chats close and they
    vanish from matches). To close a report with no action, run
    `select dismiss_report(12);` with the report's id.
