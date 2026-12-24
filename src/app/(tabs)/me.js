@@ -4,6 +4,7 @@ import { router, useFocusEffect } from 'expo-router';
 import { Text, View } from 'react-native';
 import { Screen, H2, H3, Hint, Button, Card, Dialog, Err, Loading, P, Toggle, s as ui } from '../../components/ui';
 import { ProfileCard } from '../../components/profile';
+import { PhotoButtons } from '../../components/photo';
 import { api, IS_DEMO } from '../../data';
 import { InviteButton, useInvites } from '../../components/invite';
 import { useApp } from '../../state';
@@ -46,7 +47,8 @@ export default function Me() {
     <Screen>
       <H2>Me</H2>
       <ProfileCard p={me} />
-      <View style={[ui.row, { marginTop: 0 }]}>
+      <PhotoButtons photo={me.photo} onChange={async (photo) => { await api.setPhoto(photo); await reloadMe(); }} />
+      <View style={ui.row}>
         <Button small kind="ghost" title="Edit basics" onPress={() => { startEditing(me); router.push('/onboarding/basics'); }} />
         <Button small kind="ghost" title="Edit answers" onPress={() => { startEditing(me); router.push('/onboarding/questions'); }} />
         {me.verified ? null : <Button small title="Verify work email" onPress={() => router.push('/onboarding/work-email?from=me')} />}
@@ -89,7 +91,7 @@ export default function Me() {
       <LegalLinks />
 
       <Dialog visible={confirm} title="Delete all your data?" onClose={() => setConfirm(false)}>
-        <P>Your profile, answers, requests and chats are removed{IS_DEMO ? ' from this device' : ' for good'}. This cannot be undone.</P>
+        <P>Your profile, picture, answers, requests and chats are removed{IS_DEMO ? ' from this device' : ' for good'}. This cannot be undone.</P>
         <View style={ui.row}>
           <Button kind="ghost" title="Cancel" onPress={() => setConfirm(false)} />
           <Button kind="accent" title="Delete everything" busy={busy} onPress={del} />

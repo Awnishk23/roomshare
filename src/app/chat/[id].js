@@ -3,7 +3,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { FlatList, KeyboardAvoidingView, Platform, Text, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { Button, Err, Loading, Card, s as ui } from '../../components/ui';
+import { Avatar, Button, Err, Loading, Card, s as ui } from '../../components/ui';
 import { useSafety } from '../../components/safety';
 import { useRentSplit } from '../../components/rentsplit';
 import { api, IS_DEMO } from '../../data';
@@ -86,7 +86,15 @@ export default function Chat() {
 
   return (
     <SafeAreaView style={ui.screen} edges={['bottom']}>
-      <Stack.Screen options={{ title: conn.other.name }} />
+      <Stack.Screen options={{
+        title: conn.other.name,
+        headerTitle: () => (
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
+            <Avatar p={conn.other} size={34} />
+            <Text numberOfLines={1} style={{ fontSize: 18, fontWeight: '700', color: C.ink, flexShrink: 1 }}>{conn.other.name}</Text>
+          </View>
+        ),
+      }} />
       <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined} keyboardVerticalOffset={90}>
         <View style={[ui.wrap, { flex: 1 }]}>
           <FlatList

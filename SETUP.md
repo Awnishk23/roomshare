@@ -144,6 +144,13 @@ haven't answered a request for 2 days, and asks pairs who connected 14 days ago
 "Did you move in together?". That answer is the main number in `pilot_numbers()`.
 Nothing to set up. They respect each person's Email alerts switch.
 
+**Profile pictures.** People can add, change or remove a picture from the **Me** tab,
+or while signing up. Pictures are private files in Supabase (**Storage >
+profile-photos**), shrunk before upload so they take little space. Only signed-in
+members see them. If someone's picture is reported and breaks the rules, open the folder
+named after their `reported_id` there and delete the file.
+The Android test app needs a new build to get this feature.
+
 **Find your ambassadors.** Every tester's **Invite a friend** button shares their
 own link, and the Me tab shows how many people joined with it. To see who brought
 in the most people, run `select * from top_inviters;` in the SQL Editor. Those are
@@ -197,7 +204,7 @@ end of Part 2 first. You can also add each secret in **Edge Functions > Secrets*
 
 ## Keep building with Claude
 
-Ask in your Claude project for any change, for example "add a photo to profiles" or
+Ask in your Claude project for any change, for example "let me sort matches by move-in date" or
 "let people filter by company". Claude edits the code, opens a pull request on
 GitHub, and you press **Merge** when you are happy. The website updates itself a few
 minutes later. To run it on your computer, download the new code (or pull it in

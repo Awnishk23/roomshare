@@ -4,7 +4,7 @@ const SECTIONS = [
   ['Who can use Roomshare',
     'You must be 18 or older, and use your own email. One account per person.'],
   ['Be honest and respectful',
-    'Use your real first name and true answers. Do not harass, threaten, scam or discriminate against anyone. Do not ask for money or deposits through Roomshare.',
+    'Use your real first name and true answers. If you add a picture, use one of yourself that you have the right to share. Do not harass, threaten, scam or discriminate against anyone. Do not ask for money or deposits through Roomshare.',
     'We can hide or ban accounts that break these rules, or that other members report and we confirm.'],
   ['Meeting people',
     'Roomshare introduces you to people. It does not check their background, and it is not part of any rental agreement between you.',

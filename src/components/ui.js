@@ -1,6 +1,6 @@
 // Small building blocks shared by every screen.
 import { useState } from 'react';
-import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, TextInput, View, Modal as RNModal, KeyboardAvoidingView, Platform } from 'react-native';
+import { ActivityIndicator, Image, Pressable, ScrollView, StyleSheet, Text, TextInput, View, Modal as RNModal, KeyboardAvoidingView, Platform } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { C, avatarColor } from '../theme';
 
@@ -108,11 +108,42 @@ export function Badge({ children, tone }) {
 
 export const VerifiedBadge = ({ p }) => (p.verified ? <Badge tone="ok">✓ Verified at {p.company}</Badge> : <Badge tone="warn">Unverified</Badge>);
 
-export function Avatar({ p, size = 48 }) {
-  return (
+// Every load brings a new link to the same picture. Reusing the first link for a few
+// hours lets the phone show the copy it already has instead of downloading it again.
+const REUSE_MS = 5 * 60 * 60 * 1000;
+const links = new Map();
+function steadyLink(url) {
+  if (!url || url.startsWith('data:')) return url;
+  const file = url.split('?')[0];
+  const seen = links.get(file);
+  if (seen && Date.now() - seen.at < REUSE_MS) return seen.url;
+  links.set(file, { url, at: Date.now() });
+  return url;
+}
+
+// The person's picture, or their initial on a colour if they have none (or it fails
+// to load). With zoom, tapping the picture opens it large.
+export function Avatar({ p, size = 48, zoom }) {
+  const [failed, setFailed] = useState(null);
+  const [big, setBig] = useState(false);
+  const uri = steadyLink(p.photo);
+  const hasPhoto = !!uri && failed !== uri;
+  const circle = (
     <View style={[s.av, { width: size, height: size, borderRadius: size / 2, backgroundColor: avatarColor(p.id) }]} accessibilityElementsHidden importantForAccessibility="no">
-      <Text style={{ fontSize: size / 2.4, fontWeight: '800', color: C.ink }}>{(p.name || '?').charAt(0)}</Text>
+      {hasPhoto
+        ? <Image source={{ uri }} onError={() => setFailed(uri)} style={{ width: size, height: size, borderRadius: size / 2 }} />
+        : <Text style={{ fontSize: size / 2.4, fontWeight: '800', color: C.ink }}>{(p.name || '?').charAt(0)}</Text>}
     </View>
+  );
+  if (!zoom || !hasPhoto) return circle;
+  return (
+    <>
+      <Pressable accessibilityRole="button" accessibilityLabel={`See ${p.name}'s picture larger`} onPress={() => setBig(true)}>{circle}</Pressable>
+      <Dialog visible={big} title={p.name} onClose={() => setBig(false)}>
+        <Image source={{ uri }} accessibilityLabel={`${p.name}'s picture`} style={{ width: '100%', aspectRatio: 1, borderRadius: 14 }} />
+        <Row><Button title="Close" onPress={() => setBig(false)} /></Row>
+      </Dialog>
+    </>
   );
 }
 
