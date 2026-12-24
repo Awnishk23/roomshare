@@ -70,8 +70,8 @@ tests/                    matching engine tests (npm test)
    no dealbreaker broken (checked both ways). Price range and smoking never hide
    anyone: a price range two or more bands apart, or a broken smoking dealbreaker,
    cuts the score sharply and is named on the card.
-2. **Weighted score (0 to 100):** food 20, cleanliness 15, sleep and work rhythm 15,
-   smoking and drinking 15, location 15, guests and home vibe 10, budget 5, shared
+2. **Weighted score (0 to 100):** location 20, budget 15, cleanliness 15, sleep and
+   work rhythm 15, smoking and drinking 10, guests and home vibe 10, food 10, shared
    background 5. "Don't care" counts a quarter. The score is the average of both
    people's view. Unverified people rank 10% lower.
 
