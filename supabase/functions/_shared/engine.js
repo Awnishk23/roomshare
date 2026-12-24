@@ -58,15 +58,16 @@ export const AREAS = {
 export const FREE_DOMAINS = ['gmail.com', 'yahoo.com', 'yahoo.co.in', 'outlook.com', 'hotmail.com', 'live.com', 'rediffmail.com', 'icloud.com', 'proton.me', 'protonmail.com', 'aol.com', 'zoho.com', 'ymail.com',
   'googlemail.com', 'yahoo.in', 'outlook.in', 'hotmail.co.in', 'gmx.com', 'mail.com', 'zohomail.in', 'mailinator.com', 'yopmail.com', 'guerrillamail.com', '10minutemail.com', 'tempmail.com', 'temp-mail.org'];
 
-// Weights from the blueprint (sum 100).
+// Points each part of the score is worth (sum 100), biggest first.
+// The first page and the match profile show these labels and points in this order.
 export const FACTORS = [
-  { f: 'food', w: 20, label: 'Food and diet' },
+  { f: 'location', w: 20, label: 'Location and commute' },
+  { f: 'budget', w: 15, label: 'Budget closeness' },
   { f: 'clean', w: 15, label: 'Cleanliness' },
   { f: 'rhythm', w: 15, label: 'Sleep and work rhythm' },
-  { f: 'habits', w: 15, label: 'Smoking and drinking' },
-  { f: 'location', w: 15, label: 'Location and commute' },
+  { f: 'habits', w: 10, label: 'Smoking and drinking' },
   { f: 'social', w: 10, label: 'Guests and home vibe' },
-  { f: 'budget', w: 5, label: 'Budget closeness' },
+  { f: 'food', w: 10, label: 'Food and diet' },
   { f: 'background', w: 5, label: 'Shared background' }
 ];
 const IMP_MULT = [0.25, 1, 1]; // Don't care counts a quarter; Prefer and Dealbreaker count in full.

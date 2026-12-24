@@ -117,7 +117,7 @@ export default function Welcome() {
             <View style={{ flex: wide ? 1 : undefined, minWidth: 0 }}>
               <View style={{ width: 44, height: 5, borderRadius: 3, backgroundColor: C.acc, marginBottom: 22 }} />
               <Heading wide={wide}>Your score comes from how you really live</Heading>
-              <P style={{ fontSize: 17, lineHeight: 27, marginTop: 22, maxWidth: 460 }}>We compare your answers with everyone else's and score each person out of 100. Food habits count the most.</P>
+              <P style={{ fontSize: 17, lineHeight: 27, marginTop: 22, maxWidth: 460 }}>We compare your answers with everyone else's and score each person out of 100. Location counts the most, then budget, cleanliness and daily rhythm.</P>
               <P style={{ fontSize: 17, lineHeight: 27, marginTop: 14, maxWidth: 460 }}>You also say how much each answer matters to you, so the things you care about weigh more.</P>
             </View>
             <View style={{ flex: wide ? 1.1 : undefined, minWidth: 0, backgroundColor: C.bg, borderRadius: 24, padding: wide ? 32 : 20, gap: 18, boxShadow: SHADOW }}>

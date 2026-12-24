@@ -80,11 +80,12 @@ export default function Person() {
               <View key={x.f} style={{ flexDirection: 'row', alignItems: 'center', gap: 10, marginVertical: 6 }}>
                 <View style={{ width: 36, height: 36, borderRadius: 12, backgroundColor: C.accSoft, alignItems: 'center', justifyContent: 'center' }}><Icon name={FACTOR_ICONS[x.f]} size={19} color={C.acc} /></View>
                 <View style={{ flex: 1, minWidth: 0, gap: 6 }}>
-                  <View style={{ flexDirection: 'row', justifyContent: 'space-between', gap: 8 }}><Text style={{ flexShrink: 1, fontSize: 14, fontWeight: '600', color: C.ink }}>{x.label}</Text><Text style={{ fontSize: 13, color: C.mute }}>{Math.round(m.sims[x.f] * 100)}%</Text></View>
+                  <View style={{ flexDirection: 'row', justifyContent: 'space-between', gap: 8 }}><Text style={{ flexShrink: 1, fontSize: 14, fontWeight: '600', color: C.ink }}>{x.label}</Text><Text style={{ fontSize: 13, color: C.mute }}>{Math.round(m.sims[x.f] * x.w)} of {x.w} points</Text></View>
                   <View style={{ height: 7, borderRadius: 4, backgroundColor: C.accSoft }}><View style={{ height: 7, borderRadius: 4, width: `${Math.round(m.sims[x.f] * 100)}%`, backgroundColor: C.acc }} /></View>
                 </View>
               </View>
             ))}</View>
+            <Hint style={{ marginTop: 10 }}>Points are rounded. The final score can differ from their total: topics either of you marked "Don't care" count for less, and a big gap in price range or smoking lowers it further.</Hint>
           </Card>
           <Card style={wide && { flex: 1.3, minWidth: 0 }}>
             <SectionHeading title="Answers side by side" icon="answers" style={{ marginTop: 0 }} />

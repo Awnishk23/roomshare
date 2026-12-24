@@ -17,6 +17,21 @@ test('weights add up to 100', () => {
   assert.equal(FACTORS.reduce((s, f) => s + f.w, 0), 100);
 });
 
+test('each part of the score is worth the agreed points', () => {
+  assert.deepEqual(FACTORS.map((x) => [x.f, x.w]), [
+    ['location', 20], ['budget', 15], ['clean', 15], ['rhythm', 15],
+    ['habits', 10], ['social', 10], ['food', 10], ['background', 5],
+  ]);
+});
+
+test('losing a whole part costs exactly its points', () => {
+  const same = { hometown: 'Kerala', langs: ['Malayalam'], company: 'TCS' };
+  const a = person('a', same);
+  assert.equal(match(a, person('b', same)).score, 100);
+  assert.equal(match(a, person('b', { ...same, areas: ['Yelahanka'] })).score, 80);
+  assert.equal(match(a, person('b', { ...same, hometown: 'Assam', langs: ['Assamese'], company: '' })).score, 95);
+});
+
 test('identical people score high and get three reasons', () => {
   const m = match(person('a'), person('b'));
   assert.equal(m.blocked, null);
