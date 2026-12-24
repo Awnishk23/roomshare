@@ -10,13 +10,13 @@ import { HomeScene } from './scene';
 // A page. The whole width scrolls, and the content sits in the middle.
 // card: puts the content on a white card on wide screens. For forms and reading.
 // art: on wide screens, shows the picture beside the content. For signing up and in.
-export function Screen({ children, edges = ['bottom'], style, width = 720, card, art }) {
+export function Screen({ children, edges = ['bottom'], style, width = 720, card, art, scrollRef }) {
   const wide = useWide();
   const split = art && wide;
   const boxed = card && wide && !split;
   const plain = split || ((card || art) && !wide);
   const body = (
-    <ScrollView style={{ flex: 1 }} contentContainerStyle={[s.pad, s.center, { maxWidth: split ? 480 : width }, wide && s.padWide, wide && !split && { maxWidth: width + 48 }, split && { paddingTop: 56 }, style]} keyboardShouldPersistTaps="handled">
+    <ScrollView ref={scrollRef} style={{ flex: 1 }} contentContainerStyle={[s.pad, s.center, { maxWidth: split ? 480 : width }, wide && s.padWide, wide && !split && { maxWidth: width + 48 }, split && { paddingTop: 56 }, style]} keyboardShouldPersistTaps="handled">
       {boxed ? <View style={[s.card, { padding: 32 }]}>{children}</View> : children}
     </ScrollView>
   );
@@ -60,6 +60,14 @@ export function SectionHeading({ title, icon, style }) {
     <View style={[{ flexDirection: 'row', alignItems: 'center', gap: 12, marginTop: 20, marginBottom: 12 }, style]}>
       <View style={{ width: 42, height: 42, borderRadius: 14, backgroundColor: C.accSoft, alignItems: 'center', justifyContent: 'center' }}><Icon name={icon} size={21} color={C.acc} /></View>
       <H3 style={{ margin: 0 }}>{title}</H3>
+    </View>
+  );
+}
+
+export function StepProgress({ step }) {
+  return (
+    <View accessible accessibilityLabel={`Step ${step} of 4`} style={{ flexDirection: 'row', gap: 6, marginBottom: 14 }}>
+      {[1, 2, 3, 4].map((n) => <View key={n} style={{ height: 5, flex: 1, borderRadius: 3, backgroundColor: n <= step ? C.acc : C.line }} />)}
     </View>
   );
 }

@@ -2,7 +2,7 @@
 import { useEffect, useState } from 'react';
 import { router, useLocalSearchParams } from 'expo-router';
 import { Text, View } from 'react-native';
-import { Screen, H2, Hint, Field, Button, Err, Loading, s as ui } from '../../components/ui';
+import { Screen, Hint, Field, Button, Err, Loading, Card, PageHeading, StepProgress, s as ui } from '../../components/ui';
 import { api } from '../../data';
 import { CODE_WAIT, waitSeconds } from '../../data/account';
 import { useCountdown } from '../../lib/countdown';
@@ -60,19 +60,19 @@ export default function WorkEmail() {
   if (checking) return <Screen art={!fromMe} card width={fromMe ? 560 : undefined}><Loading /></Screen>;
   if (waiting) {
     return (
-      <Screen art={!fromMe} card width={fromMe ? 560 : undefined}>
-        {fromMe ? null : <Hint>Step 2 of 4</Hint>}
-        <H2>Your work email is confirmed</H2>
-        <Hint>We do not have {waiting} on our company list yet. We will check it, and your badge will appear once it is approved. You can use Roomshare in the meantime.</Hint>
-        <View style={ui.row}><Button title={fromMe ? 'Done' : 'Continue'} onPress={next} /></View>
+      <Screen art={!fromMe} width={560}>
+        {fromMe ? null : <><StepProgress step={2} /><Hint>Step 2 of 4</Hint></>}
+        <PageHeading title="Your work email is confirmed" icon="verified" color={C.accSoft} intro={`We do not have ${waiting} on our company list yet. We will check it, and your badge will appear once it is approved. You can use Roomshare in the meantime.`} />
+        <Card><View style={ui.row}><Button title={fromMe ? 'Done' : 'Continue'} onPress={next} /></View></Card>
       </Screen>
     );
   }
 
   return (
-    <Screen art={!fromMe} card width={fromMe ? 560 : undefined}>
-      {fromMe ? null : <Hint>Step 2 of 4</Hint>}
-      <H2>Verify where you work</H2>
+    <Screen art={!fromMe} card width={560}>
+      {fromMe ? null : <><StepProgress step={2} /><Hint>Step 2 of 4</Hint></>}
+      <PageHeading title="Verify where you work" icon="briefcase" color={C.sun} />
+      <Card>
       <Hint>Enter your company email to get the “Verified at your company” badge. Verified profiles rank higher and can use women-only mode. Others never see your email.</Hint>
       <Field label="Work email" value={email} onChangeText={(t) => { setEmail(t); setSent(false); }} keyboardType="email-address"
         autoCapitalize="none" autoComplete="email" placeholder="name@yourcompany.com" />
@@ -96,6 +96,7 @@ export default function WorkEmail() {
           </View>
         </>
       )}
+      </Card>
     </Screen>
   );
 }

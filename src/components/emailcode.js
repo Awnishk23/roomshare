@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import { router } from 'expo-router';
 import { Text, View } from 'react-native';
-import { Screen, H2, Hint, P, Field, Button, Err, s as ui } from './ui';
+import { Screen, Hint, P, Field, Button, Err, Card, PageHeading, StepProgress, s as ui } from './ui';
 import { api, IS_DEMO } from '../data';
 import { isEmail } from '../data/profile';
 import { CODE_WAIT, waitSeconds } from '../data/account';
@@ -71,23 +71,26 @@ export function EmailCode({ mode }) {
 
   if (hasAccount) {
     return (
-      <Screen art>
-        <H2>You already have an account</H2>
-        <P>Welcome back! This email already has a Roomshare profile, so we signed you in. There is nothing to fill in again.</P>
-        {hasAccount.username ? null : <P>Next, make a username and password so signing in is quicker.</P>}
-        <View style={ui.row}>
-          {hasAccount.username
-            ? <Button title="See my matches" onPress={() => router.replace('/matches')} />
-            : <Button title="Continue" onPress={() => router.replace('/onboarding/password')} />}
-        </View>
+      <Screen art width={560}>
+        <PageHeading title="You already have an account" icon="user" color={C.sun} />
+        <Card>
+          <P>Welcome back! This email already has a Roomshare profile, so we signed you in. There is nothing to fill in again.</P>
+          {hasAccount.username ? null : <P style={{ marginTop: 12 }}>Next, make a username and password so signing in is quicker.</P>}
+          <View style={ui.row}>
+            {hasAccount.username
+              ? <Button title="See my matches" onPress={() => router.replace('/matches')} />
+              : <Button title="Continue" onPress={() => router.replace('/onboarding/password')} />}
+          </View>
+        </Card>
       </Screen>
     );
   }
 
   return (
-    <Screen art>
-      {signUp ? <Hint>Step 1 of 4</Hint> : null}
-      <H2>{signUp ? 'Create your account' : 'Sign in with an email code'}</H2>
+    <Screen art width={560}>
+      {signUp ? <><StepProgress step={1} /><Hint>Step 1 of 4</Hint></> : null}
+      <PageHeading title={signUp ? 'Create your account' : 'Sign in with an email code'} icon="mail" color={C.sun} />
+      <Card>
       <Hint>{signUp
         ? 'Use your work email and you get the "Verified at your company" badge in the same step. Others never see your email.'
         : 'Enter the email you signed up with and we will send you a code. Then you can set a new password.'}</Hint>
@@ -128,6 +131,7 @@ export function EmailCode({ mode }) {
           </View>
         </View>
       )}
+      </Card>
     </Screen>
   );
 }

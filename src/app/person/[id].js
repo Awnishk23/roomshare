@@ -2,13 +2,16 @@
 import { useCallback, useState } from 'react';
 import { router, useFocusEffect, useLocalSearchParams, Stack } from 'expo-router';
 import { Text, View } from 'react-native';
-import { Screen, H3, Hint, Button, Badge, Bar, Card, IconLine, Err, Loading, P, s as ui } from '../../components/ui';
+import { Screen, Hint, Button, Badge, Card, IconLine, Err, Loading, P, SectionHeading, s as ui } from '../../components/ui';
+import { Icon } from '../../components/icons';
 import { PersonHeader, Reasons, Stretches, Interests, FlatInfo, Logistics, STATUS_TEXT } from '../../components/profile';
 import { useSafety } from '../../components/safety';
 import { QUESTIONS, FACTORS, qsim } from '../../lib/engine';
 import { api } from '../../data';
 import { useApp } from '../../state';
 import { C, useWide } from '../../theme';
+
+const FACTOR_ICONS = { food: 'food', clean: 'sparkles', rhythm: 'moon', habits: 'noSmoking', location: 'pin', social: 'users', budget: 'wallet', background: 'home' };
 
 export default function Person() {
   const { id } = useLocalSearchParams();
@@ -45,15 +48,17 @@ export default function Person() {
   return (
     <Screen width={1120}>
       <Stack.Screen options={{ title: p.name }} />
-      <View style={wide && { flexDirection: 'row', alignItems: 'flex-start', gap: 24 }}>
-        <Card style={wide && { width: 400 }}>
-          <PersonHeader p={p} score={m.score} size={76} zoom />
-          {p.bio ? <P style={{ marginTop: 14 }}>{p.bio}</P> : null}
-          <Interests p={p} />
-          <Logistics p={p} style={{ marginTop: 16 }} />
-          <IconLine icon="user" style={{ marginTop: 5 }}>From {p.hometown}, speaks {p.langs.join(', ')}</IconLine>
-          <FlatInfo p={p} full />
-          <View style={[ui.row, { marginTop: 18 }]}>
+      <View style={{ backgroundColor: C.sun, borderRadius: 24, padding: wide ? 28 : 18, marginBottom: 22, boxShadow: '0 8px 24px rgba(29,27,25,0.10)' }}>
+        <View style={{ width: 44, height: 5, borderRadius: 3, backgroundColor: C.acc, marginBottom: 18 }} />
+        <PersonHeader p={p} score={m.score} size={76} zoom />
+        {p.bio ? <P style={{ marginTop: 14 }}>{p.bio}</P> : null}
+        <Interests p={p} />
+        <View style={wide && { flexDirection: 'row', gap: 24, marginTop: 18 }}>
+          <Logistics p={p} style={{ marginTop: wide ? 0 : 16, flex: 1 }} />
+          <IconLine icon="user" style={{ marginTop: wide ? 0 : 5, flex: 1 }}>From {p.hometown}, speaks {p.langs.join(', ')}</IconLine>
+        </View>
+        <FlatInfo p={p} full />
+        <View style={[ui.row, { marginTop: 18 }]}>
             {!conn ? <Button kind="accent" icon="heart" title="Interested" style={{ flexGrow: 1 }} busy={busy} onPress={() => act(() => api.sendInterest(p.id))} /> : <View><Badge>{STATUS_TEXT[conn.status]}</Badge></View>}
             {conn?.status === 'incoming' ? <>
               <Button small kind="accent" title="Accept" busy={busy} onPress={() => act(() => api.respond(conn.id, true))} />
@@ -63,18 +68,26 @@ export default function Person() {
           </View>
           <View style={[ui.row, { marginTop: 10 }]}>{safety.buttons}</View>
           <Err>{error}</Err>
-        </Card>
+        </View>
 
-        <View style={wide && { flex: 1 }}>
-          <Card>
-            <H3 style={{ marginTop: 0 }}>Why you match</H3>
+      <View style={wide && { flexDirection: 'row', alignItems: 'flex-start', gap: 20 }}>
+        <Card style={wide && { flex: 1, minWidth: 0 }}>
+            <SectionHeading title="Why you match" icon="heart" style={{ marginTop: 0 }} />
             <Reasons items={m.reasons} list />
             <Stretches items={m.stretch} list />
             {m.differ.length ? <Hint style={{ marginTop: 10 }}>Where you differ: {m.differ.join(', ').toLowerCase()}</Hint> : null}
-            <View style={{ marginTop: 14 }}>{FACTORS.map((x) => <Bar key={x.f} label={x.label} value={m.sims[x.f]} />)}</View>
+            <View style={{ marginTop: 14 }}>{FACTORS.map((x) => (
+              <View key={x.f} style={{ flexDirection: 'row', alignItems: 'center', gap: 10, marginVertical: 6 }}>
+                <View style={{ width: 36, height: 36, borderRadius: 12, backgroundColor: C.accSoft, alignItems: 'center', justifyContent: 'center' }}><Icon name={FACTOR_ICONS[x.f]} size={19} color={C.acc} /></View>
+                <View style={{ flex: 1, minWidth: 0, gap: 6 }}>
+                  <View style={{ flexDirection: 'row', justifyContent: 'space-between', gap: 8 }}><Text style={{ flexShrink: 1, fontSize: 14, fontWeight: '600', color: C.ink }}>{x.label}</Text><Text style={{ fontSize: 13, color: C.mute }}>{Math.round(m.sims[x.f] * 100)}%</Text></View>
+                  <View style={{ height: 7, borderRadius: 4, backgroundColor: C.accSoft }}><View style={{ height: 7, borderRadius: 4, width: `${Math.round(m.sims[x.f] * 100)}%`, backgroundColor: C.acc }} /></View>
+                </View>
+              </View>
+            ))}</View>
           </Card>
-          <Card>
-            <H3 style={{ marginTop: 0 }}>Answers side by side</H3>
+          <Card style={wide && { flex: 1.3, minWidth: 0 }}>
+            <SectionHeading title="Answers side by side" icon="answers" style={{ marginTop: 0 }} />
             {QUESTIONS.map((q, i) => {
               const sim = qsim(q.k, me, p);
               const same = me.a[q.k] === p.a[q.k];
@@ -82,18 +95,17 @@ export default function Person() {
               return (
                 <View key={q.k} style={{ paddingVertical: 14, borderTopWidth: i ? 1 : 0, borderTopColor: C.line }}>
                   <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: 8, marginBottom: 6 }}>
-                    <Text style={{ fontWeight: '700', fontSize: 16, color: C.ink, flex: 1 }}>{q.t}</Text>
+                    <Text style={{ fontWeight: '700', fontSize: 16, color: C.ink, flex: 1, minWidth: 0 }}>{q.t}</Text>
                     <Badge tone={tag === 'Differs' ? 'acc' : tag === 'Close' ? undefined : 'ok'}>{tag}</Badge>
                   </View>
-                  <View style={{ flexDirection: 'row', gap: 16 }}>
-                    <Text style={[ui.hint, { flex: 1 }]}>You: {q.o[me.a[q.k]]}</Text>
-                    <Text style={[ui.hint, { flex: 1 }]}>{p.name}: {q.o[p.a[q.k]]}{p.imp?.[q.k] === 2 ? ' (dealbreaker for them)' : ''}</Text>
+                  <View style={{ flexDirection: 'row', gap: 12 }}>
+                    <Text style={[ui.hint, { flex: 1, minWidth: 0 }]}>You: {q.o[me.a[q.k]]}</Text>
+                    <Text style={[ui.hint, { flex: 1, minWidth: 0 }]}>{p.name}: {q.o[p.a[q.k]]}{p.imp?.[q.k] === 2 ? ' (dealbreaker for them)' : ''}</Text>
                   </View>
                 </View>
               );
             })}
           </Card>
-        </View>
       </View>
       {safety.dialogs}
     </Screen>

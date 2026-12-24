@@ -2,7 +2,7 @@
 // Shown on the website too, because the Play Store needs public links to them.
 import { Text, View } from 'react-native';
 import { Link } from 'expo-router';
-import { Screen, H2, H3, P, Hint } from './ui';
+import { Screen, PageHeading, SectionHeading, P, Hint, Card } from './ui';
 import { C } from '../theme';
 
 export const CONTACT_EMAIL = 'awnish007007@gmail.com';
@@ -10,17 +10,16 @@ export const UPDATED = '24 December 2026';
 
 export function LegalPage({ title, intro, sections }) {
   return (
-    <Screen card>
-      <H2>{title}</H2>
-      <Hint style={{ marginBottom: 8 }}>Last updated {UPDATED}</Hint>
-      {intro ? <P>{intro}</P> : null}
-      {sections.map(([heading, ...lines]) => (
-        <View key={heading} style={{ marginTop: 14 }}>
-          <H3>{heading}</H3>
+    <Screen width={860}>
+      <PageHeading title={title} icon="lock" color={C.accSoft} intro={intro} />
+      <Hint style={{ marginBottom: 16 }}>Last updated {UPDATED}</Hint>
+      {sections.map(([heading, ...lines], index) => (
+        <Card key={heading} style={{ marginBottom: 12, backgroundColor: index % 2 ? C.bg : C.page }}>
+          <SectionHeading title={heading} icon={index % 2 ? 'list' : 'shield'} style={{ marginTop: 0 }} />
           {lines.map((l, i) => <P key={i} style={{ marginBottom: 6 }}>{l}</P>)}
-        </View>
+        </Card>
       ))}
-      <P style={{ marginTop: 18 }}>Questions? Email us at <Text style={{ fontWeight: '700' }}>{CONTACT_EMAIL}</Text>.</P>
+      <Card style={{ backgroundColor: C.soft }}><P>Questions? Email us at <Text style={{ fontWeight: '700' }}>{CONTACT_EMAIL}</Text>.</P></Card>
     </Screen>
   );
 }

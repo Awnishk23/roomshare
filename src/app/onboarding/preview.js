@@ -2,7 +2,8 @@
 import { useState } from 'react';
 import { router } from 'expo-router';
 import { View } from 'react-native';
-import { Screen, H2, Hint, Button, Err, s as ui } from '../../components/ui';
+import { Screen, Button, Err, Card, PageHeading, s as ui } from '../../components/ui';
+import { C } from '../../theme';
 import { ProfileCard } from '../../components/profile';
 import { api } from '../../data';
 import { useApp } from '../../state';
@@ -31,16 +32,17 @@ export default function Preview() {
   }
 
   return (
-    <Screen>
-      <H2>This is how others see you</H2>
-      <Hint style={{ marginBottom: 14 }}>Others see your picture, first name, company, age range and answers. Never your phone number or email.</Hint>
+    <Screen art={!editing} width={850}>
+      <PageHeading title="This is how others see you" icon="user" color={C.accSoft} intro="Others see your picture, first name, company, age range and answers. Never your phone number or email." />
       <ProfileCard p={draft} />
-      <Err>{error}</Err>
-      <View style={ui.row}>
-        <Button kind="ghost" title="Edit basics" onPress={() => router.dismissTo('/onboarding/basics')} />
-        <Button kind="ghost" title="Edit answers" onPress={() => router.dismissTo('/onboarding/questions')} />
-        <Button kind="accent" title={editing ? 'Save changes' : 'See my matches'} onPress={save} busy={busy} />
-      </View>
+      <Card>
+        <Err>{error}</Err>
+        <View style={ui.row}>
+          <Button kind="ghost" title="Edit basics" onPress={() => router.dismissTo('/onboarding/basics')} />
+          <Button kind="ghost" title="Edit answers" onPress={() => router.dismissTo('/onboarding/questions')} />
+          <Button kind="accent" title={editing ? 'Save changes' : 'See my matches'} onPress={save} busy={busy} />
+        </View>
+      </Card>
     </Screen>
   );
 }

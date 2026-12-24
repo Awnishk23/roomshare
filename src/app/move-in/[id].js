@@ -2,7 +2,8 @@
 import { useCallback, useState } from 'react';
 import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { View } from 'react-native';
-import { Screen, H2, P, Hint, Button, Err, Loading, s as ui } from '../../components/ui';
+import { Screen, Button, Err, Loading, Card, PageHeading, s as ui } from '../../components/ui';
+import { C } from '../../theme';
 import { api } from '../../data';
 
 export default function MoveIn() {
@@ -25,22 +26,24 @@ export default function MoveIn() {
   if (!conn) return <Screen>{error ? <Err>{error}</Err> : <Loading />}</Screen>;
   if (done != null) {
     return (
-      <Screen card width={560}>
-        <H2>{done ? 'Congratulations on the new home!' : 'Thanks for letting us know'}</H2>
-        <P>{done ? 'We hope it works out brilliantly. Tell a friend who is moving to Bengaluru.' : 'Your matches are still there whenever you want to keep looking.'}</P>
-        <View style={ui.row}><Button title="Done" onPress={() => router.back()} /></View>
+      <Screen width={560}>
+        <PageHeading title={done ? 'Congratulations on the new home!' : 'Thanks for letting us know'} icon="home" color={C.sun} intro={done ? 'We hope it works out brilliantly. Tell a friend who is moving to Bengaluru.' : 'Your matches are still there whenever you want to keep looking.'} />
+        <Card><View style={ui.row}>
+          <Button title="Done" onPress={() => router.back()} />
+        </View></Card>
       </Screen>
     );
   }
   return (
-    <Screen card width={560}>
-      <H2>Did you move in with {conn.other.name}?</H2>
-      <Hint>This is how we learn which matches really work. Only our team sees your answer.</Hint>
-      <Err>{error}</Err>
-      <View style={ui.row}>
-        <Button kind="accent" title="Yes, we moved in" busy={busy} onPress={() => answer(true)} />
-        <Button kind="ghost" title="No" disabled={busy} onPress={() => answer(false)} />
-      </View>
+    <Screen width={560}>
+      <PageHeading title={`Did you move in with ${conn.other.name}?`} icon="home" color={C.sun} intro="This is how we learn which matches really work. Only our team sees your answer." />
+      <Card>
+        <Err>{error}</Err>
+        <View style={ui.row}>
+          <Button kind="accent" title="Yes, we moved in" busy={busy} onPress={() => answer(true)} />
+          <Button kind="ghost" title="No" disabled={busy} onPress={() => answer(false)} />
+        </View>
+      </Card>
     </Screen>
   );
 }

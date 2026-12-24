@@ -1,20 +1,22 @@
 // One-to-one chat. Opens only after both people said Interested.
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { router, Stack, useLocalSearchParams } from 'expo-router';
-import { FlatList, KeyboardAvoidingView, Platform, Text, TextInput, View } from 'react-native';
+import { FlatList, KeyboardAvoidingView, Platform, ScrollView, Text, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Avatar, Button, Err, Loading, Card, s as ui } from '../../components/ui';
+import { PersonHeader } from '../../components/profile';
 import { Icon } from '../../components/icons';
 import { useSafety } from '../../components/safety';
 import { useRentSplit } from '../../components/rentsplit';
 import { api, IS_DEMO } from '../../data';
 import { useApp } from '../../state';
 import { moveInDue } from '../../lib/movein';
-import { C } from '../../theme';
+import { C, useWide } from '../../theme';
 
 export default function Chat() {
   const { id } = useLocalSearchParams();
   const { me } = useApp();
+  const wide = useWide();
   const [conn, setConn] = useState(null);
   const [msgs, setMsgs] = useState([]);
   const [draft, setDraft] = useState('');
@@ -63,6 +65,12 @@ export default function Chat() {
   if (!conn) return <View style={{ padding: 16 }}>{error ? <Err>{error}</Err> : <Loading />}</View>;
   const shared = msgs.some((m) => m.mine && m.body.startsWith('My number is'));
 
+  const renderMessage = ({ item: m }) => (
+    <View style={[{ maxWidth: '80%', paddingHorizontal: 14, paddingVertical: 9, borderRadius: 18 }, m.system ? { alignSelf: 'center', backgroundColor: 'transparent' } : m.mine ? { alignSelf: 'flex-end', backgroundColor: C.acc, borderBottomRightRadius: 5 } : { alignSelf: 'flex-start', backgroundColor: C.card, borderWidth: 1, borderColor: C.line, borderBottomLeftRadius: 5 }]}>
+      <Text style={[{ fontSize: 16, lineHeight: 22 }, m.system ? { color: C.mute, fontSize: 13, textAlign: 'center' } : { color: m.mine ? '#fff' : C.ink }]}>{m.body}</Text>
+    </View>
+  );
+
   const header = (
     <View>
       <View style={[ui.row, { marginTop: 0 }]}>
@@ -98,39 +106,72 @@ export default function Chat() {
         ),
       }} />
       <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined} keyboardVerticalOffset={90}>
-          <FlatList
-            ref={list}
-            data={msgs}
-            keyExtractor={(m) => m.id}
-            ListHeaderComponent={header}
-            contentContainerStyle={[ui.center, { maxWidth: 760, padding: 16, gap: 8 }]}
-            onContentSizeChange={() => list.current?.scrollToEnd({ animated: true })}
-            renderItem={({ item: m }) => (
-              <View style={[
-                { maxWidth: '80%', paddingHorizontal: 14, paddingVertical: 9, borderRadius: 18 },
-                m.system ? { alignSelf: 'center', backgroundColor: 'transparent' } : m.mine ? { alignSelf: 'flex-end', backgroundColor: C.acc, borderBottomRightRadius: 5 } : { alignSelf: 'flex-start', backgroundColor: C.card, borderWidth: 1, borderColor: C.line, borderBottomLeftRadius: 5 },
-              ]}>
-                <Text style={[{ fontSize: 16, lineHeight: 22 }, m.system ? { color: C.mute, fontSize: 13, textAlign: 'center' } : { color: m.mine ? '#fff' : C.ink }]}>{m.body}</Text>
+        {wide ? (
+          <View style={{ flex: 1, width: '100%', maxWidth: 1240, alignSelf: 'center', flexDirection: 'row', gap: 20, padding: 20, minHeight: 0 }}>
+            <ScrollView style={{ width: 340, flexShrink: 0 }} contentContainerStyle={{ gap: 14, paddingBottom: 16 }}>
+              <Card style={{ marginBottom: 0 }}><PersonHeader p={conn.other} size={52} /></Card>
+              {header}
+            </ScrollView>
+            <View style={{ flex: 1, minWidth: 0, minHeight: 0, backgroundColor: C.bg, borderWidth: 1, borderColor: C.line, borderRadius: 22, overflow: 'hidden', boxShadow: '0 6px 20px rgba(29,27,25,0.06)' }}>
+              <FlatList
+                ref={list}
+                style={{ flex: 1, minHeight: 0 }}
+                data={msgs}
+                keyExtractor={(m) => m.id}
+                contentContainerStyle={{ padding: 20, gap: 8, flexGrow: 1 }}
+                onContentSizeChange={() => list.current?.scrollToEnd({ animated: true })}
+                renderItem={renderMessage}
+              />
+              <View style={{ borderTopWidth: 1, borderTopColor: C.line, paddingHorizontal: 16 }}>
+                <Err>{error}</Err>
+                <View style={{ flexDirection: 'row', gap: 8, paddingVertical: 12 }}>
+                  <TextInput
+                    value={draft}
+                    onChangeText={(t) => setDraft(t.slice(0, 2000))}
+                    placeholder={`Message ${conn.other.name}`}
+                    placeholderTextColor="#9a948a"
+                    accessibilityLabel="Message"
+                    onSubmitEditing={send}
+                    submitBehavior="submit"
+                    returnKeyType="send"
+                    style={[ui.input, { flex: 1, minWidth: 0 }]}
+                  />
+                  <Button kind="accent" icon="send" title="Send" onPress={send} disabled={!draft.trim()} />
+                </View>
               </View>
-            )}
-          />
-          <View style={{ backgroundColor: C.bg, borderTopWidth: 1, borderTopColor: C.line }}>
-          <View style={[ui.center, { maxWidth: 760, paddingHorizontal: 16 }]}><Err>{error}</Err></View>
-          <View style={[ui.center, { maxWidth: 760, flexDirection: 'row', gap: 8, paddingHorizontal: 16, paddingVertical: 12 }]}>
-            <TextInput
-              value={draft}
-              onChangeText={(t) => setDraft(t.slice(0, 2000))}
-              placeholder={`Message ${conn.other.name}`}
-              placeholderTextColor="#9a948a"
-              accessibilityLabel="Message"
-              onSubmitEditing={send}
-              submitBehavior="submit"
-              returnKeyType="send"
-              style={[ui.input, { flex: 1, minWidth: 0 }]}
-            />
-            <Button kind="accent" icon="send" title="Send" onPress={send} disabled={!draft.trim()} />
+            </View>
           </View>
-        </View>
+        ) : (
+          <>
+            <FlatList
+              ref={list}
+              style={{ flex: 1 }}
+              data={msgs}
+              keyExtractor={(m) => m.id}
+              ListHeaderComponent={header}
+              contentContainerStyle={[ui.center, { maxWidth: 760, padding: 16, gap: 8 }]}
+              onContentSizeChange={() => list.current?.scrollToEnd({ animated: true })}
+              renderItem={renderMessage}
+            />
+            <View style={{ backgroundColor: C.bg, borderTopWidth: 1, borderTopColor: C.line }}>
+              <View style={[ui.center, { maxWidth: 760, paddingHorizontal: 16 }]}><Err>{error}</Err></View>
+              <View style={[ui.center, { maxWidth: 760, flexDirection: 'row', gap: 8, paddingHorizontal: 16, paddingVertical: 12 }]}>
+                <TextInput
+                  value={draft}
+                  onChangeText={(t) => setDraft(t.slice(0, 2000))}
+                  placeholder={`Message ${conn.other.name}`}
+                  placeholderTextColor="#9a948a"
+                  accessibilityLabel="Message"
+                  onSubmitEditing={send}
+                  submitBehavior="submit"
+                  returnKeyType="send"
+                  style={[ui.input, { flex: 1, minWidth: 0 }]}
+                />
+                <Button kind="accent" icon="send" title="Send" onPress={send} disabled={!draft.trim()} />
+              </View>
+            </View>
+          </>
+        )}
       </KeyboardAvoidingView>
       {safety.dialogs}
       {rentSplit.dialog}
