@@ -37,6 +37,27 @@ test('hard filters', () => {
   assert.equal(hardFilter(person('a', { womenOnly: true }), person('b', { verified: false })), 'Women-only mode');
 });
 
+test('a dealbreaker hides people who answer differently', () => {
+  const a = person('a', { imp: { ...person('a').imp, drinking: 2 } });
+  const drinker = person('b', { a: { ...person('b').a, drinking: 2 } });
+  assert.match(hardFilter(a, drinker), /Dealbreaker/);
+  assert.equal(rankMatches(a, [drinker, person('c')]).length, 1);
+});
+
+test('unverified people rank lower at the same score', () => {
+  const ranked = rankMatches(person('a'), [person('u', { verified: false }), person('v')]);
+  assert.equal(ranked[0].id, 'v');
+});
+
+test('work email check', () => {
+  assert.equal(companyFromEmail('riya@gmail.com').ok, false);
+  assert.equal(companyFromEmail('not-an-email').ok, false);
+  const r = companyFromEmail('riya@infosys.com');
+  assert.equal(r.ok, true);
+  assert.equal(r.company, 'Infosys');
+  assert.equal(companyFromEmail('x@tcs.com').company, 'TCS');
+});
+
 test('a far price range lowers the score instead of hiding', () => {
   const me = person('a', { budget: 0 });
   const [same, next, far, farthest] = [0, 1, 2, 3].map((budget) => match(me, person('b', { budget })));
@@ -56,25 +77,4 @@ test('a smoking dealbreaker lowers the score instead of hiding, both ways', () =
   assert.deepEqual(m.stretch, ['Different smoking habits']);
   assert.equal(match(smoker, a).score, m.score);
   assert.deepEqual(rankMatches(a, [smoker, person('c')]).map((x) => x.id), ['c', 'b']);
-});
-
-test('any other dealbreaker hides people who answer differently', () => {
-  const a = person('a', { imp: { ...person('a').imp, drinking: 2 } });
-  const drinker = person('b', { a: { ...person('b').a, drinking: 2 } });
-  assert.match(hardFilter(a, drinker), /Dealbreaker/);
-  assert.equal(rankMatches(a, [drinker, person('c')]).length, 1);
-});
-
-test('unverified people rank lower at the same score', () => {
-  const ranked = rankMatches(person('a'), [person('u', { verified: false }), person('v')]);
-  assert.equal(ranked[0].id, 'v');
-});
-
-test('work email check', () => {
-  assert.equal(companyFromEmail('riya@gmail.com').ok, false);
-  assert.equal(companyFromEmail('not-an-email').ok, false);
-  const r = companyFromEmail('riya@infosys.com');
-  assert.equal(r.ok, true);
-  assert.equal(r.company, 'Infosys');
-  assert.equal(companyFromEmail('x@tcs.com').company, 'TCS');
 });
