@@ -6,7 +6,7 @@ const SECTIONS = [
     '2. Go to the Me tab and tap "Delete my account".',
     '3. Tap "Delete everything". It happens straight away.'],
   ['What gets deleted',
-    'Your sign-in, profile, answers, matches, requests, chats, blocks and work verification are all deleted for good.',
+    'Your sign-in, profile, picture, answers, matches, requests, chats, blocks and work verification are all deleted for good.',
     'Reports you made about other people are kept without your name, so we can still act on them.'],
   ['Can\'t sign in?',
     'Email us from the address you used to sign up, and we will delete your account within 7 days.'],
