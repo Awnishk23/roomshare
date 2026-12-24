@@ -72,7 +72,7 @@ export default function Me() {
 
         </View>
         <View style={[wide && { flex: 1.1, minWidth: 0 }]}>
-          <SectionHeading title="Settings and safety" icon="shield" style={!wide && { marginTop: 20 }} />
+          <SectionHeading title="Settings and safety" icon="shield" style={wide && { marginTop: 0 }} />
           <Card>
             {me.gender === 0 ? (
               <Toggle title="Women-only mode" value={me.womenOnly} disabled={!me.verified && !me.womenOnly} onChange={(v) => change({ womenOnly: v })}
@@ -95,7 +95,7 @@ export default function Me() {
           </Card>
           <Card style={{ backgroundColor: C.sun, borderColor: C.sun }}>
             <SectionHeading title="Bring your friends" icon="share" style={{ marginTop: 0 }} />
-            <Hint>The more people moving to Bengaluru join, the better everyone's matches get.{invites.joined ? ` ${invites.joined} ${invites.joined === 1 ? 'person has' : 'people have'} joined with your link so far. Thank you!` : ''}</Hint>
+            <Hint style={{ color: C.ink }}>The more people moving to Bengaluru join, the better everyone's matches get.{invites.joined ? ` ${invites.joined} ${invites.joined === 1 ? 'person has' : 'people have'} joined with your link so far. Thank you!` : ''}</Hint>
             <View style={ui.row}><InviteButton kind="primary" /></View>
           </Card>
         </View>

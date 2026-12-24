@@ -50,16 +50,16 @@ export default function Person() {
       <Stack.Screen options={{ title: p.name }} />
       <View style={{ backgroundColor: C.sun, borderRadius: 24, padding: wide ? 28 : 18, marginBottom: 22, boxShadow: '0 8px 24px rgba(29,27,25,0.10)' }}>
         <View style={{ width: 44, height: 5, borderRadius: 3, backgroundColor: C.acc, marginBottom: 18 }} />
-        <PersonHeader p={p} score={m.score} size={76} zoom />
+        <PersonHeader p={p} score={m.score} size={76} zoom strong />
         {p.bio ? <P style={{ marginTop: 14 }}>{p.bio}</P> : null}
         <Interests p={p} />
-        <View style={wide && { flexDirection: 'row', gap: 24, marginTop: 18 }}>
-          <Logistics p={p} style={{ marginTop: wide ? 0 : 16, flex: 1 }} />
-          <IconLine icon="user" style={{ marginTop: wide ? 0 : 5, flex: 1 }}>From {p.hometown}, speaks {p.langs.join(', ')}</IconLine>
+        <View style={[{ marginTop: 16, gap: 5 }, wide && { flexDirection: 'row', gap: 24 }]}>
+          <Logistics p={p} color={C.ink} style={wide && { flex: 1 }} />
+          <IconLine icon="user" color={C.ink} style={wide && { flex: 1 }}>From {p.hometown}, speaks {p.langs.join(', ')}</IconLine>
         </View>
         <FlatInfo p={p} full />
         <View style={[ui.row, { marginTop: 18 }]}>
-            {!conn ? <Button kind="accent" icon="heart" title="Interested" style={{ flexGrow: 1 }} busy={busy} onPress={() => act(() => api.sendInterest(p.id))} /> : <View><Badge>{STATUS_TEXT[conn.status]}</Badge></View>}
+            {!conn ? <Button kind="accent" icon="heart" title="Interested" style={wide ? { minWidth: 260 } : { flexGrow: 1 }} busy={busy} onPress={() => act(() => api.sendInterest(p.id))} /> : <View><Badge>{STATUS_TEXT[conn.status]}</Badge></View>}
             {conn?.status === 'incoming' ? <>
               <Button small kind="accent" title="Accept" busy={busy} onPress={() => act(() => api.respond(conn.id, true))} />
               <Button small kind="ghost" title="Decline" disabled={busy} onPress={() => act(() => api.respond(conn.id, false))} />

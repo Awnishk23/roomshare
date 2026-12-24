@@ -28,7 +28,7 @@ export default function MoveIn() {
     return (
       <Screen width={560}>
         <PageHeading title={done ? 'Congratulations on the new home!' : 'Thanks for letting us know'} icon="home" color={C.sun} intro={done ? 'We hope it works out brilliantly. Tell a friend who is moving to Bengaluru.' : 'Your matches are still there whenever you want to keep looking.'} />
-        <Card><View style={ui.row}>
+        <Card><View style={[ui.row, { marginTop: 0 }]}>
           <Button title="Done" onPress={() => router.back()} />
         </View></Card>
       </Screen>
@@ -39,7 +39,7 @@ export default function MoveIn() {
       <PageHeading title={`Did you move in with ${conn.other.name}?`} icon="home" color={C.sun} intro="This is how we learn which matches really work. Only our team sees your answer." />
       <Card>
         <Err>{error}</Err>
-        <View style={ui.row}>
+        <View style={[ui.row, { marginTop: 0 }]}>
           <Button kind="accent" title="Yes, we moved in" busy={busy} onPress={() => answer(true)} />
           <Button kind="ghost" title="No" disabled={busy} onPress={() => answer(false)} />
         </View>

@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import { router } from 'expo-router';
 import { View } from 'react-native';
-import { Screen, Hint, Field, Button, Err, Card, PageHeading, SectionHeading, s as ui } from '../components/ui';
+import { Screen, Hint, Field, Button, Err, Card, PageHeading, s as ui } from '../components/ui';
 import { C } from '../theme';
 import { api, IS_DEMO } from '../data';
 import { useApp } from '../state';
@@ -37,9 +37,8 @@ export default function SignIn() {
 
   return (
     <Screen art width={560}>
-      <PageHeading title="Welcome back" icon="lock" color={C.sun} />
+      <PageHeading title="Welcome back" icon="lock" color={C.accSoft} />
       <Card>
-        <SectionHeading title="Your account" icon="user" style={{ marginTop: 0 }} />
         <Field label="Username" value={who} onChangeText={(t) => { setWho(t); setError(''); }} autoCapitalize="none" autoCorrect={false}
           autoComplete="username" textContentType="username" editable={!busy && !signedIn} hint="Your email works here too." />
         <Field label="Password" value={password} onChangeText={(t) => { setPassword(t); setError(''); }} password

@@ -31,9 +31,9 @@ export default function Blocked() {
       <PageHeading title="Blocked people" icon="ban" color={C.accSoft} intro="People you block can't see you or message you. If you unblock someone, you can see each other again and any chat you had comes back." />
       <Err>{error}</Err>
       {note ? <Text accessibilityLiveRegion="polite" style={{ color: C.ok, fontSize: 15, marginVertical: 8 }}>{note}</Text> : null}
-      <Card>
-        {!people ? (error ? null : <Loading />) : people.length ? people.map((p) => (
-          <View key={p.id} style={{ flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 12, borderBottomWidth: 1, borderBottomColor: C.line }}>
+      <Card style={{ paddingVertical: 8 }}>
+        {!people ? (error ? null : <Loading />) : people.length ? people.map((p, i) => (
+          <View key={p.id} style={{ flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 12, borderTopWidth: i ? 1 : 0, borderTopColor: C.line }}>
             <Avatar p={p} size={44} />
             <Text style={{ flex: 1, minWidth: 0, fontSize: 16, fontWeight: '700', color: C.ink }}>{p.name}</Text>
             <Button small kind="ghost" title="Unblock" busy={busyId === p.id} disabled={!!busyId} onPress={() => unblock(p)} accessibilityLabel={`Unblock ${p.name}`} />

@@ -37,7 +37,7 @@ export default function Preview() {
       <ProfileCard p={draft} />
       <Card>
         <Err>{error}</Err>
-        <View style={ui.row}>
+        <View style={[ui.row, { marginTop: 0 }]}>
           <Button kind="ghost" title="Edit basics" onPress={() => router.dismissTo('/onboarding/basics')} />
           <Button kind="ghost" title="Edit answers" onPress={() => router.dismissTo('/onboarding/questions')} />
           <Button kind="accent" title={editing ? 'Save changes' : 'See my matches'} onPress={save} busy={busy} />

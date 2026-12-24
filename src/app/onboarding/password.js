@@ -58,9 +58,8 @@ export default function Password() {
   return (
     <Screen art={!fromMe} width={560}>
       {me || has ? null : <StepProgress step={1} />}
-      <PageHeading title={has ? 'Set a new password' : 'Make a username and password'} icon="lock" color={C.sun} />
+      <PageHeading title={has ? 'Set a new password' : 'Make a username and password'} icon="lock" color={fromMe ? C.sun : C.accSoft} />
       <Card>
-      {me || has ? null : <Hint>Step 1 of 4</Hint>}
       <Hint>{has ? 'You will use it the next time you sign in.' : 'You will use these the next time you sign in. Other people never see your username.'}</Hint>
       {has ? (
         <P style={{ marginTop: 12 }}>Your username is <Text style={{ fontWeight: '800' }}>{account.username}</Text>.</P>

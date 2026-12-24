@@ -13,9 +13,9 @@ export function LegalPage({ title, intro, sections }) {
     <Screen width={860}>
       <PageHeading title={title} icon="lock" color={C.accSoft} intro={intro} />
       <Hint style={{ marginBottom: 16 }}>Last updated {UPDATED}</Hint>
-      {sections.map(([heading, ...lines], index) => (
-        <Card key={heading} style={{ marginBottom: 12, backgroundColor: index % 2 ? C.bg : C.page }}>
-          <SectionHeading title={heading} icon={index % 2 ? 'list' : 'shield'} style={{ marginTop: 0 }} />
+      {sections.map(([heading, ...lines]) => (
+        <Card key={heading} style={{ marginBottom: 12 }}>
+          <SectionHeading title={heading} icon="list" style={{ marginTop: 0 }} />
           {lines.map((l, i) => <P key={i} style={{ marginBottom: 6 }}>{l}</P>)}
         </Card>
       ))}

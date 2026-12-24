@@ -13,7 +13,7 @@ import { useApp } from '../../state';
 export default function Basics() {
   const { draft: p, updateDraft: set, editing } = useApp();
   const [error, setError] = useState('');
-  const wide = useWide();
+  const columns = useWide() && editing; // no room for two while the picture shows
 
   function next() {
     const e = basicsError(p);
@@ -23,14 +23,14 @@ export default function Basics() {
   }
 
   return (
-    <Screen art={!editing} width={640}>
-      {editing ? null : <><StepProgress step={3} /><Hint>Step 3 of 4</Hint></>}
-      <PageHeading title="The basics" icon="user" color={C.sun} />
+    <Screen art={!editing} width={1040}>
+      {editing ? null : <StepProgress step={3} />}
+      <PageHeading title="The basics" icon="user" color={editing ? C.sun : C.accSoft} />
       <View style={{ marginBottom: 16 }}><VerifiedBadge p={p} />
         {!p.verified ? <Hint style={{ marginTop: 6 }}>You can verify your work email later from the Me tab.</Hint> : null}
       </View>
       {editing ? null : (
-        <Card style={{ backgroundColor: C.accSoft }}>
+        <Card>
           <Label style={{ marginTop: 0 }}>Profile picture (optional)</Label>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 14 }}>
             <Avatar p={p} size={72} />
@@ -39,8 +39,8 @@ export default function Basics() {
           <Hint style={{ marginTop: 6 }}>Other members will see it. You can change or remove it any time.</Hint>
         </Card>
       )}
-      <View style={wide && { flexDirection: 'row', alignItems: 'flex-start', gap: 16 }}>
-        <Card style={wide && { flex: 1, minWidth: 0 }}>
+      <View style={columns && { flexDirection: 'row', alignItems: 'flex-start', gap: 16 }}>
+        <Card style={columns && { flex: 1, minWidth: 0 }}>
           <SectionHeading title="About you" icon="user" style={{ marginTop: 0 }} />
           <Field label="First name" value={p.name} onChangeText={(t) => set({ name: t.slice(0, 40) })} autoComplete="given-name" textContentType="givenName" />
           <Field label="Role" value={p.role} onChangeText={(t) => set({ role: t.slice(0, 60) })} placeholder="Software engineer" />
@@ -57,9 +57,9 @@ export default function Basics() {
           <Label>Roommate gender</Label>
           <Chips options={['Same gender only', 'Any']} value={p.genderPref} onChange={(v) => set({ genderPref: v })} />
         </Card>
-        <Card style={wide && { flex: 1, minWidth: 0 }}>
+        <Card style={columns && { flex: 1, minWidth: 0 }}>
           <SectionHeading title="Your home" icon="home" style={{ marginTop: 0 }} />
-          <Label style={{ marginTop: 0 }}>City</Label>
+          <Label>City</Label>
           <Chips options={[{ label: 'Bengaluru', value: 'Bengaluru' }]} value={p.city} onChange={() => {}} />
           <Hint style={{ marginTop: 4 }}>Launching in Bengaluru first.</Hint>
           <Label>Budget for your share of rent</Label>

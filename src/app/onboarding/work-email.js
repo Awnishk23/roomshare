@@ -61,17 +61,17 @@ export default function WorkEmail() {
   if (waiting) {
     return (
       <Screen art={!fromMe} width={560}>
-        {fromMe ? null : <><StepProgress step={2} /><Hint>Step 2 of 4</Hint></>}
+        {fromMe ? null : <StepProgress step={2} />}
         <PageHeading title="Your work email is confirmed" icon="verified" color={C.accSoft} intro={`We do not have ${waiting} on our company list yet. We will check it, and your badge will appear once it is approved. You can use Roomshare in the meantime.`} />
-        <Card><View style={ui.row}><Button title={fromMe ? 'Done' : 'Continue'} onPress={next} /></View></Card>
+        <Card><View style={[ui.row, { marginTop: 0 }]}><Button title={fromMe ? 'Done' : 'Continue'} onPress={next} /></View></Card>
       </Screen>
     );
   }
 
   return (
-    <Screen art={!fromMe} card width={560}>
-      {fromMe ? null : <><StepProgress step={2} /><Hint>Step 2 of 4</Hint></>}
-      <PageHeading title="Verify where you work" icon="briefcase" color={C.sun} />
+    <Screen art={!fromMe} width={560}>
+      {fromMe ? null : <StepProgress step={2} />}
+      <PageHeading title="Verify where you work" icon="briefcase" color={fromMe ? C.sun : C.accSoft} />
       <Card>
       <Hint>Enter your company email to get the “Verified at your company” badge. Verified profiles rank higher and can use women-only mode. Others never see your email.</Hint>
       <Field label="Work email" value={email} onChangeText={(t) => { setEmail(t); setSent(false); }} keyboardType="email-address"

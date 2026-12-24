@@ -55,7 +55,7 @@ export default function Matches() {
 
   const header = (
     <View>
-      <PageHeading title="Your matches" icon="users" intro={`${all.length} compatible ${all.length === 1 ? 'person' : 'people'} in Bengaluru, best first.${IS_DEMO ? ' Sample profiles for this demo.' : ''}`} />
+      <PageHeading picture title="Your matches" icon="users" intro={`${all.length} compatible ${all.length === 1 ? 'person' : 'people'} in Bengaluru, best first.${IS_DEMO ? ' Sample profiles for this demo.' : ''}`} />
       <View style={[ui.row, { marginTop: 0, marginBottom: 14 }]}>
         {all.length ? <SearchField label="Search your matches" placeholder="Search name, area, job" value={search} onChange={setSearch} /> : null}
         <Button small kind="ghost" icon="filter" title={showFilters ? 'Hide filters' : 'Filters'} onPress={() => setShowFilters(!showFilters)} style={{ minHeight: 48 }} />

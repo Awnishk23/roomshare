@@ -94,6 +94,23 @@ export default function Chat() {
     </View>
   );
 
+  const messageBox = (
+    <>
+      <TextInput
+        value={draft}
+        onChangeText={(t) => setDraft(t.slice(0, 2000))}
+        placeholder={`Message ${conn.other.name}`}
+        placeholderTextColor="#9a948a"
+        accessibilityLabel="Message"
+        onSubmitEditing={send}
+        submitBehavior="submit"
+        returnKeyType="send"
+        style={[ui.input, { flex: 1, minWidth: 0 }]}
+      />
+      <Button kind="accent" icon="send" title="Send" onPress={send} disabled={!draft.trim()} />
+    </>
+  );
+
   return (
     <SafeAreaView style={ui.screen} edges={['bottom']}>
       <Stack.Screen options={{
@@ -107,8 +124,8 @@ export default function Chat() {
       }} />
       <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined} keyboardVerticalOffset={90}>
         {wide ? (
-          <View style={{ flex: 1, width: '100%', maxWidth: 1240, alignSelf: 'center', flexDirection: 'row', gap: 20, padding: 20, minHeight: 0 }}>
-            <ScrollView style={{ width: 340, flexShrink: 0 }} contentContainerStyle={{ gap: 14, paddingBottom: 16 }}>
+          <View style={{ flex: 1, width: '100%', maxWidth: 1168, alignSelf: 'center', flexDirection: 'row', gap: 24, paddingHorizontal: 24, paddingVertical: 20, minHeight: 0 }}>
+            <ScrollView style={{ width: 360, flexGrow: 0, flexShrink: 0 }} contentContainerStyle={{ gap: 14, paddingBottom: 16 }}>
               <Card style={{ marginBottom: 0 }}><PersonHeader p={conn.other} size={52} /></Card>
               {header}
             </ScrollView>
@@ -125,18 +142,7 @@ export default function Chat() {
               <View style={{ borderTopWidth: 1, borderTopColor: C.line, paddingHorizontal: 16 }}>
                 <Err>{error}</Err>
                 <View style={{ flexDirection: 'row', gap: 8, paddingVertical: 12 }}>
-                  <TextInput
-                    value={draft}
-                    onChangeText={(t) => setDraft(t.slice(0, 2000))}
-                    placeholder={`Message ${conn.other.name}`}
-                    placeholderTextColor="#9a948a"
-                    accessibilityLabel="Message"
-                    onSubmitEditing={send}
-                    submitBehavior="submit"
-                    returnKeyType="send"
-                    style={[ui.input, { flex: 1, minWidth: 0 }]}
-                  />
-                  <Button kind="accent" icon="send" title="Send" onPress={send} disabled={!draft.trim()} />
+                  {messageBox}
                 </View>
               </View>
             </View>
@@ -156,18 +162,7 @@ export default function Chat() {
             <View style={{ backgroundColor: C.bg, borderTopWidth: 1, borderTopColor: C.line }}>
               <View style={[ui.center, { maxWidth: 760, paddingHorizontal: 16 }]}><Err>{error}</Err></View>
               <View style={[ui.center, { maxWidth: 760, flexDirection: 'row', gap: 8, paddingHorizontal: 16, paddingVertical: 12 }]}>
-                <TextInput
-                  value={draft}
-                  onChangeText={(t) => setDraft(t.slice(0, 2000))}
-                  placeholder={`Message ${conn.other.name}`}
-                  placeholderTextColor="#9a948a"
-                  accessibilityLabel="Message"
-                  onSubmitEditing={send}
-                  submitBehavior="submit"
-                  returnKeyType="send"
-                  style={[ui.input, { flex: 1, minWidth: 0 }]}
-                />
-                <Button kind="accent" icon="send" title="Send" onPress={send} disabled={!draft.trim()} />
+                {messageBox}
               </View>
             </View>
           </>

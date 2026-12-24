@@ -29,7 +29,7 @@ export default function Questions() {
       {editing ? null : <StepProgress step={4} />}
       <PageHeading title={group} icon={STEP_ICONS[group]} color={C.accSoft} />
       <Card>
-          <Hint>{editing ? '' : 'Step 4 of 4 · '}{group} ({step + 1} of {STEPS.length})</Hint>
+          <Hint>{group} ({step + 1} of {STEPS.length})</Hint>
           <Progress value={(step + 1) / STEPS.length} />
           {step === 0 ? (
             <>

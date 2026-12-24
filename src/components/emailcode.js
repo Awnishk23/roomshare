@@ -72,7 +72,7 @@ export function EmailCode({ mode }) {
   if (hasAccount) {
     return (
       <Screen art width={560}>
-        <PageHeading title="You already have an account" icon="user" color={C.sun} />
+        <PageHeading title="You already have an account" icon="user" color={C.accSoft} />
         <Card>
           <P>Welcome back! This email already has a Roomshare profile, so we signed you in. There is nothing to fill in again.</P>
           {hasAccount.username ? null : <P style={{ marginTop: 12 }}>Next, make a username and password so signing in is quicker.</P>}
@@ -88,8 +88,8 @@ export function EmailCode({ mode }) {
 
   return (
     <Screen art width={560}>
-      {signUp ? <><StepProgress step={1} /><Hint>Step 1 of 4</Hint></> : null}
-      <PageHeading title={signUp ? 'Create your account' : 'Sign in with an email code'} icon="mail" color={C.sun} />
+      {signUp ? <StepProgress step={1} /> : null}
+      <PageHeading title={signUp ? 'Create your account' : 'Sign in with an email code'} icon="mail" color={C.accSoft} />
       <Card>
       <Hint>{signUp
         ? 'Use your work email and you get the "Verified at your company" badge in the same step. Others never see your email.'
