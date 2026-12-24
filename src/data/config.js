@@ -11,7 +11,7 @@
 const PROJECT_URL = 'https://ftbmkkskraspugxwnxrc.supabase.co';
 const PUBLISHABLE_KEY = 'sb_publishable_VF_G6_w85hh8oE9NkLQ9EQ_ZpyLZvdZ';
 
-const FORCE_DEMO = process.env.EXPO_PUBLIC_DEMO === 'true';
+const FORCE_DEMO = true; // PREVIEW ONLY: revert this commit before merging
 
 // A .env file can point the app at a different Supabase project.
 export const SUPABASE_URL = FORCE_DEMO ? '' : process.env.EXPO_PUBLIC_SUPABASE_URL || PROJECT_URL;
