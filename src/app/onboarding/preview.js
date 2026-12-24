@@ -8,7 +8,7 @@ import { api } from '../../data';
 import { useApp } from '../../state';
 
 export default function Preview() {
-  const { draft, editing, setMe } = useApp();
+  const { draft, updateDraft, editing, setMe } = useApp();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
 
@@ -16,6 +16,13 @@ export default function Preview() {
     setBusy(true); setError('');
     try {
       await api.saveMe(draft);
+      // From the Me tab, pictures are saved there. Here a new person's picture goes up once their profile exists.
+      if (!editing && draft.photo) {
+        try { await api.setPhoto(draft.photo); } catch {
+          updateDraft({ photo: null });
+          throw new Error('Your picture could not be uploaded. Tap "See my matches" to go on without it, and add it later from the Me tab.');
+        }
+      }
       setMe(await api.getMe());
       if (!editing) { api.claimInvite(); api.announceMe(); } // no need to wait for these
       router.dismissAll();
@@ -26,7 +33,7 @@ export default function Preview() {
   return (
     <Screen>
       <H2>This is how others see you</H2>
-      <Hint style={{ marginBottom: 14 }}>Others see your first name, company, age range and answers. Never your phone number or email.</Hint>
+      <Hint style={{ marginBottom: 14 }}>Others see your picture, first name, company, age range and answers. Never your phone number or email.</Hint>
       <ProfileCard p={draft} />
       <Err>{error}</Err>
       <View style={ui.row}>

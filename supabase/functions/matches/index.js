@@ -8,6 +8,7 @@
 // Runs the same engine.js as the app, on the server, so private fields stay private.
 import { serve, json, fail, admin, caller } from '../_shared/server.js';
 import { loadProfiles } from '../_shared/profiles.js';
+import { photoLinks } from '../_shared/photos.js';
 import { match, rankMatches } from '../_shared/engine.js';
 import { mailReady, sendMail, emailFor } from '../_shared/mail.js';
 
@@ -17,8 +18,9 @@ const MAX_EMAILS = 20;         // per new person
 const DAY_MS = 24 * 60 * 60 * 1000;
 
 // What other people may see about you (blueprint: first name, company, age range, answers).
-const publicView = (p) => ({
-  id: p.id, name: p.name, gender: p.gender, age: p.age, hometown: p.hometown, langs: p.langs,
+// photo is a link that expires, or null.
+const publicView = (p, photo) => ({
+  id: p.id, name: p.name, photo: photo || null, gender: p.gender, age: p.age, hometown: p.hometown, langs: p.langs,
   city: p.city, role: p.role, bio: p.bio, interests: p.interests, verified: p.verified,
   company: p.company, areas: p.areas, budget: p.budget, moveIn: p.moveIn, housing: p.housing,
   flat: p.flat, a: p.a, imp: p.imp,
@@ -42,7 +44,8 @@ serve(async (req) => {
     const ids = body.ids.filter((id) => typeof id === 'string' && id !== user.id && !blocked.has(id)).slice(0, 200);
     if (!ids.length) return json({ people: [] });
     const people = await loadProfiles(db, { ids });
-    return json({ people: people.map((p) => ({ profile: publicView(p), match: strip(match(me, p)) })) });
+    const photos = await photoLinks(db, people);
+    return json({ people: people.map((p) => ({ profile: publicView(p, photos[p.id]), match: strip(match(me, p)) })) });
   }
 
   if (me.status !== 'active') return json({ matches: [], hidden: true });
@@ -55,7 +58,8 @@ serve(async (req) => {
     await db.from('matches').delete().eq('user_a', me.id);
     await db.from('matches').insert(ranked.map((m) => ({ user_a: me.id, user_b: m.id, score: m.score, top_reasons: m.reasons })));
   }
-  return json({ matches: ranked.map((m) => ({ profile: publicView(byId[m.id]), match: strip(m) })) });
+  const photos = await photoLinks(db, ranked.map((m) => byId[m.id]));
+  return json({ matches: ranked.map((m) => ({ profile: publicView(byId[m.id], photos[m.id]), match: strip(m) })) });
 });
 
 const strip = (m) => ({ score: m.score, reasons: m.reasons, differ: m.differ, sims: m.sims, blocked: m.blocked });
