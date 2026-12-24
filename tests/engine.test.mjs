@@ -52,6 +52,7 @@ test('unverified people rank lower at the same score', () => {
 test('work email check', () => {
   assert.equal(companyFromEmail('riya@gmail.com').ok, false);
   assert.equal(companyFromEmail('not-an-email').ok, false);
+  for (const d of ['yahoo.in', 'googlemail.com', 'mailinator.com']) assert.equal(companyFromEmail('x@' + d).free, true, d);
   const r = companyFromEmail('riya@infosys.com');
   assert.equal(r.ok, true);
   assert.equal(r.company, 'Infosys');

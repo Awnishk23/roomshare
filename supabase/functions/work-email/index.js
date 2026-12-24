@@ -3,6 +3,8 @@
 // { action: 'verify', email, code } -> checks it and gives the "Verified at <Company>" badge
 // { action: 'from-sign-in' }        -> if you signed in with a company email, that already
 //                                     proves it is yours, so you get the badge straight away
+// Both answer { verified: true, company }, or { verified: false, waiting: true, domain }
+// when the company is not on the approved list yet (company_domains; see SETUP.md).
 //
 // Settings (Supabase > Edge Functions > Secrets):
 //   SMTP_USER + SMTP_PASS, or RESEND_API_KEY + EMAIL_FROM: how emails are sent
@@ -12,9 +14,6 @@
 import { serve, json, fail, admin, caller } from '../_shared/server.js';
 import { companyFromEmail } from '../_shared/engine.js';
 import { mailReady, sendMail } from '../_shared/mail.js';
-
-const TEN_MIN = 10 * 60 * 1000;
-const CODE_WAIT = 15 * 1000; // same as CODE_WAIT in src/data/account.js
 
 async function sha256(text) {
   const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text));
@@ -31,7 +30,7 @@ serve(async (req) => {
     const signedInWith = String(user.email || '').toLowerCase();
     const c = companyFromEmail(signedInWith);
     if (!signedInWith || !user.email_confirmed_at || !c.ok) return json({ verified: false });
-    return json({ verified: true, company: await markVerified(db, user.id, signedInWith, c) });
+    return json(await confirm(db, user.id, signedInWith, c));
   }
 
   const clean = String(email).trim().toLowerCase();
@@ -39,15 +38,12 @@ serve(async (req) => {
   if (!company.ok) return fail(company.reason + (company.free ? '. Use your company email, or skip for now.' : '.'));
 
   if (action === 'send') {
-    const { data: prev } = await db.from('email_codes').select('expires_at').eq('user_id', user.id).maybeSingle();
-    const left = prev ? new Date(prev.expires_at).getTime() - TEN_MIN + CODE_WAIT - Date.now() : 0;
-    if (left > 0) return fail(`Please wait ${Math.ceil(left / 1000)} seconds before asking for another code.`, 429);
     const otp = String(crypto.getRandomValues(new Uint32Array(1))[0] % 900000 + 100000);
-    const { error } = await db.from('email_codes').upsert({
-      user_id: user.id, email: clean, code_hash: await sha256(user.id + otp), attempts: 0,
-      expires_at: new Date(Date.now() + TEN_MIN).toISOString(),
-    });
+    // The database checks the 15 second wait (CODE_WAIT in src/data/account.js) and the daily limit.
+    const { data: left, error } = await db.rpc('start_work_code', { who: user.id, address: clean, hash: await sha256(user.id + otp) });
     if (error) throw error;
+    if (left > 0) return fail(`Please wait ${left} seconds before asking for another code.`, 429);
+    if (left < 0) return fail('That is all the codes for today. Please try again tomorrow.', 429);
 
     if (Deno.env.get('DEV_SHOW_CODES') === 'true') return json({ sent: true, devCode: otp });
 
@@ -70,22 +66,21 @@ serve(async (req) => {
       await db.from('email_codes').update({ attempts: row.attempts + 1 }).eq('user_id', user.id);
       return fail('That code does not match.');
     }
-    const companyName = await markVerified(db, user.id, clean, company);
+    const result = await confirm(db, user.id, clean, company);
     await db.from('email_codes').delete().eq('user_id', user.id);
-    return json({ verified: true, company: companyName });
+    return result.error ? fail(result.error, 409) : json(result);
   }
 
   return fail('Unknown action');
 });
 
-// Saves the "Verified at <Company>" badge and returns the company name shown.
-async function markVerified(db, userId, email, company) {
-  const { data: known } = await db.from('company_domains').select('company_name').eq('domain', company.domain).maybeSingle();
-  const companyName = known?.company_name || company.company;
-  const { error } = await db.from('work_verifications').upsert({
-    user_id: userId, work_email: email, company_name: companyName, domain: company.domain,
-    verified_at: new Date().toISOString(),
-  });
+// Saves a work email its owner has proved is theirs, and gives the "Verified at <Company>"
+// badge if the company is approved. Returns what the app needs to know.
+async function confirm(db, userId, email, { domain, company }) {
+  const { data, error } = await db.rpc('confirm_work_email', { who: userId, email, email_domain: domain, guess: company });
   if (error) throw error;
-  return companyName;
+  const r = data[0];
+  if (r.result === 'verified') return { verified: true, company: r.company };
+  if (r.result === 'waiting') return { verified: false, waiting: true, domain };
+  return { verified: false, error: r.result === 'taken' ? 'Another account already has a badge from this work email.' : 'This email cannot be used on Roomshare.' };
 }

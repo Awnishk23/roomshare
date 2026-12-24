@@ -1,3 +1,5 @@
+import { QUESTIONS } from './engine.js';
+
 // Turns database rows into the profile shape the matching engine uses.
 // Phone numbers and email addresses are never put into a profile.
 
@@ -66,7 +68,8 @@ export async function loadProfiles(db, { ids, city } = {}) {
   const P = by(prefs), A = by(answers), V = by(verifs);
   return users
     .filter((u) => P[u.id]) // people who have not finished onboarding are skipped
-    .map((u) => toProfile(u, P[u.id][0], A[u.id], V[u.id]?.[0]));
+    .map((u) => toProfile(u, P[u.id][0], A[u.id], V[u.id]?.[0]))
+    .filter((p) => QUESTIONS.every((q) => p.a[q.k] in q.o)); // a missing answer would break the scores
 }
 
 // Supabase returns at most 1,000 rows per request, so read in pages.

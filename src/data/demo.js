@@ -73,9 +73,9 @@ export async function verifyEmailCode(email, code) {
 export async function verifyWorkFromSignIn() {
   await load();
   const r = S.loginEmail ? companyFromEmail(S.loginEmail) : { ok: false };
-  if (!r.ok) return { verified: false, company: '' };
+  if (!r.ok) return { verified: false, company: '', waiting: false, domain: '' };
   S.verified = true; S.company = r.company; S.email = S.loginEmail; save();
-  return { verified: true, company: r.company };
+  return { verified: true, company: r.company, waiting: false, domain: '' };
 }
 export async function sendWorkEmailCode(email) {
   await load(); await wait();
@@ -91,7 +91,7 @@ export async function verifyWorkEmailCode(email, code) {
   S.verified = true; S.company = r.company;
   if (S.me) { S.me.verified = true; S.me.company = r.company; }
   save();
-  return { company: r.company };
+  return { verified: true, company: r.company, waiting: false, domain: '' };
 }
 export async function signInWithPassword(who, password) {
   await load(); await wait();
@@ -110,12 +110,13 @@ export async function getVerification() { await load(); return { verified: S.ver
 export async function signOut() { await load(); S.signedIn = false; save(); emitSignedIn(); }
 
 // ---------- your profile ----------
-export async function getMe() { await load(); return S.me ? { emailAlerts: true, ...S.me, verified: S.verified, company: S.company, hasPhone: !!S.phone } : null; }
+export async function getMe() { await load(); return S.me ? { emailAlerts: true, ...S.me, verified: S.verified, company: S.company, waitingDomain: '', hasPhone: !!S.phone } : null; }
 export async function saveMe(p) {
   await load(); await wait();
   const first = !S.me;
+  if (!first && p.gender !== S.me.gender) throw new Error('Gender cannot be changed after sign-up. Email us if it is wrong.');
   S.me = { ...blankProfile(), ...p, id: 'me', verified: S.verified, company: S.company };
-  if (!(S.me.gender === 0 && S.verified)) S.me.womenOnly = false;
+  if (S.me.gender !== 0) S.me.womenOnly = false;
   if (S.me.housing !== 0) S.me.flat = null;
   if (first) seedIncoming();
   save();
@@ -137,7 +138,7 @@ function seedIncoming() {
 // ---------- matches ----------
 const visible = () => SAMPLES.filter((p) => !S.blocked.includes(p.id));
 const me = () => ({ ...S.me, verified: S.verified, company: S.company });
-const strip = (m) => ({ score: m.score, reasons: m.reasons, stretch: m.stretch, differ: m.differ, sims: m.sims, blocked: m.blocked });
+const strip = (m) => ({ score: m.score, reasons: m.reasons, stretch: m.stretch, differ: m.differ, sims: m.sims });
 
 // Invite tracking only counts real sign-ups.
 export async function rememberInvite() {}

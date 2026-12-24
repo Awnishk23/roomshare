@@ -1,7 +1,8 @@
 // POST /functions/v1/matches
 // Body {}            -> your ranked matches (best first), up to 100.
-// Body { ids: [...] } -> those people's profiles with their score for you
-//                       (used for requests and chats), even if filters would hide them.
+// Body { ids: [...] } -> those people's profiles with their score for you (used for
+//                       profiles, requests and chats). Leaves out anyone whose settings
+//                       do not allow you, unless you chat or they sent you a request.
 // Body { announce: true } -> called once when you finish signing up: emails your
 //                       best existing matches that a great new match joined
 //                       (only accounts under a day old; see announce() below).
@@ -15,6 +16,7 @@ import { mailReady, sendMail, emailFor } from '../_shared/mail.js';
 const APP_URL = Deno.env.get('APP_URL') || 'https://lively-cassata-94dcd1.netlify.app';
 const GREAT = 75;              // only tell people about strong matches
 const MAX_EMAILS = 20;         // per new person
+const UUID = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
 const DAY_MS = 24 * 60 * 60 * 1000;
 
 // What other people may see about you (blueprint: first name, company, age range, answers).
@@ -34,14 +36,12 @@ serve(async (req) => {
 
   const [me] = await loadProfiles(db, { ids: [user.id] });
   if (!me) return fail('Finish your profile first.', 409);
-
-  const { data: blocks, error } = await db.from('blocks').select('blocker_id, blocked_id')
-    .or(`blocker_id.eq.${user.id},blocked_id.eq.${user.id}`);
-  if (error) throw error;
-  const blocked = new Set(blocks.map((b) => (b.blocker_id === user.id ? b.blocked_id : b.blocker_id)));
+  if (me.status === 'banned') return fail('This account was closed for breaking the Roomshare terms. Email us if you think this is a mistake.', 403);
 
   if (Array.isArray(body.ids)) {
-    const ids = body.ids.filter((id) => typeof id === 'string' && id !== user.id && !blocked.has(id)).slice(0, 200);
+    const asked = body.ids.filter((id) => typeof id === 'string' && UUID.test(id)).slice(0, 200);
+    const { data: ids, error: failed } = await db.rpc('visible_people', { viewer: user.id, ids: asked });
+    if (failed) throw failed;
     if (!ids.length) return json({ people: [] });
     const people = await loadProfiles(db, { ids });
     const photos = await photoLinks(db, people);
@@ -49,6 +49,10 @@ serve(async (req) => {
   }
 
   if (me.status !== 'active') return json({ matches: [], hidden: true });
+  const { data: blocks, error } = await db.from('blocks').select('blocker_id, blocked_id')
+    .or(`blocker_id.eq.${user.id},blocked_id.eq.${user.id}`);
+  if (error) throw error;
+  const blocked = new Set(blocks.map((b) => (b.blocker_id === user.id ? b.blocked_id : b.blocker_id)));
   const everyone = (await loadProfiles(db, { city: me.city })).filter((p) => !blocked.has(p.id) && p.id !== me.id);
   const ranked = rankMatches(me, everyone).slice(0, 100);
   if (body.announce === true) return json(await announce(db, user, me, ranked));
@@ -62,7 +66,7 @@ serve(async (req) => {
   return json({ matches: ranked.map((m) => ({ profile: publicView(byId[m.id], photos[m.id]), match: strip(m) })) });
 });
 
-const strip = (m) => ({ score: m.score, reasons: m.reasons, stretch: m.stretch, differ: m.differ, sims: m.sims, blocked: m.blocked });
+const strip = (m) => ({ score: m.score, reasons: m.reasons, stretch: m.stretch, differ: m.differ, sims: m.sims });
 
 // "A great new match just joined": emails the new person's best matches.
 // Safe to call more than once: each pair is emailed at most once, each person gets

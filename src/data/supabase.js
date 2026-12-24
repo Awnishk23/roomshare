@@ -79,7 +79,7 @@ export async function verifyEmailCode(email, code) {
 // If you signed in with a company email, you get the work badge without a second code.
 export async function verifyWorkFromSignIn() {
   const r = await fn('work-email', { action: 'from-sign-in' });
-  return { verified: !!r.verified, company: r.company || '' };
+  return { verified: !!r.verified, company: r.company || '', waiting: !!r.waiting, domain: r.domain || '' };
 }
 
 export async function sendWorkEmailCode(email) {
@@ -89,7 +89,7 @@ export async function sendWorkEmailCode(email) {
 
 export async function verifyWorkEmailCode(email, code) {
   const r = await fn('work-email', { action: 'verify', email, code });
-  return { company: r.company };
+  return { verified: r.verified !== false, company: r.company || '', waiting: !!r.waiting, domain: r.domain || '' };
 }
 
 // who is a username or an email.
@@ -133,7 +133,7 @@ export async function getMe() {
   return {
     id, name: user.name, photo, gender: user.gender, age: user.age_range, hometown: user.hometown || '', langs: user.languages,
     city: user.city, role: user.role || '', bio: user.bio || '', interests: user.interests, status: user.status,
-    verified: !!v?.verified_at, company: v?.verified_at ? v.company_name : '',
+    verified: !!v?.verified_at, company: v?.verified_at ? v.company_name : '', waitingDomain: v?.confirmed_at && !v.verified_at ? v.domain : '',
     areas: p.areas, budget: p.budget_band, moveIn: p.move_in_date, housing: p.housing_status, genderPref: p.gender_pref,
     womenOnly: p.women_only, flat: p.housing_status === 0 && p.flat_room_rent != null ? {
       bhk: p.flat_bhk ?? 1, rent: p.flat_room_rent, deposit: p.flat_deposit ?? 0, furnished: p.flat_furnished ?? 1, note: p.flat_note || '',
@@ -159,7 +159,7 @@ export async function saveMe(p) {
   }));
   must(await supabase.from('preferences').upsert({
     user_id: user.id, areas: p.areas, budget_band: p.budget, move_in_date: p.moveIn, housing_status: p.housing,
-    gender_pref: p.genderPref, women_only: p.gender === 0 && p.verified ? !!p.womenOnly : false,
+    gender_pref: p.genderPref, women_only: p.gender === 0 ? !!p.womenOnly : false,
     ...flatColumns(p),
   }));
   must(await supabase.from('answers').upsert(QUESTIONS.map((q) => ({

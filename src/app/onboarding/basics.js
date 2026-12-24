@@ -4,6 +4,7 @@ import { router } from 'expo-router';
 import { View } from 'react-native';
 import { Screen, H2, Hint, Field, Button, Err, Avatar, Label, Chips, DateStepper, VerifiedBadge, s as ui } from '../../components/ui';
 import { PhotoButtons } from '../../components/photo';
+import { CONTACT_EMAIL } from '../../components/legal';
 import { AGES, GENDERS, HOMETOWNS, LANGS, BUDGETS, AREAS, HOUSING } from '../../lib/engine';
 import { basicsError, iso, today, FLAT_BHK, FURNISHING, blankFlat } from '../../data/profile';
 import { useApp } from '../../state';
@@ -40,7 +41,9 @@ export default function Basics() {
       <Field label="Role" value={p.role} onChangeText={(t) => set({ role: t.slice(0, 60) })} placeholder="Software engineer" />
 
       <Label>Gender</Label>
-      <Chips options={GENDERS} value={p.gender} onChange={(v) => set({ gender: v })} />
+      {editing
+        ? <Hint>{GENDERS[p.gender]}. This cannot be changed after sign-up, because women-only mode depends on it. Email {CONTACT_EMAIL} if it is wrong.</Hint>
+        : <><Chips options={GENDERS} value={p.gender} onChange={(v) => set({ gender: v })} /><Hint style={{ marginTop: 4 }}>You cannot change this later.</Hint></>}
       <Label>Age</Label>
       <Chips options={AGES} value={p.age} onChange={(v) => set({ age: v })} />
       <Label>Hometown (state)</Label>
