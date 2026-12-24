@@ -1,10 +1,26 @@
 import { useEffect, useState } from 'react';
 import { Tabs } from 'expo-router/js-tabs';
-import { Platform, Text, View } from 'react-native';
+import { PlatformPressable } from 'expo-router/react-navigation';
+import { Text, useWindowDimensions, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { api, IS_DEMO } from '../../data';
 import { C } from '../../theme';
+import { TabIcon } from '../../components/tabicons';
 
-const Icon = ({ glyph, color }) => <Text style={{ fontSize: 16, lineHeight: 20, color }}>{glyph}</Text>;
+const MENU_WIDTH = 600; // on wide screens the menu sits together in the middle
+
+// On wide screens the whole button is a pill. On phones only the icon gets one.
+const tabOptions = (name, title, wide) => ({
+  title,
+  tabBarIcon: ({ color, focused }) => (
+    <View style={!wide && { width: 56, height: 30, borderRadius: 15, alignItems: 'center', justifyContent: 'center', backgroundColor: focused ? C.accSoft : 'transparent' }}>
+      <TabIcon name={name} color={color} focused={focused} />
+    </View>
+  ),
+});
+const PillButton = ({ style, ...props }) => (
+  <PlatformPressable {...props} hoverEffect={{ color: C.ink, hoverOpacity: 0.05 }} style={[style, { borderRadius: 24 }]} />
+);
 
 function DemoTag() {
   if (!IS_DEMO) return null;
@@ -18,6 +34,9 @@ function DemoTag() {
 export default function TabsLayout() {
   const [incoming, setIncoming] = useState(0);
   const [unread, setUnread] = useState(0);
+  const { width } = useWindowDimensions();
+  const insets = useSafeAreaInsets();
+  const wide = width >= 768;
 
   // Keep the Requests and Chats badges up to date.
   useEffect(() => {
@@ -42,16 +61,31 @@ export default function TabsLayout() {
         headerRight: () => <DemoTag />,
         tabBarActiveTintColor: C.acc,
         tabBarInactiveTintColor: C.mute,
-        tabBarLabelStyle: { fontSize: 12, fontWeight: '600' },
-        // On the web the default bar is a little short for the labels.
-        tabBarStyle: Platform.OS === 'web' ? { height: 62, paddingBottom: 6, paddingTop: 4 } : undefined,
+        tabBarLabelPosition: wide ? 'beside-icon' : 'below-icon',
+        tabBarLabelStyle: wide ? { fontSize: 15, fontWeight: '600', marginStart: 12, marginEnd: 0 } : { fontSize: 12, lineHeight: 16, fontWeight: '600', marginTop: 2 },
+        tabBarIconStyle: wide ? { width: 24, height: 24 } : { width: 56, height: 30 },
+        tabBarItemStyle: wide && { marginHorizontal: 4 },
+        tabBarActiveBackgroundColor: wide ? C.accSoft : 'transparent',
+        tabBarButton: PillButton,
+        tabBarBadgeStyle: {
+          backgroundColor: C.acc, color: '#fff', fontSize: 11, fontWeight: '700', lineHeight: 16, height: 16, minWidth: 16, borderRadius: 8,
+          ...(wide ? { top: -6, end: -8 } : { top: -2, end: 5 }),
+        },
+        tabBarStyle: {
+          height: 68 + insets.bottom,
+          paddingTop: wide ? 8 : 4,
+          paddingBottom: insets.bottom + (wide ? 8 : 4),
+          paddingHorizontal: wide ? (width - MENU_WIDTH) / 2 : 0,
+          borderTopColor: C.line,
+          backgroundColor: C.bg,
+        },
         sceneStyle: { backgroundColor: C.bg },
       }}
     >
-      <Tabs.Screen name="matches" options={{ title: 'Matches', tabBarIcon: ({ color }) => <Icon glyph="♥" color={color} /> }} />
-      <Tabs.Screen name="requests" options={{ title: 'Requests', tabBarBadge: incoming || undefined, tabBarIcon: ({ color }) => <Icon glyph="✉" color={color} /> }} />
-      <Tabs.Screen name="chats" options={{ title: 'Chats', tabBarBadge: unread || undefined, tabBarIcon: ({ color }) => <Icon glyph="💬" color={color} /> }} />
-      <Tabs.Screen name="me" options={{ title: 'Me', tabBarIcon: ({ color }) => <Icon glyph="●" color={color} /> }} />
+      <Tabs.Screen name="matches" options={tabOptions('matches', 'Matches', wide)} />
+      <Tabs.Screen name="requests" options={{ ...tabOptions('requests', 'Requests', wide), tabBarBadge: incoming || undefined }} />
+      <Tabs.Screen name="chats" options={{ ...tabOptions('chats', 'Chats', wide), tabBarBadge: unread || undefined }} />
+      <Tabs.Screen name="me" options={tabOptions('me', 'Me', wide)} />
     </Tabs>
   );
 }

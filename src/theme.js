@@ -8,6 +8,7 @@ export const C = {
   soft: '#fff6dc',
   sun: '#ffc23a',
   acc: '#c81f5f',
+  accSoft: '#fdeaf1',
   ok: '#1d7a4a',
   err: '#b3261e',
 };
