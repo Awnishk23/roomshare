@@ -8,6 +8,7 @@ const Ctx = createContext(null);
 
 export function AppProvider({ children }) {
   const [me, setMe] = useState(null);
+  const [signedIn, setSignedIn] = useState(null); // null until we know
   const [draft, setDraft] = useState(blankProfile());
   const [editing, setEditing] = useState(false); // true when editing from the Me tab
 
@@ -19,6 +20,8 @@ export function AppProvider({ children }) {
     return m;
   }, []);
 
+  useEffect(() => api.subscribeSignedIn(setSignedIn), []);
+
   // Load your profile once at start (also covers opening a deep link directly).
   useEffect(() => { reloadMe().catch(() => {}); }, [reloadMe]);
 
@@ -26,8 +29,8 @@ export function AppProvider({ children }) {
   const startSignup = useCallback(() => { setDraft(blankProfile()); setEditing(false); }, []);
   const updateDraft = useCallback((patch) => setDraft((d) => ({ ...d, ...(typeof patch === 'function' ? patch(d) : patch) })), []);
 
-  const value = useMemo(() => ({ me, setMe, reloadMe, draft, updateDraft, editing, startEditing, startSignup, loginEmail, setLoginEmail }),
-    [me, reloadMe, draft, updateDraft, editing, startEditing, startSignup, loginEmail]);
+  const value = useMemo(() => ({ me, signedIn, setMe, reloadMe, draft, updateDraft, editing, startEditing, startSignup, loginEmail, setLoginEmail }),
+    [me, signedIn, reloadMe, draft, updateDraft, editing, startEditing, startSignup, loginEmail]);
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }
 

@@ -29,6 +29,8 @@ async function load() {
 const save = () => AsyncStorage.setItem(KEY, JSON.stringify(S)).catch(() => {});
 
 // live updates
+const signInListeners = new Set();
+const emitSignedIn = () => signInListeners.forEach((f) => f(S.signedIn));
 const msgListeners = {}; const connListeners = new Set();
 const emitConns = () => connListeners.forEach((f) => f());
 function pushMsg(connId, m) {
@@ -47,7 +49,12 @@ function openChat(connId) {
 // ---------- sign in ----------
 export async function init() {
   await load();
-  return { signedIn: S.signedIn, profileDone: !!S.me };
+  return { signedIn: S.signedIn, profileDone: !!S.me, needsPassword: !S.me && !S.username };
+}
+export function subscribeSignedIn(onChange) {
+  signInListeners.add(onChange);
+  load().then(() => { if (signInListeners.has(onChange)) onChange(S.signedIn); });
+  return () => signInListeners.delete(onChange);
 }
 // newAccount: true for Sign up, false for Sign in. Demo mode has one account per device.
 export async function sendEmailCode(email, { newAccount }) {
@@ -61,7 +68,7 @@ export async function sendEmailCode(email, { newAccount }) {
 export async function verifyEmailCode(email, code) {
   await load(); await wait();
   if (email.trim().toLowerCase() !== S.loginEmail || code !== S.signInCode) throw new Error('That code does not match. Use the demo code shown.');
-  S.signedIn = true; S.hasAccount = true; save();
+  S.signedIn = true; S.hasAccount = true; save(); emitSignedIn();
 }
 export async function verifyWorkFromSignIn() {
   await load();
@@ -86,8 +93,21 @@ export async function verifyWorkEmailCode(email, code) {
   save();
   return { company: r.company };
 }
+export async function signInWithPassword(who, password) {
+  await load(); await wait();
+  const w = who.trim().toLowerCase();
+  if (!S.password || S.password !== password || (w !== S.username && w !== S.loginEmail)) {
+    throw new Error('That username or password is not right. If you have not made a password yet, or forgot it, use an email code instead.');
+  }
+  S.signedIn = true; save(); emitSignedIn();
+}
+export async function getAccount() { await load(); return { username: S.username || '' }; }
+export async function saveAccount({ username, password }) {
+  await load(); await wait();
+  S.username = S.username || username; S.password = password; save();
+}
 export async function getVerification() { await load(); return { verified: S.verified, company: S.company }; }
-export async function signOut() { await load(); S.signedIn = false; save(); }
+export async function signOut() { await load(); S.signedIn = false; save(); emitSignedIn(); }
 
 // ---------- your profile ----------
 export async function getMe() { await load(); return S.me ? { emailAlerts: true, ...S.me, verified: S.verified, company: S.company, hasPhone: !!S.phone } : null; }
@@ -102,7 +122,7 @@ export async function saveMe(p) {
 }
 // photo: a "data:image/jpeg;base64,..." picture from components/photo.js, or null to remove yours.
 export async function setPhoto(photo) { await load(); await wait(); S.me.photo = photo; save(); }
-export async function deleteAccount() { await AsyncStorage.removeItem(KEY); S = fresh(); }
+export async function deleteAccount() { await AsyncStorage.removeItem(KEY); S = fresh(); emitSignedIn(); }
 
 // Two sample people "send you a request" after you finish signing up, so you can try accepting.
 function seedIncoming() {
