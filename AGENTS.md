@@ -30,6 +30,7 @@ Run `npm test` and a web export before declaring any task done.
 - Every data function exists twice with the same signature: `src/data/demo.js` (demo mode, sample people) and `src/data/supabase.js` (real mode). Change both together.
 - The matching engine is `supabase/functions/_shared/engine.js`, shared by the app and the `matches` Edge Function. Keep it dependency-free. Run `npm test` after changing it.
 - Database changes go in a NEW file in `supabase/migrations/` (never edit an applied migration). Every table needs row level security. Anything touching two users goes through a `security definer` SQL function or an Edge Function.
+- The gender and women-only rules exist twice: `hardFilter` in the engine and `gender_settings_fit` in the database. Change both together. A new or changed question also needs a migration that updates `real_answer`.
 - Never send phone numbers or emails to other users. Public profile fields are listed in `publicView` in `supabase/functions/matches/index.js`.
 - Before finishing: `npm test` and `npx expo export --platform web` must succeed.
 

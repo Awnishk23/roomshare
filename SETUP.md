@@ -180,14 +180,20 @@ end of Part 2 first. You can also add each secret in **Edge Functions > Secrets*
      (`Roomshare <hello@yourdomain.in>`). Resend is used instead of Gmail once
      this key exists.
    Make sure the `DEV_SHOW_CODES` secret is gone before launch.
-2. **Company names (optional).** In **Table Editor > company_domains** add rows like
-   `infosys.com` → `Infosys` so badges show the exact company name.
+2. **Approve companies for the Verified badge.** Only companies on your list give the
+   badge, so nobody can fake one with a lookalike address. The list is in
+   **Table Editor > company_domains**. When people confirm a work email from a company
+   that is not there, they wait for you. Once a day, open **SQL Editor > New query** and run
+   `select * from companies_to_approve;`. Check that each address really belongs to that
+   company (open its website), then run `select approve_company('acme.in', 'Acme');` and
+   everyone waiting gets the badge. Never approve free or throwaway email sites.
 3. **Handle reports.** Once a day, open **SQL Editor > New query**, type
    `select * from reports_to_review;` and press **Run** to see open reports with
    names and how many different people reported that person (each member can report
    someone only once). To ban someone, run
-   `select ban_user('paste-their-reported_id-here');` (their chats close and they
-   vanish from matches). To close a report with no action, run
+   `select ban_user('paste-their-reported_id-here');` (their chats close, they
+   vanish from matches, and the same email cannot join again, even if they already
+   deleted their account). To undo a ban, run `select unban_user('paste-their-id-here');`. To close a report with no action, run
    `select dismiss_report(12);` with the report's id.
 4. **Privacy policy and terms.** They are live at `/privacy`, `/terms` and
    `/delete-data` on the site, in plain words. Get them reviewed by a lawyer

@@ -55,7 +55,8 @@ export const AREAS = {
   'Yelahanka': ['Hebbal', 'Manyata Tech Park']
 };
 
-export const FREE_DOMAINS = ['gmail.com', 'yahoo.com', 'yahoo.co.in', 'outlook.com', 'hotmail.com', 'live.com', 'rediffmail.com', 'icloud.com', 'proton.me', 'protonmail.com', 'aol.com', 'zoho.com', 'ymail.com'];
+export const FREE_DOMAINS = ['gmail.com', 'yahoo.com', 'yahoo.co.in', 'outlook.com', 'hotmail.com', 'live.com', 'rediffmail.com', 'icloud.com', 'proton.me', 'protonmail.com', 'aol.com', 'zoho.com', 'ymail.com',
+  'googlemail.com', 'yahoo.in', 'outlook.in', 'hotmail.co.in', 'gmx.com', 'mail.com', 'zohomail.in', 'mailinator.com', 'yopmail.com', 'guerrillamail.com', '10minutemail.com', 'tempmail.com', 'temp-mail.org'];
 
 // Weights from the blueprint (sum 100).
 export const FACTORS = [
@@ -160,6 +161,7 @@ export function hardFilter(A, B, opts = {}) {
   if (A.id === B.id) return 'self';
   if (A.city !== B.city) return 'Different city';
   if (Math.abs(new Date(A.moveIn) - new Date(B.moveIn)) > 30 * DAY) return 'Move-in dates more than 30 days apart';
+  // The two gender rules also live in the database, see gender_settings_fit(). Change both together.
   if (A.genderPref === 0 && A.gender !== B.gender) return 'Gender preference';
   if (B.genderPref === 0 && A.gender !== B.gender) return 'Gender preference';
   if (A.womenOnly && !(B.gender === 0 && B.verified)) return 'Women-only mode';

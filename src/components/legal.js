@@ -6,7 +6,7 @@ import { Screen, H2, H3, P, Hint } from './ui';
 import { C } from '../theme';
 
 export const CONTACT_EMAIL = 'awnish007007@gmail.com';
-export const UPDATED = '20 December 2026';
+export const UPDATED = '24 December 2026';
 
 export function LegalPage({ title, intro, sections }) {
   return (

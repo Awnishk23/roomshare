@@ -20,6 +20,7 @@ export default function WorkEmail() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [wait, startWait] = useCountdown(); // seconds until another code can be sent
+  const [waiting, setWaiting] = useState(''); // company domain we have not approved yet
   const [checking, setChecking] = useState(!fromMe);
 
   const next = () => (fromMe ? router.back() : router.push('/onboarding/basics'));
@@ -32,7 +33,7 @@ export default function WorkEmail() {
       .then((r) => {
         if (!live) return;
         if (r.verified) { updateDraft({ verified: true, company: r.company }); router.replace('/onboarding/basics'); }
-        else setChecking(false);
+        else { setWaiting(r.waiting ? r.domain : ''); setChecking(false); }
       })
       .catch(() => live && setChecking(false));
     return () => { live = false; };
@@ -48,6 +49,7 @@ export default function WorkEmail() {
     setBusy(true); setError('');
     try {
       const r = await api.verifyWorkEmailCode(email, code);
+      if (r.waiting) { if (fromMe) await reloadMe(); return setWaiting(r.domain); }
       updateDraft({ verified: true, company: r.company });
       if (fromMe) await reloadMe();
       next();
@@ -56,6 +58,16 @@ export default function WorkEmail() {
   }
 
   if (checking) return <Screen><Loading /></Screen>;
+  if (waiting) {
+    return (
+      <Screen>
+        {fromMe ? null : <Hint>Step 2 of 4</Hint>}
+        <H2>Your work email is confirmed</H2>
+        <Hint>We do not have {waiting} on our company list yet. We will check it, and your badge will appear once it is approved. You can use Roomshare in the meantime.</Hint>
+        <View style={ui.row}><Button title={fromMe ? 'Done' : 'Continue'} onPress={next} /></View>
+      </Screen>
+    );
+  }
 
   return (
     <Screen>
