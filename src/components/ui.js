@@ -99,6 +99,21 @@ export function Field({ label, hint, ...props }) {
   );
 }
 
+// A one-line search box with a button to clear it.
+export function SearchField({ label, placeholder, value, onChange }) {
+  return (
+    <View style={{ flex: 1, minWidth: 180 }}>
+      <Field accessibilityLabel={label} placeholder={placeholder} value={value} onChangeText={onChange}
+        inputMode="search" enterKeyHint="search" autoCorrect={false} autoCapitalize="none" autoComplete="off" maxLength={60} style={value ? { paddingRight: 48 } : null} />
+      {value ? (
+        <Pressable accessibilityRole="button" accessibilityLabel="Clear search" onPress={() => onChange('')} style={s.clear}>
+          <Text style={{ fontSize: 18, color: C.mute }}>✕</Text>
+        </Pressable>
+      ) : null}
+    </View>
+  );
+}
+
 export const Card = ({ children, style }) => <View style={[s.card, style]}>{children}</View>;
 
 export function Badge({ children, tone }) {
@@ -236,6 +251,7 @@ export const s = StyleSheet.create({
   segDivider: { borderRightWidth: 1, borderRightColor: C.line },
   segText: { fontSize: 14, color: C.ink, textAlign: 'center' },
   input: { minHeight: 48, paddingHorizontal: 12, paddingVertical: 10, borderWidth: 1.5, borderColor: C.line, borderRadius: 10, backgroundColor: C.card, fontSize: 16, color: C.ink },
+  clear: { position: 'absolute', right: 2, top: 2, width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
   card: { borderWidth: 1.5, borderColor: C.line, borderRadius: 16, padding: 16, marginBottom: 14, backgroundColor: C.card },
   badge: { alignSelf: 'flex-start', borderRadius: 99, paddingHorizontal: 10, paddingVertical: 3, borderWidth: 1, borderColor: C.line, backgroundColor: '#f6f3ee' },
   badgeOk: { backgroundColor: '#e5f4ea', borderColor: '#bfe3cd' },

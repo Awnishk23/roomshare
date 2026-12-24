@@ -20,7 +20,7 @@ backed by **Supabase** (database, sign-in, live chat, server functions).
 | Basics | Name, background, budget, areas, move-in date, has a flat or needs one (with room details: BHK, rent, deposit, furnishing) |
 | Questionnaire | 12 lifestyle questions in 6 short steps, each with "Don't care / Prefer / Dealbreaker" |
 | Profile preview | How others see you |
-| Matches | Ranked list with a 0 to 100 score, top three reasons, and filters |
+| Matches | Ranked list with a 0 to 100 score, top three reasons, a search box (name, area, job, verified company), and filters |
 | Match detail | Score breakdown and answers side by side |
 | Requests | Accept or decline people who said Interested |
 | Chats | Live one-to-one chat with unread dots, share your number, a rent split calculator, report, block (and unblock from the Me tab) |
