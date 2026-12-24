@@ -14,7 +14,8 @@ backed by **Supabase** (database, sign-in, live chat, server functions).
 | Screen | What it does |
 | --- | --- |
 | Welcome | Value line, "Sign up" for new people and "Sign in" for existing accounts |
-| Email | Sign up or sign in with a one-time code by email (a work email also gives the badge) |
+| Email | Sign up with a one-time code by email (a work email also gives the badge), then make a username and password |
+| Sign in | Username (or email) and password. An email code is the way in for a forgotten password or an older account without one |
 | Work email | Code sent to your company email gives a "Verified at Company" badge |
 | Basics | Name, background, budget, areas, move-in date, has a flat or needs one (with room details: BHK, rent, deposit, furnishing) |
 | Questionnaire | 12 lifestyle questions in 6 short steps, each with "Don't care / Prefer / Dealbreaker" |

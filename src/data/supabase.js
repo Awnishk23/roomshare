@@ -45,7 +45,16 @@ export async function init() {
   const { data } = await supabase.auth.getSession();
   if (!data.session) return { signedIn: false };
   const me = await getMe().catch(() => null);
-  return { signedIn: true, profileDone: !!me };
+  // Left sign-up before making a password? Pick up from there.
+  const needsPassword = !me && !(await getAccount().catch(() => ({ username: '?' }))).username;
+  return { signedIn: true, profileDone: !!me, needsPassword };
+}
+
+// Calls onChange(true or false) once at the start, then whenever someone signs in
+// or out, or the sign-in runs out. Returns a stop function.
+export function subscribeSignedIn(onChange) {
+  const { data } = supabase.auth.onAuthStateChange((_event, session) => onChange(!!session));
+  return () => data.subscription.unsubscribe();
 }
 
 // newAccount: true for Sign up, false for Sign in. Signing in with an email that
@@ -53,7 +62,12 @@ export async function init() {
 export async function sendEmailCode(email, { newAccount }) {
   const { error } = await supabase.auth.signInWithOtp({ email: email.trim().toLowerCase(), options: { shouldCreateUser: newAccount } });
   if (!newAccount && error?.code === 'otp_disabled') return { noAccount: true };
-  if (error) throw new Error(/rate|seconds/i.test(error.message) ? 'Please wait a minute before asking for another code.' : friendly(error));
+  if (error) {
+    // Supabase has its own wait between codes (SETUP.md, Part 3) and says how long is left.
+    const left = /after (\d+) seconds?/i.exec(error.message)?.[1];
+    if (left) throw new Error(`Please wait ${Math.max(1, Number(left))} seconds before asking for another code.`);
+    throw new Error(/rate/i.test(error.message) ? 'Too many codes were sent just now. Please try again in a few minutes.' : friendly(error));
+  }
   return {};
 }
 
@@ -78,6 +92,26 @@ export async function verifyWorkEmailCode(email, code) {
   return { company: r.company };
 }
 
+// who is a username or an email.
+export async function signInWithPassword(who, password) {
+  const r = await fn('account', { action: 'sign-in', who, password });
+  must(await supabase.auth.setSession(r.session));
+}
+
+// Your username, or '' if you have not made a username and password yet.
+export async function getAccount() {
+  const row = must(await supabase.from('usernames').select('username').eq('user_id', await uid()).maybeSingle());
+  return { username: row?.username || '' };
+}
+
+// Sets your username (first time only) and password. Other devices are signed out;
+// the server gives this one a fresh sign-in.
+export async function saveAccount({ username, password }) {
+  const r = await fn('account', { action: 'save', username, password });
+  if (!r.session) { await supabase.auth.signOut({ scope: 'local' }); return; }
+  must(await supabase.auth.setSession(r.session));
+}
+
 export async function signOut() { await supabase.auth.signOut(); }
 
 // ---------- your profile ----------
@@ -93,10 +127,11 @@ export async function getMe() {
   ]);
   const user = must(u), p = must(pref), answers = must(ans), v = must(ver);
   if (!user || !p) return null;
+  const photo = user.photo_path ? (await photos().createSignedUrl(user.photo_path, 6 * 60 * 60)).data?.signedUrl || null : null;
   const a = {}, imp = {};
   for (const r of answers) { a[r.question_key] = r.answer_value; imp[r.question_key] = r.importance; }
   return {
-    id, name: user.name, gender: user.gender, age: user.age_range, hometown: user.hometown || '', langs: user.languages,
+    id, name: user.name, photo, gender: user.gender, age: user.age_range, hometown: user.hometown || '', langs: user.languages,
     city: user.city, role: user.role || '', bio: user.bio || '', interests: user.interests, status: user.status,
     verified: !!v?.verified_at, company: v?.verified_at ? v.company_name : '',
     areas: p.areas, budget: p.budget_band, moveIn: p.move_in_date, housing: p.housing_status, genderPref: p.gender_pref,
@@ -130,6 +165,29 @@ export async function saveMe(p) {
   must(await supabase.from('answers').upsert(QUESTIONS.map((q) => ({
     user_id: user.id, question_key: q.k, answer_value: p.a[q.k], importance: p.imp[q.k] ?? 1,
   }))));
+}
+
+// Your picture is a private file in your own folder. Other people get a link to it
+// from the matches function.
+const photos = () => supabase.storage.from('profile-photos');
+
+// photo: a "data:image/jpeg;base64,..." picture from components/photo.js, or null to remove yours.
+export async function setPhoto(photo) {
+  const id = await uid();
+  const old = must(await supabase.from('users').select('photo_path').eq('id', id).single()).photo_path;
+  let path = null;
+  if (photo) {
+    // A new name each time, so no one keeps seeing the old picture.
+    path = `${id}/${Date.now().toString(36)}${Math.random().toString(36).slice(2, 10)}.jpg`;
+    const bytes = Uint8Array.from(atob(photo.split(',')[1]), (c) => c.charCodeAt(0));
+    must(await photos().upload(path, bytes.buffer, { contentType: 'image/jpeg' }));
+  }
+  const { error } = await supabase.from('users').update({ photo_path: path }).eq('id', id);
+  if (error) {
+    if (path) await photos().remove([path]);
+    throw new Error(friendly(error));
+  }
+  if (old) must(await photos().remove([old]));
 }
 
 // Only people with a flat keep room details; switching away clears them.

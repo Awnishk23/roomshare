@@ -20,10 +20,10 @@ export function FlatInfo({ p, full }) {
   );
 }
 
-export function PersonHeader({ p, score, size = 48 }) {
+export function PersonHeader({ p, score, size = 48, zoom }) {
   return (
     <View style={{ flexDirection: 'row', gap: 12, alignItems: 'center' }}>
-      <Avatar p={p} size={size} />
+      <Avatar p={p} size={size} zoom={zoom} />
       <View style={{ flex: 1, gap: 4 }}>
         <Text style={{ fontSize: size > 50 ? 22 : 18, fontWeight: '700', color: C.ink }}>{p.name || 'Your name'}</Text>
         <VerifiedBadge p={p} />

@@ -2,7 +2,8 @@
 import { useState } from 'react';
 import { router } from 'expo-router';
 import { View } from 'react-native';
-import { Screen, H2, Hint, Field, Button, Err, Label, Chips, DateStepper, VerifiedBadge, s as ui } from '../../components/ui';
+import { Screen, H2, Hint, Field, Button, Err, Avatar, Label, Chips, DateStepper, VerifiedBadge, s as ui } from '../../components/ui';
+import { PhotoButtons } from '../../components/photo';
 import { AGES, GENDERS, HOMETOWNS, LANGS, BUDGETS, AREAS, HOUSING } from '../../lib/engine';
 import { basicsError, iso, today, FLAT_BHK, FURNISHING, blankFlat } from '../../data/profile';
 import { useApp } from '../../state';
@@ -25,6 +26,16 @@ export default function Basics() {
       <View style={{ marginTop: 4 }}><VerifiedBadge p={p} /></View>
       {!p.verified ? <Hint style={{ marginTop: 6 }}>You can verify your work email later from the Me tab.</Hint> : null}
 
+      {editing ? null : (
+        <>
+          <Label>Profile picture (optional)</Label>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 14 }}>
+            <Avatar p={p} size={72} />
+            <View style={{ flex: 1 }}><PhotoButtons photo={p.photo} onChange={(photo) => set({ photo })} /></View>
+          </View>
+          <Hint style={{ marginTop: 6 }}>Other members will see it. You can change or remove it any time.</Hint>
+        </>
+      )}
       <Field label="First name" value={p.name} onChangeText={(t) => set({ name: t.slice(0, 40) })} autoComplete="given-name" textContentType="givenName" />
       <Field label="Role" value={p.role} onChangeText={(t) => set({ role: t.slice(0, 60) })} placeholder="Software engineer" />
 
