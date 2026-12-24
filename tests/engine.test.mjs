@@ -31,18 +31,38 @@ test('score is the same from both sides', () => {
 
 test('hard filters', () => {
   assert.equal(hardFilter(person('a'), person('b', { city: 'Pune' })), 'Different city');
-  assert.equal(hardFilter(person('a'), person('b', { budget: 3 })), 'Budgets too far apart');
   assert.match(hardFilter(person('a'), person('b', { moveIn: '2027-03-01' })), /Move-in/);
   assert.equal(hardFilter(person('a', { genderPref: 0 }), person('b', { gender: 1 })), 'Gender preference');
   assert.equal(hardFilter(person('a', { housing: 0 }), person('b', { housing: 0 })), 'Both already have a flat');
   assert.equal(hardFilter(person('a', { womenOnly: true }), person('b', { verified: false })), 'Women-only mode');
 });
 
-test('a dealbreaker hides people who answer differently', () => {
+test('a far price range lowers the score instead of hiding', () => {
+  const me = person('a', { budget: 0 });
+  const [same, next, far, farthest] = [0, 1, 2, 3].map((budget) => match(me, person('b', { budget })));
+  assert.ok([same, next, far, farthest].every((m) => m.blocked === null));
+  assert.ok(same.score > next.score && next.score > far.score && far.score > farthest.score);
+  assert.ok(far.score < 75, `score ${far.score}`); // never emailed as a great match
+  assert.deepEqual(next.stretch, []);
+  assert.deepEqual(far.stretch, ['Different price range']);
+});
+
+test('a smoking dealbreaker lowers the score instead of hiding, both ways', () => {
   const a = person('a', { imp: { ...person('a').imp, smoking: 2 } });
   const smoker = person('b', { a: { ...person('b').a, smoking: 2 } });
-  assert.match(hardFilter(a, smoker), /Dealbreaker/);
-  assert.equal(rankMatches(a, [smoker, person('c')]).length, 1);
+  const m = match(a, smoker);
+  assert.equal(m.blocked, null);
+  assert.ok(m.score < 75, `score ${m.score}`);
+  assert.deepEqual(m.stretch, ['Different smoking habits']);
+  assert.equal(match(smoker, a).score, m.score);
+  assert.deepEqual(rankMatches(a, [smoker, person('c')]).map((x) => x.id), ['c', 'b']);
+});
+
+test('any other dealbreaker hides people who answer differently', () => {
+  const a = person('a', { imp: { ...person('a').imp, drinking: 2 } });
+  const drinker = person('b', { a: { ...person('b').a, drinking: 2 } });
+  assert.match(hardFilter(a, drinker), /Dealbreaker/);
+  assert.equal(rankMatches(a, [drinker, person('c')]).length, 1);
 });
 
 test('unverified people rank lower at the same score', () => {

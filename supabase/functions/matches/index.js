@@ -58,7 +58,7 @@ serve(async (req) => {
   return json({ matches: ranked.map((m) => ({ profile: publicView(byId[m.id]), match: strip(m) })) });
 });
 
-const strip = (m) => ({ score: m.score, reasons: m.reasons, differ: m.differ, sims: m.sims, blocked: m.blocked });
+const strip = (m) => ({ score: m.score, reasons: m.reasons, stretch: m.stretch, differ: m.differ, sims: m.sims, blocked: m.blocked });
 
 // "A great new match just joined": emails the new person's best matches.
 // Safe to call more than once: each pair is emailed at most once, each person gets

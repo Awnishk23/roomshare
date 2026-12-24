@@ -159,7 +159,6 @@ const DAY = 86400000;
 export function hardFilter(A, B, opts = {}) {
   if (A.id === B.id) return 'self';
   if (A.city !== B.city) return 'Different city';
-  if (Math.abs(A.budget - B.budget) > 1) return 'Budgets too far apart';
   if (Math.abs(new Date(A.moveIn) - new Date(B.moveIn)) > 30 * DAY) return 'Move-in dates more than 30 days apart';
   if (A.genderPref === 0 && A.gender !== B.gender) return 'Gender preference';
   if (B.genderPref === 0 && A.gender !== B.gender) return 'Gender preference';
@@ -168,10 +167,24 @@ export function hardFilter(A, B, opts = {}) {
   if (A.housing === 0 && B.housing === 0) return 'Both already have a flat';
   for (const [X, Y] of [[A, B], [B, A]]) {
     for (const q of QUESTIONS) {
+      if (q.k === 'smoking') continue; // lowers the score instead, see stretches()
       if (X.imp[q.k] === 2 && qsim(q.k, X, Y) < 0.5) return `Dealbreaker: ${q.t.toLowerCase()}`;
     }
   }
   return null;
+}
+
+// ---------- Stretches: big differences that lower the score instead of hiding ----------
+// People may be willing to move on these, so both still see each other, lower down.
+// Each cut keeps even an otherwise perfect pair under 75, the "great match" email bar.
+function stretches(A, B) {
+  const out = [];
+  const gap = Math.abs(A.budget - B.budget);
+  if (gap > 1) out.push({ text: 'Different price range', cut: gap === 2 ? 0.7 : 0.55 });
+  if ((A.imp.smoking === 2 || B.imp.smoking === 2) && qsim('smoking', A, B) < 0.5) {
+    out.push({ text: 'Different smoking habits', cut: 0.6 });
+  }
+  return out;
 }
 
 // ---------- Reasons ----------
@@ -207,10 +220,12 @@ export function match(A, B) {
   const sims = {};
   for (const { f } of FACTORS) sims[f] = factorSim(f, A, B);
   const mine = oneSided(A, B, sims), theirs = oneSided(B, A, sims);
-  const score = Math.round((mine + theirs) / 2);
+  const stretch = stretches(A, B);
+  const score = Math.round(stretch.reduce((s, x) => s * x.cut, (mine + theirs) / 2));
   return {
     id: B.id, score, blocked, sims,
     reasons: reasons(A, B, sims),
+    stretch: stretch.map(x => x.text), // shown on the card, so a low score explains itself
     differ: FACTORS.filter(x => sims[x.f] < 0.5 && x.f !== 'background').map(x => x.label),
     rank: score * (B.verified ? 1 : 0.9) // unverified users rank lower
   };

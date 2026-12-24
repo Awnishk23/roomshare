@@ -40,7 +40,7 @@ export default function Questions() {
             </>
           ) : (
             <>
-              <Hint>For each question, say how much it matters. A dealbreaker hides anyone whose answer doesn't fit.</Hint>
+              <Hint>For each question, say how much it matters. A dealbreaker hides anyone whose answer doesn't fit.{group === 'Habits' ? ' Smoking is the exception: those people still show, with a much lower score.' : ''}</Hint>
               {QUESTIONS.filter((q) => q.g === group).map((q) => (
                 <View key={q.k} style={{ paddingVertical: 16, borderBottomWidth: 1, borderBottomColor: C.line }}>
                   <Text style={{ fontWeight: '700', fontSize: 16, color: C.ink, marginBottom: 8 }}>{q.t}</Text>
