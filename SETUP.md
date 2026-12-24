@@ -127,10 +127,25 @@ If codes go to spam, ask testers to check there and mark it "Not spam".
 
 **Then share it.** Send the link to 20 to 100 people moving to Bengaluru. The
 **Invite a friend** button (Me tab, and empty Matches or Chats screens) lets
-testers pass it on. Netlify rebuilds the site a few minutes after every merge.
+testers pass it on. The host rebuilds the site a few minutes after every merge.
 Shared links show a Roomshare preview card on WhatsApp. Testers can also add the
 site to their home screen (Chrome menu > **Add to Home screen**, or Safari's
 Share button > **Add to Home Screen**) and it opens like an app.
+
+**Website host: Cloudflare Pages (free).** It allows 500 website updates a month.
+You set it up once:
+1. Make a free account at https://dash.cloudflare.com/sign-up.
+2. Open **Workers & Pages > Create application**. At the bottom of the page choose
+   **Get started** (or **Continue to Pages**), then **Import an existing Git repository**.
+3. Pick **GitHub**, allow **Only select repositories** and choose `roomshare`. Press
+   **Begin setup**.
+4. Fill in: production branch `main`, framework preset **None**, build command
+   `node scripts/build-web.mjs`, build output directory `dist`. Leave the rest empty.
+5. Press **Save and Deploy**, wait a few minutes, and send Claude the new address
+   (it ends in `.pages.dev`). Claude then updates the invite links and emails.
+
+✅ The new address opens Roomshare. Testers sign in again there once, with the same
+username and password. Everyone's profiles, chats and pictures stay in Supabase.
 
 **Android test app (free).** Testers on Android can also install Roomshare as a
 real app. On GitHub open your repo > **Releases** and the newest **Android test app**,

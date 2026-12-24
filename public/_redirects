@@ -1,2 +1,2 @@
-# Netlify: send every page address to the app, so reloading /matches works.
+# Netlify only (Cloudflare Pages does this by itself and ignores the line): send every page address to the app, so reloading /matches works.
 /*    /index.html   200
