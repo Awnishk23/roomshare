@@ -2,30 +2,41 @@
 import { Pressable, Text, View } from 'react-native';
 import { AGES, BUDGETS, HOUSING } from '../lib/engine';
 import { fmtDate, flatLine } from '../data/profile';
-import { Avatar, Badge, Card, Score, VerifiedBadge, s as ui } from './ui';
+import { Avatar, Badge, Card, IconLine, Score, VerifiedBadge, s as ui } from './ui';
+import { Icon } from './icons';
 import { C } from '../theme';
 
 export const subline = (p) => `${AGES[p.age]} · ${p.role || 'Role not added'} · ${HOUSING[p.housing]}`;
-export const logistics = (p) => `${p.areas.join(', ') || 'No areas yet'} · ${BUDGETS[p.budget]} · moving ${fmtDate(p.moveIn)}`;
+
+// Where, how much and when, each with its icon.
+export function Logistics({ p, style }) {
+  return (
+    <View style={[{ gap: 5 }, style]}>
+      <IconLine icon="pin">{p.areas.join(', ') || 'No areas yet'}</IconLine>
+      <IconLine icon="wallet">{BUDGETS[p.budget]} a month</IconLine>
+      <IconLine icon="calendar">Moving {fmtDate(p.moveIn)}</IconLine>
+    </View>
+  );
+}
 
 // "Has a flat: 2 BHK · room ₹14,000 a month · ..." for people offering a room.
 export function FlatInfo({ p, full }) {
   if (!p.flat) return null;
   return (
-    <View style={{ marginTop: 8, backgroundColor: C.soft, borderRadius: 10, padding: 10 }}>
-      <Text style={{ color: C.ink, fontWeight: '700', fontSize: 14 }}>🏠 Has a room to share</Text>
+    <View style={{ marginTop: 14, backgroundColor: C.soft, borderRadius: 12, padding: 12 }}>
+      <IconLine icon="home" color={C.ink} textStyle={{ fontWeight: '700' }}>Has a room to share</IconLine>
       <Text style={[ui.hint, { marginTop: 2 }]}>{flatLine(p.flat)}</Text>
       {full && p.flat.note ? <Text style={[ui.hint, { marginTop: 2 }]}>{p.flat.note}</Text> : null}
     </View>
   );
 }
 
-export function PersonHeader({ p, score, size = 48, zoom }) {
+export function PersonHeader({ p, score, size = 56, zoom }) {
   return (
-    <View style={{ flexDirection: 'row', gap: 12, alignItems: 'center' }}>
+    <View style={{ flexDirection: 'row', gap: 14, alignItems: 'center' }}>
       <Avatar p={p} size={size} zoom={zoom} />
       <View style={{ flex: 1, gap: 4 }}>
-        <Text style={{ fontSize: size > 50 ? 22 : 18, fontWeight: '700', color: C.ink }}>{p.name || 'Your name'}</Text>
+        <Text style={{ fontSize: size > 60 ? 26 : 20, fontWeight: '700', letterSpacing: -0.3, color: C.ink }}>{p.name || 'Your name'}</Text>
         <VerifiedBadge p={p} />
         <Text style={ui.hint}>{subline(p)}</Text>
       </View>
@@ -34,33 +45,24 @@ export function PersonHeader({ p, score, size = 48, zoom }) {
   );
 }
 
-export function Reasons({ items }) {
-  return (
-    <View style={{ marginTop: 10, gap: 4 }}>
-      {items.map((r) => (
-        <View key={r} style={{ flexDirection: 'row', gap: 8 }}>
-          <Text style={{ color: C.ok, fontWeight: '800' }}>✓</Text>
-          <Text style={{ color: C.ink, fontSize: 15, flex: 1 }}>{r}</Text>
-        </View>
-      ))}
-    </View>
-  );
-}
-
-// Big differences that lowered the score, such as "Different price range".
-export function Stretches({ items }) {
+// Short notes in coloured pills, or one under the other with list.
+function Notes({ items, icon, color, soft, list }) {
   if (!items?.length) return null;
+  if (list) return <View style={{ marginTop: 8, gap: 6 }}>{items.map((t) => <IconLine key={t} icon={icon} color={color} textStyle={{ fontSize: 16 }}>{t}</IconLine>)}</View>;
   return (
-    <View style={{ marginTop: 6, gap: 4 }}>
+    <View style={{ marginTop: 8, flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
       {items.map((t) => (
-        <View key={t} style={{ flexDirection: 'row', gap: 8 }}>
-          <Text style={{ color: C.acc, fontWeight: '800' }}>!</Text>
-          <Text style={{ color: C.ink, fontSize: 15, flex: 1 }}>{t}</Text>
+        <View key={t} style={{ flexDirection: 'row', alignItems: 'center', gap: 6, borderRadius: 8, paddingHorizontal: 9, paddingVertical: 5, backgroundColor: soft }}>
+          <Icon name={icon} size={15} color={color} />
+          <Text style={{ color: C.ink, fontSize: 14, lineHeight: 19, fontWeight: '500', flexShrink: 1 }}>{t}</Text>
         </View>
       ))}
     </View>
   );
 }
+export const Reasons = (p) => <Notes {...p} icon="check" color={C.ok} soft={C.okSoft} />;
+// Big differences that lowered the score, such as "Different price range".
+export const Stretches = (p) => <Notes {...p} icon="alert" color={C.acc} soft={C.accSoft} />;
 
 export function Interests({ p }) {
   if (!p.interests?.length) return null;
@@ -71,28 +73,28 @@ export function ProfileCard({ p }) {
   return (
     <Card>
       <PersonHeader p={p} />
-      <Text style={[ui.hint, { marginTop: 10 }]}>{logistics(p)}</Text>
+      <Logistics p={p} style={{ marginTop: 14 }} />
       <FlatInfo p={p} full />
-      {p.bio ? <Text style={[ui.p, { marginTop: 8 }]}>{p.bio}</Text> : null}
+      {p.bio ? <Text style={[ui.p, { marginTop: 14 }]}>{p.bio}</Text> : null}
       <Interests p={p} />
     </Card>
   );
 }
 
-export function MatchCard({ item, status, onOpen, actions }) {
+export function MatchCard({ item, status, onOpen, actions, style }) {
   const { profile: p, match: m } = item;
   return (
-    <Card>
-      <Pressable accessibilityRole="button" accessibilityLabel={`${p.name}, ${m.score} percent match. View profile`} onPress={onOpen}>
+    <Card style={style}>
+      <Pressable accessibilityRole="button" accessibilityLabel={`${p.name}, ${m.score} percent match. View profile`} onPress={onOpen} style={{ flexGrow: 1 }}>
         <PersonHeader p={p} score={m.score} />
-        <Reasons items={m.reasons} />
+        <View style={{ marginTop: 6 }}><Reasons items={m.reasons} /></View>
         <Stretches items={m.stretch} />
-        <Text style={[ui.hint, { marginTop: 8 }]}>{logistics(p)}</Text>
+        <Logistics p={p} style={{ marginTop: 14 }} />
         <FlatInfo p={p} />
       </Pressable>
-      <View style={ui.row}>
+      <View style={[ui.row, { marginTop: 16 }]}>
         {actions}
-        {status ? <Badge>{status}</Badge> : null}
+        {status ? <View><Badge>{status}</Badge></View> : null}
       </View>
     </Card>
   );

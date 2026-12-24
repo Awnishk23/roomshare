@@ -13,7 +13,7 @@ export function useRentSplit(onSend) {
   const input = { rent: v.rent, bills: v.bills, deposit: v.deposit, people: v.people + 2, bigRoomExtra: BIG_ROOM[v.extra] };
   const r = v.rent ? splitRent(input) : null;
 
-  const button = <Button small kind="ghost" title="Split rent" onPress={() => setOpen(true)} />;
+  const button = <Button small kind="ghost" icon="calculator" title="Split rent" onPress={() => setOpen(true)} />;
   const dialog = (
     <Dialog visible={open} title="Split the rent" onClose={() => setOpen(false)}>
       <Field label="Total rent for the flat (₹ a month)" value={v.rent ? String(v.rent) : ''} onChangeText={(t) => setV({ ...v, rent: num(t) })} keyboardType="number-pad" placeholder="30000" />

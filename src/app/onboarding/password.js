@@ -14,7 +14,6 @@ export default function Password() {
   const [account, setAccount] = useState(null); // { username }, empty when not made yet
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
-  const [show, setShow] = useState(false);
   const [saved, setSaved] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
@@ -40,11 +39,11 @@ export default function Password() {
   }
 
   if (!account) {
-    return <Screen>{error ? <><Err>{error}</Err><View style={ui.row}><Button title="Try again" onPress={load} /></View></> : <Loading />}</Screen>;
+    return <Screen art={!fromMe} card width={fromMe ? 560 : undefined}>{error ? <><Err>{error}</Err><View style={ui.row}><Button title="Try again" onPress={load} /></View></> : <Loading />}</Screen>;
   }
   if (saved) {
     return (
-      <Screen>
+      <Screen art={!fromMe} card width={fromMe ? 560 : undefined}>
         <H2>Saved</H2>
         <P>Next time, sign in with your username <Text style={{ fontWeight: '800' }}>{account.username || username}</Text> and your new password. Other devices have been signed out.</P>
         <View style={ui.row}><Button title="Done" onPress={next} /></View>
@@ -54,7 +53,7 @@ export default function Password() {
 
   const has = !!account.username;
   return (
-    <Screen>
+    <Screen art={!fromMe} card width={fromMe ? 560 : undefined}>
       {me || has ? null : <Hint>Step 1 of 4</Hint>}
       <H2>{has ? 'Set a new password' : 'Make a username and password'}</H2>
       <Hint>{has ? 'You will use it the next time you sign in.' : 'You will use these the next time you sign in. Other people never see your username.'}</Hint>
@@ -65,14 +64,13 @@ export default function Password() {
           autoCapitalize="none" autoCorrect={false} autoComplete="username-new" textContentType="username" editable={!busy}
           hint="3 to 20 characters: letters, numbers, dots and underscores." />
       )}
-      <Field label={has ? 'New password' : 'Password'} value={password} onChangeText={(t) => { setPassword(t); setError(''); }} secureTextEntry={!show}
+      <Field label={has ? 'New password' : 'Password'} value={password} onChangeText={(t) => { setPassword(t); setError(''); }} password
         autoCapitalize="none" autoCorrect={false} autoComplete="new-password" textContentType="newPassword" editable={!busy} onSubmitEditing={save}
         hint="At least 8 characters." />
       {IS_DEMO ? <Hint style={{ marginTop: 8 }}>Demo mode keeps this on your device only. Please don't use a real password.</Hint> : null}
       <Err>{error}</Err>
       <View style={ui.row}>
-        <Button title={has ? 'Save password' : 'Save and continue'} onPress={save} busy={busy} />
-        <Button kind="ghost" title={show ? 'Hide password' : 'Show password'} onPress={() => setShow(!show)} />
+        <Button kind="accent" title={has ? 'Save password' : 'Save and continue'} onPress={save} busy={busy} />
       </View>
       {me || has ? (
         <View style={{ marginTop: 20, alignItems: 'flex-start' }}>

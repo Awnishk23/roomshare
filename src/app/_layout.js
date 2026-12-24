@@ -4,18 +4,10 @@ import { StatusBar } from 'expo-status-bar';
 import { Platform, Pressable, Text, View } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { AppProvider, useApp } from '../state';
-import { api, IS_DEMO } from '../data';
-import { C } from '../theme';
+import { api } from '../data';
+import { C, useWide } from '../theme';
+import { DemoTag, StackHeader } from '../components/nav';
 import { Loading } from '../components/ui';
-
-function DemoTag() {
-  if (!IS_DEMO) return null;
-  return (
-    <View style={{ backgroundColor: C.ink, borderRadius: 99, paddingHorizontal: 10, paddingVertical: 3 }}>
-      <Text style={{ color: C.sun, fontSize: 12, fontWeight: '700' }}>DEMO</Text>
-    </View>
-  );
-}
 
 // If a screen ever crashes, show a friendly page instead of a blank one.
 // On the web this is most often an old page open while a new version went live,
@@ -53,6 +45,8 @@ export default function RootLayout() {
   const { ref } = useGlobalSearchParams();
   useEffect(() => { if (typeof ref === 'string') api.rememberInvite(ref); }, [ref]);
 
+  const wide = useWide();
+
   return (
     <SafeAreaProvider>
       <AppProvider>
@@ -60,13 +54,14 @@ export default function RootLayout() {
         <Stack
           screenLayout={screenLayout}
           screenOptions={{
-            headerStyle: { backgroundColor: C.sun },
+            ...(wide && { header: (props) => <StackHeader {...props} /> }),
+            headerStyle: { backgroundColor: C.bg },
             headerTintColor: C.ink,
             headerTitleStyle: { fontWeight: '800' },
             headerShadowVisible: false,
             headerBackButtonDisplayMode: 'minimal',
-            headerRight: () => <DemoTag />,
-            contentStyle: { backgroundColor: C.bg },
+            headerRight: () => <DemoTag style={{ marginRight: 12 }} />,
+            contentStyle: { backgroundColor: C.page },
           }}
         >
           <Stack.Screen name="index" options={{ headerShown: false }} />

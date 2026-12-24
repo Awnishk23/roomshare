@@ -43,7 +43,7 @@ export function PhotoButtons({ photo, onChange }) {
   return (
     <View>
       <View style={[ui.row, { marginTop: 0 }]}>
-        <Button small kind="ghost" title={photo ? 'Change picture' : 'Add picture'} busy={busy === 'choose'} disabled={!!busy} onPress={choose} />
+        <Button small kind="ghost" icon="camera" title={photo ? 'Change picture' : 'Add picture'} busy={busy === 'choose'} disabled={!!busy} onPress={choose} />
         {photo ? <Button small kind="ghost" title="Remove picture" busy={busy === 'remove'} disabled={!!busy} onPress={remove} /> : null}
       </View>
       <Err>{error}</Err>

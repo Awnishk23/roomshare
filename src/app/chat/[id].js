@@ -4,6 +4,7 @@ import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { FlatList, KeyboardAvoidingView, Platform, Text, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Avatar, Button, Err, Loading, Card, s as ui } from '../../components/ui';
+import { Icon } from '../../components/icons';
 import { useSafety } from '../../components/safety';
 import { useRentSplit } from '../../components/rentsplit';
 import { api, IS_DEMO } from '../../data';
@@ -65,13 +66,14 @@ export default function Chat() {
   const header = (
     <View>
       <View style={[ui.row, { marginTop: 0 }]}>
-        {me?.hasPhone === false ? null : <Button small kind="ghost" title={shared ? 'Number shared' : 'Share my number'} disabled={shared} busy={sharing} onPress={share} />}
-        <Button small kind="ghost" title="Profile" onPress={() => router.push(`/person/${conn.other.id}`)} />
+        {me?.hasPhone === false ? null : <Button small kind="ghost" icon="phone" title={shared ? 'Number shared' : 'Share my number'} disabled={shared} busy={sharing} onPress={share} />}
+        <Button small kind="ghost" icon="user" title="Profile" onPress={() => router.push(`/person/${conn.other.id}`)} />
         {rentSplit.button}
         {safety.buttons}
       </View>
-      <Card style={{ backgroundColor: C.soft, marginTop: 14 }}>
-        <Text style={ui.p}><Text style={{ fontWeight: '700' }}>Before you meet: </Text>video call first, meet in a public place, and never pay a deposit before seeing the flat.</Text>
+      <Card style={{ backgroundColor: C.soft, marginTop: 14, flexDirection: 'row', gap: 12 }}>
+        <Icon name="shield" size={22} />
+        <Text style={[ui.p, { flex: 1 }]}><Text style={{ fontWeight: '700' }}>Before you meet: </Text>video call first, meet in a public place, and never pay a deposit before seeing the flat.</Text>
       </Card>
       {moveInDue(conn) ? (
         <Card>
@@ -96,25 +98,25 @@ export default function Chat() {
         ),
       }} />
       <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined} keyboardVerticalOffset={90}>
-        <View style={[ui.wrap, { flex: 1 }]}>
           <FlatList
             ref={list}
             data={msgs}
             keyExtractor={(m) => m.id}
             ListHeaderComponent={header}
-            contentContainerStyle={{ padding: 16, gap: 8 }}
+            contentContainerStyle={[ui.center, { maxWidth: 760, padding: 16, gap: 8 }]}
             onContentSizeChange={() => list.current?.scrollToEnd({ animated: true })}
             renderItem={({ item: m }) => (
               <View style={[
-                { maxWidth: '80%', paddingHorizontal: 14, paddingVertical: 9, borderRadius: 16 },
-                m.system ? { alignSelf: 'center', backgroundColor: 'transparent' } : m.mine ? { alignSelf: 'flex-end', backgroundColor: C.ink } : { alignSelf: 'flex-start', backgroundColor: '#f1ede6' },
+                { maxWidth: '80%', paddingHorizontal: 14, paddingVertical: 9, borderRadius: 18 },
+                m.system ? { alignSelf: 'center', backgroundColor: 'transparent' } : m.mine ? { alignSelf: 'flex-end', backgroundColor: C.acc, borderBottomRightRadius: 5 } : { alignSelf: 'flex-start', backgroundColor: C.card, borderWidth: 1, borderColor: C.line, borderBottomLeftRadius: 5 },
               ]}>
-                <Text style={[{ fontSize: 15, lineHeight: 21 }, m.system ? { color: C.mute, fontSize: 13, textAlign: 'center' } : { color: m.mine ? '#fff' : C.ink }]}>{m.body}</Text>
+                <Text style={[{ fontSize: 16, lineHeight: 22 }, m.system ? { color: C.mute, fontSize: 13, textAlign: 'center' } : { color: m.mine ? '#fff' : C.ink }]}>{m.body}</Text>
               </View>
             )}
           />
-          <Err>{error}</Err>
-          <View style={{ flexDirection: 'row', gap: 8, padding: 12, borderTopWidth: 1, borderTopColor: C.line }}>
+          <View style={{ backgroundColor: C.bg, borderTopWidth: 1, borderTopColor: C.line }}>
+          <View style={[ui.center, { maxWidth: 760, paddingHorizontal: 16 }]}><Err>{error}</Err></View>
+          <View style={[ui.center, { maxWidth: 760, flexDirection: 'row', gap: 8, paddingHorizontal: 16, paddingVertical: 12 }]}>
             <TextInput
               value={draft}
               onChangeText={(t) => setDraft(t.slice(0, 2000))}
@@ -124,9 +126,9 @@ export default function Chat() {
               onSubmitEditing={send}
               submitBehavior="submit"
               returnKeyType="send"
-              style={[ui.input, { flex: 1 }]}
+              style={[ui.input, { flex: 1, minWidth: 0 }]}
             />
-            <Button title="Send" onPress={send} disabled={!draft.trim()} />
+            <Button kind="accent" icon="send" title="Send" onPress={send} disabled={!draft.trim()} />
           </View>
         </View>
       </KeyboardAvoidingView>

@@ -38,7 +38,7 @@ export function InviteButton({ small = true, kind = 'ghost' }) {
 
   return (
     <>
-      <Button small={small} kind={kind} title="Invite a friend" onPress={invite} />
+      <Button small={small} kind={kind} icon="share" title="Invite a friend" onPress={invite} />
       {note ? <Hint style={{ width: '100%' }}>{note}</Hint> : null}
     </>
   );

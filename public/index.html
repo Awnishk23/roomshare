@@ -26,6 +26,30 @@
     <meta name="apple-mobile-web-app-title" content="Roomshare" />
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />
 
+    <!-- The website's typeface, Figtree. It is served from our own site, not Google. -->
+    <link rel="preload" href="/fonts/figtree-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin />
+    <style id="site-font">
+      @font-face {
+        font-family: Figtree;
+        font-weight: 300 900;
+        font-display: swap;
+        src: url(/fonts/figtree-latin-wght-normal.woff2) format('woff2');
+      }
+      @font-face {
+        font-family: Figtree;
+        font-weight: 300 900;
+        font-display: swap;
+        src: url(/fonts/figtree-latin-ext-wght-normal.woff2) format('woff2');
+        unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+1E00-1E9F, U+20A0-20AB, U+20AD-20C0;
+      }
+      /* Every piece of text on the page. The app sets its own font, so be more specific. */
+      html [dir],
+      html input,
+      html textarea {
+        font-family: Figtree, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+      }
+    </style>
+
     <!-- The `react-native-web` recommended style reset: https://necolas.github.io/react-native-web/docs/setup/#root-element -->
     <style id="expo-reset">
       /* These styles make the body full-height */

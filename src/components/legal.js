@@ -10,7 +10,7 @@ export const UPDATED = '24 December 2026';
 
 export function LegalPage({ title, intro, sections }) {
   return (
-    <Screen>
+    <Screen card>
       <H2>{title}</H2>
       <Hint style={{ marginBottom: 8 }}>Last updated {UPDATED}</Hint>
       {intro ? <P>{intro}</P> : null}
@@ -27,9 +27,9 @@ export function LegalPage({ title, intro, sections }) {
 
 // Small row of links for the bottom of the welcome screen and the Me tab.
 export function LegalLinks() {
-  const link = { color: C.ink, textDecorationLine: 'underline', fontSize: 14 };
+  const link = { color: C.ink, textDecorationLine: 'underline', fontSize: 15 };
   return (
-    <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 16, marginTop: 16 }}>
+    <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 20 }}>
       <Link href="/privacy" style={link}>Privacy policy</Link>
       <Link href="/terms" style={link}>Terms</Link>
       <Link href="/delete-data" style={link}>Delete my data</Link>

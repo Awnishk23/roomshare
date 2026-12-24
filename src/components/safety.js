@@ -40,8 +40,8 @@ export function useSafety(person, { onBlocked } = {}) {
 
   const buttons = (
     <>
-      <Button small kind="ghost" title={reported ? 'Reported' : 'Report'} disabled={reported} onPress={() => setMode('report')} accessibilityLabel={reported ? `You reported ${person?.name}` : `Report ${person?.name}`} />
-      <Button small kind="ghost" title="Block" onPress={() => setMode('block')} accessibilityLabel={`Block ${person?.name}`} />
+      <Button small kind="ghost" icon="flag" title={reported ? 'Reported' : 'Report'} disabled={reported} onPress={() => setMode('report')} accessibilityLabel={reported ? `You reported ${person?.name}` : `Report ${person?.name}`} />
+      <Button small kind="ghost" icon="ban" title="Block" onPress={() => setMode('block')} accessibilityLabel={`Block ${person?.name}`} />
     </>
   );
 

@@ -1,7 +1,7 @@
 // Matches tab: everyone compatible with you, best first, with search and filters.
 import { useCallback, useState } from 'react';
 import { router, useFocusEffect } from 'expo-router';
-import { FlatList, RefreshControl, View } from 'react-native';
+import { FlatList, RefreshControl, useWindowDimensions, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { H2, Hint, Button, Empty, Err, Loading, Label, Chips, SearchField, s as ui } from '../../components/ui';
 import { InviteButton } from '../../components/invite';
@@ -9,6 +9,7 @@ import { MatchCard, STATUS_TEXT } from '../../components/profile';
 import { AREAS, HOUSING } from '../../lib/engine';
 import { searchMatches } from '../../lib/search';
 import { api, IS_DEMO } from '../../data';
+import { useWide } from '../../theme';
 
 const MIN_SCORES = [{ label: 'Any score', value: 0 }, { label: '60+', value: 60 }, { label: '70+', value: 70 }, { label: '80+', value: 80 }];
 
@@ -21,6 +22,9 @@ export default function Matches() {
   const [showFilters, setShowFilters] = useState(false);
   const [f, setF] = useState({ min: 0, area: '', housing: -1 });
   const [search, setSearch] = useState('');
+  const wide = useWide(); // two people side by side on wide screens
+  const { width } = useWindowDimensions();
+  const half = (Math.min(width, 1168) - 48 - 16) / 2;
 
   const load = useCallback(async () => {
     try {
@@ -42,7 +46,7 @@ export default function Matches() {
     finally { setBusyId(null); }
   }
 
-  if (!data) return <View style={{ flex: 1, padding: 16 }}>{error ? <><Err>{error}</Err><Button title="Try again" onPress={load} /></> : <Loading />}</View>;
+  if (!data) return <View style={[ui.wrap, { padding: 16 }]}>{error ? <><Err>{error}</Err><Button title="Try again" onPress={load} /></> : <Loading />}</View>;
 
   const all = data.matches;
   const list = all.filter(({ profile: p, match: m }) => m.score >= f.min && (!f.area || p.areas.includes(f.area)) && (f.housing < 0 || p.housing === f.housing));
@@ -55,10 +59,10 @@ export default function Matches() {
       <Hint>{all.length} compatible {all.length === 1 ? 'person' : 'people'} in Bengaluru, best first.{IS_DEMO ? ' Sample profiles for this demo.' : ''}</Hint>
       <View style={ui.row}>
         {all.length ? <SearchField label="Search your matches" placeholder="Search name, area, job" value={search} onChange={setSearch} /> : null}
-        <Button small kind="ghost" title={showFilters ? 'Hide filters' : 'Filters'} onPress={() => setShowFilters(!showFilters)} style={{ minHeight: 48 }} />
+        <Button small kind="ghost" icon="filter" title={showFilters ? 'Hide filters' : 'Filters'} onPress={() => setShowFilters(!showFilters)} style={{ minHeight: 48 }} />
       </View>
       {showFilters ? (
-        <View style={{ marginBottom: 10 }}>
+        <View style={[ui.card, { marginTop: 14, marginBottom: 0, paddingTop: 4 }]}>
           <Label>Minimum score</Label>
           <Chips options={MIN_SCORES} value={f.min} onChange={(v) => setF({ ...f, min: v })} />
           <Label>Area</Label>
@@ -75,38 +79,39 @@ export default function Matches() {
 
   return (
     <SafeAreaView style={ui.screen} edges={[]}>
-      <View style={ui.wrap}>
-        <FlatList
-          data={shown}
-          keyboardShouldPersistTaps="handled"
-          keyExtractor={(x) => x.profile.id}
-          contentContainerStyle={ui.pad}
-          ListHeaderComponent={header}
-          refreshControl={<RefreshControl refreshing={refreshing} onRefresh={async () => { setRefreshing(true); await load(); setRefreshing(false); }} />}
-          ListEmptyComponent={
-            <View>
-              <Empty>{data.hidden ? 'Your profile is hidden, so matching is paused. Turn it back on from the Me tab.'
-                : searching && list.length ? `No one found for "${search.trim()}". Try a name, an area like HSR, or a job like designer.`
-                : all.length ? 'No one matches these filters. Try widening them.'
-                : 'No matches yet. As more people join, they will show up here. Check that your dates and dealbreakers are not too strict, and invite friends who are moving too.'}</Empty>
-              {data.hidden || all.length ? null : <View style={[ui.row, { justifyContent: 'center' }]}><InviteButton /></View>}
-              {searching && list.length ? <View style={[ui.row, { justifyContent: 'center' }]}><Button small kind="ghost" title="Clear search" onPress={() => setSearch('')} /></View> : null}
-            </View>
-          }
-          renderItem={({ item }) => {
-            const c = conns[item.profile.id];
-            return (
-              <MatchCard item={item} status={c ? STATUS_TEXT[c.status] : ''} onOpen={() => router.push(`/person/${item.profile.id}`)}
-                actions={<>
-                  <Button small kind="ghost" title="View profile" onPress={() => router.push(`/person/${item.profile.id}`)} />
-                  {!c ? <Button small kind="accent" title="Interested" busy={busyId === item.profile.id} onPress={() => interested(item.profile.id)} accessibilityLabel={`Interested in ${item.profile.name}`} /> : null}
-                  {c?.status === 'incoming' ? <Button small kind="accent" title="Accept" busy={busyId === item.profile.id} onPress={() => interested(item.profile.id)} /> : null}
-                </>}
-              />
+      <FlatList
+        key={wide ? 'wide' : 'phone'}
+        numColumns={wide ? 2 : 1}
+        columnWrapperStyle={wide ? { gap: 16 } : undefined}
+        data={shown}
+        keyboardShouldPersistTaps="handled"
+        keyExtractor={(x) => x.profile.id}
+        contentContainerStyle={[ui.pad, ui.center, { maxWidth: wide ? 1168 : 720 }, wide && ui.padWide]}
+        ListHeaderComponent={header}
+        refreshControl={<RefreshControl refreshing={refreshing} onRefresh={async () => { setRefreshing(true); await load(); setRefreshing(false); }} />}
+        ListEmptyComponent={
+          <View>
+            <Empty icon={searching ? 'search' : 'users'}>{data.hidden ? 'Your profile is hidden, so matching is paused. Turn it back on from the Me tab.'
+              : searching && list.length ? `No one found for "${search.trim()}". Try a name, an area like HSR, or a job like designer.`
+              : all.length ? 'No one matches these filters. Try widening them.'
+              : 'No matches yet. As more people join, they will show up here. Check that your dates and dealbreakers are not too strict, and invite friends who are moving too.'}</Empty>
+            {data.hidden || all.length ? null : <View style={[ui.row, { justifyContent: 'center' }]}><InviteButton /></View>}
+            {searching && list.length ? <View style={[ui.row, { justifyContent: 'center' }]}><Button small kind="ghost" title="Clear search" onPress={() => setSearch('')} /></View> : null}
+          </View>
+        }
+        renderItem={({ item }) => {
+          const c = conns[item.profile.id];
+          return (
+            <MatchCard item={item} style={wide && { width: half, marginBottom: 16 }} status={c ? STATUS_TEXT[c.status] : ''} onOpen={() => router.push(`/person/${item.profile.id}`)}
+              actions={<>
+                <Button small kind="ghost" title="View profile" style={{ flexGrow: 1 }} onPress={() => router.push(`/person/${item.profile.id}`)} />
+                {!c ? <Button small kind="accent" icon="heart" title="Interested" style={{ flexGrow: 1 }} busy={busyId === item.profile.id} onPress={() => interested(item.profile.id)} accessibilityLabel={`Interested in ${item.profile.name}`} /> : null}
+                {c?.status === 'incoming' ? <Button small kind="accent" icon="check" title="Accept" style={{ flexGrow: 1 }} busy={busyId === item.profile.id} onPress={() => interested(item.profile.id)} /> : null}
+              </>}
+            />
             );
           }}
         />
-      </View>
     </SafeAreaView>
   );
 }

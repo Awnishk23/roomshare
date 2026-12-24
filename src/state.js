@@ -25,12 +25,30 @@ export function AppProvider({ children }) {
   // Load your profile once at start (also covers opening a deep link directly).
   useEffect(() => { reloadMe().catch(() => {}); }, [reloadMe]);
 
+  // Counts for the red dots on Requests and Chats, kept up to date while you are signed in.
+  const [badges, setBadges] = useState({});
+  const member = !!(signedIn && me);
+  useEffect(() => {
+    if (!member) { setBadges({}); return undefined; }
+    let live = true;
+    const refresh = () => api.getConnections().then((cs) => {
+      if (!live) return;
+      setBadges({
+        requests: cs.filter((c) => c.status === 'incoming').length,
+        chats: cs.filter((c) => c.status === 'accepted' && c.unread).length,
+      });
+    }).catch(() => {});
+    refresh();
+    const stop = api.subscribeConnections(refresh);
+    return () => { live = false; stop(); };
+  }, [member]);
+
   const startEditing = useCallback((m) => { setDraft(JSON.parse(JSON.stringify(m))); setEditing(true); }, []);
   const startSignup = useCallback(() => { setDraft(blankProfile()); setEditing(false); }, []);
   const updateDraft = useCallback((patch) => setDraft((d) => ({ ...d, ...(typeof patch === 'function' ? patch(d) : patch) })), []);
 
-  const value = useMemo(() => ({ me, signedIn, setMe, reloadMe, draft, updateDraft, editing, startEditing, startSignup, loginEmail, setLoginEmail }),
-    [me, signedIn, reloadMe, draft, updateDraft, editing, startEditing, startSignup, loginEmail]);
+  const value = useMemo(() => ({ me, signedIn, badges, setMe, reloadMe, draft, updateDraft, editing, startEditing, startSignup, loginEmail, setLoginEmail }),
+    [me, signedIn, badges, reloadMe, draft, updateDraft, editing, startEditing, startSignup, loginEmail]);
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }
 

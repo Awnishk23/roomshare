@@ -48,7 +48,7 @@ src/app/                  Screens (Expo Router: every file is a route)
   person/[id].js          match detail
   chat/[id].js            chat
   move-in/[id].js         move-in check
-src/components/           Buttons, chips, cards, report/block dialogs
+src/components/           Buttons, chips, cards, icons, top menu, first-page picture, report/block dialogs
 src/data/                 demo.js, supabase.js, samples.js (demo people), profile.js
 src/lib/engine.js         re-exports the matching engine
 supabase/
