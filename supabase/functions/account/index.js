@@ -1,0 +1,71 @@
+// POST /functions/v1/account
+// { action: 'sign-in', who, password }    -> who is a username or an email. Returns a session.
+// { action: 'save', username, password }  -> signed in: sets your username (first time only)
+//                                            and password. Returns a fresh session, because
+//                                            a new password signs out every device.
+//
+// Sign-in goes through here because Supabase itself only knows emails: the username
+// is matched to an email on the server, and that email is never sent back.
+import { serve, json, fail, admin, caller } from '../_shared/server.js';
+
+const WRONG = 'That username or password is not right. If you have not made a password yet, or forgot it, use an email code instead.';
+
+const must = ({ data, error }) => { if (error) throw error; return data; };
+
+// Checks a password with Supabase Auth. Uses its own client, because signing in
+// changes who a client acts as. Returns { session } or { error }.
+async function passwordSession(email, password) {
+  const { data, error } = await admin().auth.signInWithPassword({ email, password });
+  if (error) return { error };
+  return { session: { access_token: data.session.access_token, refresh_token: data.session.refresh_token } };
+}
+
+serve(async (req) => {
+  const db = admin();
+  const body = await req.json().catch(() => ({}));
+  const password = String(body.password || '');
+
+  if (body.action === 'sign-in') {
+    const who = String(body.who || '').slice(0, 254);
+    if (!who.trim() || !password) return fail('Enter your username and password.');
+    const [account] = must(await db.rpc('start_sign_in', { who }));
+    if (!account) return fail(WRONG, 401);
+    if (!account.allowed) return fail('Too many wrong tries. Wait 15 minutes, or use an email code instead.', 429);
+    const { session, error } = await passwordSession(account.email, password);
+    if (error?.code === 'invalid_credentials') return fail(WRONG, 401);
+    if (error?.status === 429) return fail('Roomshare is busy right now. Please try again in a minute.', 429);
+    if (error) throw error;
+    must(await db.rpc('clear_sign_in_tries', { who: account.user_id }));
+    return json({ session });
+  }
+
+  if (body.action === 'save') {
+    const user = await caller(req, db);
+    if (!user) return fail('Please sign in again.', 401);
+    if (!user.email) return fail('Your account has no email, so it cannot have a password.');
+    if (password.length < 8) return fail('Use at least 8 characters for your password.');
+    if (new TextEncoder().encode(password).length > 72) return fail('That password is too long. Use up to 72 characters.');
+
+    const had = must(await db.from('usernames').select('username').eq('user_id', user.id).maybeSingle());
+    if (!had) {
+      const wanted = String(body.username || '').trim().toLowerCase();
+      if (!/^[a-z0-9][a-z0-9_.]{2,19}$/.test(wanted)) {
+        return fail('Usernames are 3 to 20 characters: letters, numbers, dots and underscores.');
+      }
+      const got = must(await db.rpc('claim_username', { who: user.id, wanted }));
+      if (!got) return fail('That username is taken. Please try another one.', 409);
+    }
+
+    const { error } = await db.auth.admin.updateUserById(user.id, { password });
+    if (error) {
+      if (!had) await db.rpc('release_username', { who: user.id });
+      if (error.code === 'weak_password') return fail('That password is too easy to guess. Please try a stronger one.');
+      throw error;
+    }
+    must(await db.rpc('clear_sign_in_tries', { who: user.id }));
+    const { session } = await passwordSession(user.email, password);
+    return json({ session: session || null });
+  }
+
+  return fail('Unknown action');
+});

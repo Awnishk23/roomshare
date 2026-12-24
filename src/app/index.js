@@ -15,7 +15,7 @@ export default function Index() {
     api.init()
       .then(async (s) => {
         if (!s.signedIn) return setTo('/welcome');
-        if (!s.profileDone) return setTo('/onboarding/work-email');
+        if (!s.profileDone) return setTo(s.needsPassword ? '/onboarding/password' : '/onboarding/work-email');
         await reloadMe();
         setTo('/matches');
       })

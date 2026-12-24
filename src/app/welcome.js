@@ -7,7 +7,7 @@ import { useApp } from '../state';
 import { C } from '../theme';
 import { LegalLinks } from '../components/legal';
 
-const STEPS = ['Sign up with your email, then verify your work email', 'Answer 12 lifestyle questions in about 5 minutes', 'See ranked matches with a score and reasons', 'Chat once you both tap Interested'];
+const STEPS = ['Sign up with your email and make a username and password', 'Answer 12 lifestyle questions in about 5 minutes', 'See ranked matches with a score and reasons', 'Chat once you both tap Interested'];
 
 export default function Welcome() {
   const { startSignup, setLoginEmail } = useApp();
