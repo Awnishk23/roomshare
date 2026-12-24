@@ -2,10 +2,10 @@
 import { useCallback, useState } from 'react';
 import { router, useFocusEffect } from 'expo-router';
 import { Text, View } from 'react-native';
-import { Screen, H2, H3, Hint, Button, Badge, Card, Empty, Err, Loading, s as ui } from '../../components/ui';
+import { Screen, Button, Badge, Card, Empty, Err, Loading, PageHeading, SectionHeading, s as ui } from '../../components/ui';
 import { PersonHeader } from '../../components/profile';
 import { api } from '../../data';
-import { useWide } from '../../theme';
+import { C, useWide } from '../../theme';
 
 export default function Requests() {
   const [conns, setConns] = useState(null);
@@ -49,16 +49,15 @@ export default function Requests() {
   const side = wide && { flex: 1 };
   return (
     <Screen width={1120}>
-      <H2>Requests</H2>
-      <Hint>Chat opens only when you both say Interested, so no one gets spam.</Hint>
+      <PageHeading title="Requests" icon="heart" color={C.accSoft} intro="Chat opens only when you both say Interested, so no one gets spam." />
       <Err>{error}</Err>
       <View style={wide && { flexDirection: 'row', gap: 24 }}>
-        <View style={side}>
-          <H3 style={{ marginTop: 20, marginBottom: 10 }}>Incoming</H3>
+        <View style={[side, wide && { padding: 20, borderRadius: 22, backgroundColor: C.bg }]}>
+          <SectionHeading title="Incoming" icon="users" style={{ marginTop: 0 }} />
           {incoming.length ? incoming.map((c) => row(c, true)) : <Empty>No incoming requests right now.</Empty>}
         </View>
-        <View style={side}>
-          <H3 style={{ marginTop: 20, marginBottom: 10 }}>Sent</H3>
+        <View style={[side, wide && { padding: 20, borderRadius: 22, backgroundColor: C.soft }]}>
+          <SectionHeading title="Sent" icon="send" style={{ marginTop: 0 }} />
           {sent.length ? sent.map((c) => row(c, false)) : <Empty icon="heart">Tap Interested on a match to send a request.</Empty>}
         </View>
       </View>

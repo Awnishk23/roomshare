@@ -24,7 +24,7 @@ export function useRentSplit(onSend) {
       <Label>Bigger room pays more?</Label>
       <Chips options={['Split equally', '10% more', '20% more']} value={v.extra} onChange={(x) => setV({ ...v, extra: x })} />
       {r ? (
-        <View style={{ marginTop: 12, backgroundColor: C.soft, borderRadius: 10, padding: 10 }}>
+        <View style={{ marginTop: 12, backgroundColor: C.sun, borderRadius: 16, padding: 16 }}>
           <Text style={{ color: C.ink, fontSize: 15 }}>{rentSplitText(input, r)}</Text>
         </View>
       ) : <Hint style={{ marginTop: 10 }}>Enter the rent to see each person's share.</Hint>}

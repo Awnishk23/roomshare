@@ -9,12 +9,12 @@ import { C } from '../theme';
 export const subline = (p) => `${AGES[p.age]} · ${p.role || 'Role not added'} · ${HOUSING[p.housing]}`;
 
 // Where, how much and when, each with its icon.
-export function Logistics({ p, style }) {
+export function Logistics({ p, style, color }) {
   return (
     <View style={[{ gap: 5 }, style]}>
-      <IconLine icon="pin">{p.areas.join(', ') || 'No areas yet'}</IconLine>
-      <IconLine icon="wallet">{BUDGETS[p.budget]} a month</IconLine>
-      <IconLine icon="calendar">Moving {fmtDate(p.moveIn)}</IconLine>
+      <IconLine icon="pin" color={color}>{p.areas.join(', ') || 'No areas yet'}</IconLine>
+      <IconLine icon="wallet" color={color}>{BUDGETS[p.budget]} a month</IconLine>
+      <IconLine icon="calendar" color={color}>Moving {fmtDate(p.moveIn)}</IconLine>
     </View>
   );
 }
@@ -31,14 +31,15 @@ export function FlatInfo({ p, full }) {
   );
 }
 
-export function PersonHeader({ p, score, size = 56, zoom }) {
+// strong: darker small text, for coloured backgrounds.
+export function PersonHeader({ p, score, size = 56, zoom, strong }) {
   return (
     <View style={{ flexDirection: 'row', gap: 14, alignItems: 'center' }}>
       <Avatar p={p} size={size} zoom={zoom} />
-      <View style={{ flex: 1, gap: 4 }}>
-        <Text style={{ fontSize: size > 60 ? 26 : 20, fontWeight: '700', letterSpacing: -0.3, color: C.ink }}>{p.name || 'Your name'}</Text>
+      <View style={{ flex: 1, minWidth: 0, gap: 4 }}>
+        <Text style={{ flexShrink: 1, fontSize: size > 60 ? 26 : 20, lineHeight: size > 60 ? 32 : 25, fontWeight: '700', letterSpacing: -0.3, color: C.ink }}>{p.name || 'Your name'}</Text>
         <VerifiedBadge p={p} />
-        <Text style={ui.hint}>{subline(p)}</Text>
+        <Text style={[ui.hint, strong && { color: C.ink }]}>{subline(p)}</Text>
       </View>
       {score != null ? <Score value={score} /> : null}
     </View>
@@ -85,7 +86,8 @@ export function MatchCard({ item, status, onOpen, actions, style }) {
   const { profile: p, match: m } = item;
   return (
     <Card style={style}>
-      <Pressable accessibilityRole="button" accessibilityLabel={`${p.name}, ${m.score} percent match. View profile`} onPress={onOpen} style={{ flexGrow: 1 }}>
+      <Pressable accessibilityRole="button" accessibilityLabel={`${p.name}, ${m.score} percent match. View profile`} onPress={onOpen}
+        style={({ hovered, pressed }) => [{ flexGrow: 1, borderRadius: 14, padding: 8, margin: -8 }, (hovered || pressed) && { backgroundColor: C.soft }]}>
         <PersonHeader p={p} score={m.score} />
         <View style={{ marginTop: 6 }}><Reasons items={m.reasons} /></View>
         <Stretches items={m.stretch} />

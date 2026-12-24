@@ -1,19 +1,18 @@
 // Sign-up step 4: bio, interests and the 12 lifestyle questions in 6 short steps.
 import { useRef, useState } from 'react';
 import { router } from 'expo-router';
-import { ScrollView, Text, View } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
-import { H2, Hint, Field, Button, Err, Label, Chips, Segmented, Progress, s as ui } from '../../components/ui';
+import { Text, View } from 'react-native';
+import { Screen, Hint, Field, Button, Err, Label, Chips, Segmented, Progress, Card, PageHeading, StepProgress, s as ui } from '../../components/ui';
 import { QUESTIONS, IMPORTANCE, INTERESTS } from '../../lib/engine';
 import { useApp } from '../../state';
-import { C, useWide } from '../../theme';
+import { C } from '../../theme';
 
 const STEPS = ['About you', 'Daily rhythm', 'Home', 'Food', 'Habits', 'Social'];
+const STEP_ICONS = { 'About you': 'user', 'Daily rhythm': 'moon', Home: 'home', Food: 'food', Habits: 'sparkles', Social: 'users' };
 
 export default function Questions() {
   const { draft: p, updateDraft: set, editing } = useApp();
   const [step, setStep] = useState(0);
-  const wide = useWide();
   const [error, setError] = useState('');
   const scroller = useRef(null);
   const go = (n) => { setStep(n); setError(''); scroller.current?.scrollTo({ y: 0, animated: false }); };
@@ -26,12 +25,12 @@ export default function Questions() {
 
   const group = STEPS[step];
   return (
-    <SafeAreaView style={[ui.screen, !wide && { backgroundColor: C.bg }]} edges={['bottom']}>
-        <ScrollView ref={scroller} contentContainerStyle={[ui.pad, ui.center, { maxWidth: 720 }, wide && { paddingTop: 32 }]} keyboardShouldPersistTaps="handled">
-          <View style={wide && [ui.card, { padding: 32 }]}>
-          <Hint>{editing ? '' : 'Step 4 of 4 · '}{group} ({step + 1} of {STEPS.length})</Hint>
+    <Screen art={!editing} width={720} scrollRef={scroller}>
+      {editing ? null : <StepProgress step={4} />}
+      <PageHeading title={group} icon={STEP_ICONS[group]} color={C.accSoft} />
+      <Card>
+          <Hint>{group} ({step + 1} of {STEPS.length})</Hint>
           <Progress value={(step + 1) / STEPS.length} />
-          <H2>{group}</H2>
           {step === 0 ? (
             <>
               <Field label="Short bio" value={p.bio} onChangeText={(t) => set({ bio: t.slice(0, 240) })} multiline
@@ -56,8 +55,7 @@ export default function Questions() {
             {step > 0 ? <Button kind="ghost" title="Back" onPress={() => go(step - 1)} /> : null}
             <Button kind="accent" title={step === STEPS.length - 1 ? 'See my profile' : 'Next'} onPress={next} />
           </View>
-          </View>
-        </ScrollView>
-    </SafeAreaView>
+      </Card>
+    </Screen>
   );
 }

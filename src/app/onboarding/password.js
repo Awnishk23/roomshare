@@ -3,7 +3,8 @@
 import { useEffect, useState } from 'react';
 import { router, useLocalSearchParams } from 'expo-router';
 import { Text, View } from 'react-native';
-import { Screen, H2, Hint, P, Field, Button, Err, Loading, s as ui } from '../../components/ui';
+import { Screen, Hint, P, Field, Button, Err, Loading, Card, PageHeading, StepProgress, s as ui } from '../../components/ui';
+import { C } from '../../theme';
 import { api, IS_DEMO } from '../../data';
 import { accountError } from '../../data/account';
 import { useApp } from '../../state';
@@ -43,19 +44,22 @@ export default function Password() {
   }
   if (saved) {
     return (
-      <Screen art={!fromMe} card width={fromMe ? 560 : undefined}>
-        <H2>Saved</H2>
-        <P>Next time, sign in with your username <Text style={{ fontWeight: '800' }}>{account.username || username}</Text> and your new password. Other devices have been signed out.</P>
-        <View style={ui.row}><Button title="Done" onPress={next} /></View>
+      <Screen art={!fromMe} width={560}>
+        <PageHeading title="Saved" icon="check" color={C.accSoft} />
+        <Card>
+          <P>Next time, sign in with your username <Text style={{ fontWeight: '800' }}>{account.username || username}</Text> and your new password. Other devices have been signed out.</P>
+          <View style={ui.row}><Button title="Done" onPress={next} /></View>
+        </Card>
       </Screen>
     );
   }
 
   const has = !!account.username;
   return (
-    <Screen art={!fromMe} card width={fromMe ? 560 : undefined}>
-      {me || has ? null : <Hint>Step 1 of 4</Hint>}
-      <H2>{has ? 'Set a new password' : 'Make a username and password'}</H2>
+    <Screen art={!fromMe} width={560}>
+      {me || has ? null : <StepProgress step={1} />}
+      <PageHeading title={has ? 'Set a new password' : 'Make a username and password'} icon="lock" color={fromMe ? C.sun : C.accSoft} />
+      <Card>
       <Hint>{has ? 'You will use it the next time you sign in.' : 'You will use these the next time you sign in. Other people never see your username.'}</Hint>
       {has ? (
         <P style={{ marginTop: 12 }}>Your username is <Text style={{ fontWeight: '800' }}>{account.username}</Text>.</P>
@@ -77,6 +81,7 @@ export default function Password() {
           <Button kind="ghost" small title={fromMe ? 'Cancel' : has ? 'Keep my old password' : 'Not now'} disabled={busy} onPress={next} />
         </View>
       ) : null}
+      </Card>
     </Screen>
   );
 }

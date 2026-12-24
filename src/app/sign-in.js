@@ -3,7 +3,8 @@
 import { useState } from 'react';
 import { router } from 'expo-router';
 import { View } from 'react-native';
-import { Screen, H2, Hint, Field, Button, Err, s as ui } from '../components/ui';
+import { Screen, Hint, Field, Button, Err, Card, PageHeading, s as ui } from '../components/ui';
+import { C } from '../theme';
 import { api, IS_DEMO } from '../data';
 import { useApp } from '../state';
 
@@ -35,32 +36,34 @@ export default function SignIn() {
   }
 
   return (
-    <Screen art>
-      <H2>Welcome back</H2>
-      <Field label="Username" value={who} onChangeText={(t) => { setWho(t); setError(''); }} autoCapitalize="none" autoCorrect={false}
-        autoComplete="username" textContentType="username" editable={!busy && !signedIn} hint="Your email works here too." />
-      <Field label="Password" value={password} onChangeText={(t) => { setPassword(t); setError(''); }} password
-        autoCapitalize="none" autoCorrect={false} autoComplete="current-password" textContentType="password" editable={!busy && !signedIn} onSubmitEditing={signIn} />
-      <Err>{error}</Err>
-      <View style={ui.row}>
-        <Button kind="accent" title={signedIn ? 'Try again' : 'Sign in'} onPress={signIn} busy={busy} style={{ flex: 1 }} />
-      </View>
-      {IS_DEMO ? <Hint style={{ marginTop: 12 }}>Demo mode: use the username and password you made on this device.</Hint> : null}
-      {signedIn ? null : (
-        <>
-          <View style={{ marginTop: 28 }}>
-            <Hint>Forgot your password, or never made one?</Hint>
-            <View style={ui.row}><Button kind="ghost" icon="mail" title="Sign in with an email code" style={{ flex: 1 }} disabled={busy} onPress={byEmail} /></View>
-          </View>
-          <View style={{ marginTop: 20 }}>
-            <View style={[ui.row, { marginTop: 0 }]}>
+    <Screen art width={560}>
+      <PageHeading title="Welcome back" icon="lock" color={C.accSoft} />
+      <Card>
+        <Field label="Username" value={who} onChangeText={(t) => { setWho(t); setError(''); }} autoCapitalize="none" autoCorrect={false}
+          autoComplete="username" textContentType="username" editable={!busy && !signedIn} hint="Your email works here too." />
+        <Field label="Password" value={password} onChangeText={(t) => { setPassword(t); setError(''); }} password
+          autoCapitalize="none" autoCorrect={false} autoComplete="current-password" textContentType="password" editable={!busy && !signedIn} onSubmitEditing={signIn} />
+        <Err>{error}</Err>
+        <View style={ui.row}>
+          <Button kind="accent" title={signedIn ? 'Try again' : 'Sign in'} onPress={signIn} busy={busy} style={{ flex: 1 }} />
+        </View>
+        {IS_DEMO ? <Hint style={{ marginTop: 12 }}>Demo mode: use the username and password you made on this device.</Hint> : null}
+        {signedIn ? null : (
+          <>
+            <View style={{ marginTop: 28 }}>
+              <Hint>Forgot your password, or never made one?</Hint>
+              <View style={ui.row}><Button kind="ghost" icon="mail" title="Sign in with an email code" style={{ flex: 1 }} disabled={busy} onPress={byEmail} /></View>
+            </View>
+            <View style={{ marginTop: 20 }}>
+              <View style={[ui.row, { marginTop: 0 }]}>
               <Hint>New to Roomshare?</Hint>
               <Button kind="link" small title="Sign up instead" disabled={busy}
                 onPress={() => { setLoginEmail(''); startSignup(); router.replace('/onboarding/email'); }} />
             </View>
-          </View>
-        </>
-      )}
+            </View>
+          </>
+        )}
+      </Card>
     </Screen>
   );
 }

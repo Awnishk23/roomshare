@@ -10,13 +10,13 @@ import { HomeScene } from './scene';
 // A page. The whole width scrolls, and the content sits in the middle.
 // card: puts the content on a white card on wide screens. For forms and reading.
 // art: on wide screens, shows the picture beside the content. For signing up and in.
-export function Screen({ children, edges = ['bottom'], style, width = 720, card, art }) {
+export function Screen({ children, edges = ['bottom'], style, width = 720, card, art, scrollRef }) {
   const wide = useWide();
   const split = art && wide;
   const boxed = card && wide && !split;
-  const plain = split || ((card || art) && !wide);
+  const plain = split || (card && !art && !wide);
   const body = (
-    <ScrollView style={{ flex: 1 }} contentContainerStyle={[s.pad, s.center, { maxWidth: split ? 480 : width }, wide && s.padWide, wide && !split && { maxWidth: width + 48 }, split && { paddingTop: 56 }, style]} keyboardShouldPersistTaps="handled">
+    <ScrollView ref={scrollRef} style={{ flex: 1 }} contentContainerStyle={[s.pad, s.center, { maxWidth: split ? 480 : width }, wide && s.padWide, wide && !split && { maxWidth: width + 48 }, split && { paddingTop: 56 }, style]} keyboardShouldPersistTaps="handled">
       {boxed ? <View style={[s.card, { padding: 32 }]}>{children}</View> : children}
     </ScrollView>
   );
@@ -38,6 +38,49 @@ export function Screen({ children, edges = ['bottom'], style, width = 720, card,
 export const H1 = (p) => <Text accessibilityRole="header" {...p} style={[s.h1, p.style]} />;
 export const H2 = (p) => <Text accessibilityRole="header" {...p} style={[s.h2, p.style]} />;
 export const H3 = (p) => <Text accessibilityRole="header" {...p} style={[s.h3, p.style]} />;
+
+// The coloured panel at the top of a page.
+// picture: on wide screens, shows the house instead of the icon.
+export function PageHeading({ title, intro, icon, color = C.sun, style, picture }) {
+  const wide = useWide();
+  return (
+    <View style={[{ flexDirection: 'row', alignItems: 'center', gap: 16, padding: wide ? 28 : 20, marginBottom: 20, borderRadius: 24, backgroundColor: color }, style]}>
+      <View style={{ flex: 1, minWidth: 0 }}>
+        <View style={{ width: 44, height: 5, borderRadius: 3, backgroundColor: C.acc, marginBottom: 16 }} />
+        <Text accessibilityRole="header" style={{ fontSize: wide ? 40 : 32, lineHeight: wide ? 44 : 37, fontWeight: '800', letterSpacing: -1, color: C.ink }}>{title}</Text>
+        {intro ? <Text style={{ fontSize: 16, lineHeight: 23, color: C.ink, marginTop: 10 }}>{intro}</Text> : null}
+      </View>
+      {picture && wide ? <View style={{ width: 230, height: 180, marginVertical: -28, marginRight: 12 }}><HomeScene /></View> : (
+      <View style={{ width: wide ? 64 : 52, height: wide ? 64 : 52, borderRadius: wide ? 20 : 17, backgroundColor: C.ink, alignItems: 'center', justifyContent: 'center' }}>
+        <Icon name={icon} size={wide ? 28 : 23} color={C.sun} />
+      </View>
+      )}
+    </View>
+  );
+}
+
+// A smaller heading with an icon, for a part of a page.
+export function SectionHeading({ title, icon, style }) {
+  return (
+    <View style={[{ flexDirection: 'row', alignItems: 'center', gap: 12, marginTop: 20, marginBottom: 12 }, style]}>
+      <View style={{ width: 42, height: 42, borderRadius: 14, backgroundColor: C.accSoft, alignItems: 'center', justifyContent: 'center' }}><Icon name={icon} size={21} color={C.acc} /></View>
+      <H3 style={{ flexShrink: 1, marginTop: 0, marginBottom: 0 }}>{title}</H3>
+    </View>
+  );
+}
+
+// Where you are in the 4 sign-up steps.
+export function StepProgress({ step }) {
+  return (
+    <View style={{ gap: 8, marginBottom: 14 }}>
+      <Text style={[s.hint, { fontWeight: '600' }]}>Step {step} of 4</Text>
+      <View style={{ flexDirection: 'row', gap: 6 }}>
+        {[1, 2, 3, 4].map((n) => <View key={n} style={{ height: 6, flex: 1, borderRadius: 3, backgroundColor: n <= step ? C.acc : C.line }} />)}
+      </View>
+    </View>
+  );
+}
+
 export const P = (p) => <Text {...p} style={[s.p, p.style]} />;
 export const Hint = (p) => <Text {...p} style={[s.hint, p.style]} />;
 export const Label = (p) => <Text {...p} style={[s.label, p.style]} />;
@@ -177,7 +220,7 @@ export const Card = ({ children, style }) => <View style={[s.card, style]}>{chil
 export function Badge({ children, tone, icon }) {
   const [box, color] = { ok: [s.badgeOk, C.ok], warn: [s.badgeWarn, '#7a4d00'], acc: [s.badgeAcc, C.acc] }[tone] || [null, C.ink];
   return (
-    <View style={[s.badge, box]}>
+    <View style={[s.badge, { maxWidth: '100%', flexShrink: 1 }, box]}>
       {icon ? <Icon name={icon} size={14} color={color} /> : null}
       <Text style={[s.badgeText, { color }]}>{children}</Text>
     </View>
@@ -230,7 +273,7 @@ export function Score({ value, size = 64 }) {
   const r = size / 2 - 3;
   const round = 2 * Math.PI * r;
   return (
-    <View style={{ width: size, height: size, alignItems: 'center', justifyContent: 'center' }} accessibilityLabel={`${value} percent match`}>
+    <View style={{ width: size, height: size, flexShrink: 0, alignItems: 'center', justifyContent: 'center', borderRadius: size / 2, backgroundColor: C.bg }} accessibilityLabel={`${value} percent match`}>
       <View style={{ position: 'absolute', transform: [{ rotate: '-90deg' }] }}>
         <Svg width={size} height={size}>
           <Circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke={C.accSoft} strokeWidth={6} />
@@ -334,7 +377,7 @@ export const s = StyleSheet.create({
   inputFocus: { borderColor: C.acc, boxShadow: '0 0 0 3px #fdeaf1' },
   searchIcon: { position: 'absolute', left: 14, top: 15, pointerEvents: 'none' },
   clear: { position: 'absolute', right: 2, top: 2, width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
-  card: { borderWidth: 1, borderColor: C.line, borderRadius: 18, padding: 18, marginBottom: 14, backgroundColor: C.card, boxShadow: SHADOW },
+  card: { borderWidth: 1, borderColor: C.line, borderRadius: 20, padding: 18, marginBottom: 16, backgroundColor: C.card, boxShadow: SHADOW },
   badge: { alignSelf: 'flex-start', flexDirection: 'row', alignItems: 'center', gap: 5, borderRadius: 99, paddingHorizontal: 10, paddingVertical: 3, backgroundColor: '#f1eee8' },
   badgeOk: { backgroundColor: C.okSoft },
   badgeWarn: { backgroundColor: '#fff0cc' },
