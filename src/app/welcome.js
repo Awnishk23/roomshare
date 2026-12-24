@@ -1,7 +1,7 @@
 // The first page of the website, for people who are not signed in.
 import { useRef } from 'react';
 import { router } from 'expo-router';
-import { Text, View, ScrollView } from 'react-native';
+import { Text, View, ScrollView, useWindowDimensions } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Avatar, Badge, Button, Hint, IconLine, P, Score, s as ui } from '../components/ui';
 import { Icon } from '../components/icons';
@@ -55,6 +55,7 @@ function ExampleMatch({ style }) {
 export default function Welcome() {
   const { startSignup, setLoginEmail } = useApp();
   const wide = useWide();
+  const roomy = useWindowDimensions().width >= 1240; // enough space for the example card to overlap the gap
   const scroller = useRef(null);
   const tops = useRef({});
   const place = (name) => (e) => { tops.current[name] = e.nativeEvent.layout.y; };
@@ -73,7 +74,7 @@ export default function Welcome() {
         <Band color={C.sun}>
           <View style={[row, { gap: wide ? 40 : 28 }]}>
             <View style={{ flex: wide ? 1 : undefined, justifyContent: 'center', paddingTop: wide ? 40 : 20, paddingBottom: wide ? 72 : 0 }}>
-              <Text accessibilityRole="header" aria-level={1} style={{ fontSize: wide ? 56 : 38, lineHeight: wide ? 58 : 40, fontWeight: '800', letterSpacing: wide ? -1.8 : -1.2, color: C.ink }}>
+              <Text accessibilityRole="header" aria-level={1} style={{ fontSize: roomy ? 56 : wide ? 46 : 38, lineHeight: roomy ? 58 : wide ? 49 : 40, fontWeight: '800', letterSpacing: wide ? -1.8 : -1.2, color: C.ink }}>
                 Find a verified roommate who lives the way you do, before you land.
               </Text>
               <P style={{ fontSize: 18, lineHeight: 27, marginTop: 18, maxWidth: 480 }}>Verified people, real compatibility, lower rent. Built for people moving to Bengaluru for work.</P>
@@ -84,7 +85,7 @@ export default function Welcome() {
             </View>
             <View style={{ flex: wide ? 1.05 : undefined, height: wide ? 580 : 300 }}>
               <HomeScene />
-              {wide ? <ExampleMatch style={{ position: 'absolute', left: -104, bottom: 28 }} /> : null}
+              {wide ? <ExampleMatch style={{ position: 'absolute', left: roomy ? -104 : -24, bottom: 28 }} /> : null}
             </View>
           </View>
         </Band>
