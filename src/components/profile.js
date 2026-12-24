@@ -35,8 +35,8 @@ export function PersonHeader({ p, score, size = 56, zoom }) {
   return (
     <View style={{ flexDirection: 'row', gap: 14, alignItems: 'center' }}>
       <Avatar p={p} size={size} zoom={zoom} />
-      <View style={{ flex: 1, gap: 4 }}>
-        <Text style={{ fontSize: size > 60 ? 26 : 20, fontWeight: '700', letterSpacing: -0.3, color: C.ink }}>{p.name || 'Your name'}</Text>
+      <View style={{ flex: 1, minWidth: 0, gap: 4 }}>
+        <Text style={{ flexShrink: 1, fontSize: size > 60 ? 26 : 20, lineHeight: size > 60 ? 32 : 25, fontWeight: '700', letterSpacing: -0.3, color: C.ink }}>{p.name || 'Your name'}</Text>
         <VerifiedBadge p={p} />
         <Text style={ui.hint}>{subline(p)}</Text>
       </View>
@@ -85,7 +85,8 @@ export function MatchCard({ item, status, onOpen, actions, style }) {
   const { profile: p, match: m } = item;
   return (
     <Card style={style}>
-      <Pressable accessibilityRole="button" accessibilityLabel={`${p.name}, ${m.score} percent match. View profile`} onPress={onOpen} style={{ flexGrow: 1 }}>
+      <Pressable accessibilityRole="button" accessibilityLabel={`${p.name}, ${m.score} percent match. View profile`} onPress={onOpen}
+        style={({ hovered, pressed }) => [{ flexGrow: 1, borderRadius: 14, padding: 8, margin: -8 }, (hovered || pressed) && { backgroundColor: C.soft }]}>
         <PersonHeader p={p} score={m.score} />
         <View style={{ marginTop: 6 }}><Reasons items={m.reasons} /></View>
         <Stretches items={m.stretch} />

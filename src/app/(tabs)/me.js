@@ -2,7 +2,7 @@
 import { useCallback, useState } from 'react';
 import { router, useFocusEffect } from 'expo-router';
 import { Text, View } from 'react-native';
-import { Screen, H2, H3, Hint, Button, Card, ListRow, Dialog, Err, Loading, P, Toggle, s as ui } from '../../components/ui';
+import { Screen, Hint, Button, Card, ListRow, Dialog, Err, Loading, P, Toggle, PageHeading, SectionHeading, s as ui } from '../../components/ui';
 import { ProfileCard } from '../../components/profile';
 import { PhotoButtons } from '../../components/photo';
 import { api, IS_DEMO } from '../../data';
@@ -46,10 +46,11 @@ export default function Me() {
 
   return (
     <Screen width={1120}>
-      <H2 style={{ marginBottom: 14 }}>Me</H2>
+      <PageHeading title="Me" icon="user" color={C.accSoft} />
       <Err>{error}</Err>
       <View style={wide && { flexDirection: 'row', alignItems: 'flex-start', gap: 24 }}>
-        <View style={wide && { flex: 1 }}>
+        <View style={[wide && { flex: 1, minWidth: 0 }]}>
+          <SectionHeading title="Your profile" icon="user" style={{ marginTop: 0 }} />
           <ProfileCard p={me} />
           <PhotoButtons photo={me.photo} onChange={async (photo) => { await api.setPhoto(photo); await reloadMe(); }} />
           <View style={ui.row}>
@@ -59,20 +60,20 @@ export default function Me() {
           </View>
           {me.waitingDomain ? <Hint style={{ marginTop: 10 }}>Your work email is confirmed. We are checking {me.waitingDomain}, and your badge will appear once we approve it.</Hint> : null}
 
-          <H3 style={{ marginTop: 10, marginBottom: 10 }}>Your activity</H3>
-          <Card style={{ flexDirection: 'row', justifyContent: 'space-around' }}>
-            {[['Requests sent', stats.sent], ['Mutual accepts', stats.mutual], ['Move-ins', stats.moved]].map(([l, v]) => (
-              <View key={l} style={{ alignItems: 'center' }}>
+          <SectionHeading title="Your activity" icon="list" />
+          <Card style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
+            {[['Requests sent', stats.sent], ['Mutual accepts', stats.mutual], ['Move-ins', stats.moved]].map(([l, v], i) => (
+              <View key={l} style={{ flex: 1, minWidth: 68, alignItems: 'center', paddingVertical: 14, paddingHorizontal: 4, borderRadius: 14, backgroundColor: i === 1 ? C.accSoft : C.soft }}>
                 <Text style={{ fontSize: 26, fontWeight: '800', color: C.ink }}>{v}</Text>
-                <Text style={ui.hint}>{l}</Text>
+                <Text style={[ui.hint, { textAlign: 'center', fontSize: 13 }]}>{l}</Text>
               </View>
             ))}
           </Card>
 
         </View>
-        <View style={wide && { flex: 1.1 }}>
-          <Card style={!wide && { marginTop: 10 }}>
-            <H3 style={{ marginTop: 0 }}>Settings and safety</H3>
+        <View style={[wide && { flex: 1.1, minWidth: 0 }]}>
+          <SectionHeading title="Settings and safety" icon="shield" style={!wide && { marginTop: 20 }} />
+          <Card>
             {me.gender === 0 ? (
               <Toggle title="Women-only mode" value={me.womenOnly} disabled={!me.verified && !me.womenOnly} onChange={(v) => change({ womenOnly: v })}
                 hint={`See and be seen only by people who joined as women and confirmed a work email. We do not check ID, so video call first.${me.verified ? '' : ' Verify your work email to turn this on.'}`} />
@@ -85,14 +86,15 @@ export default function Me() {
               <Hint>Video call first. Meet in public. Never pay a deposit before seeing the flat. Report anyone who asks for money up front.</Hint>
             </View>
           </Card>
+          <SectionHeading title="Account" icon="lock" />
           <Card style={{ paddingVertical: 4 }}>
             <ListRow icon="ban" title="Blocked people" onPress={() => router.push('/blocked')} />
             <ListRow icon="lock" title="Username and password" onPress={() => router.push('/onboarding/password?from=me')} />
             <ListRow icon="signout" title="Sign out" onPress={signOut} />
             <ListRow icon="trash" title="Delete my account" danger last onPress={() => setConfirm(true)} />
           </Card>
-          <Card style={{ backgroundColor: C.soft }}>
-            <H3 style={{ marginTop: 0 }}>Bring your friends</H3>
+          <Card style={{ backgroundColor: C.sun, borderColor: C.sun }}>
+            <SectionHeading title="Bring your friends" icon="share" style={{ marginTop: 0 }} />
             <Hint>The more people moving to Bengaluru join, the better everyone's matches get.{invites.joined ? ` ${invites.joined} ${invites.joined === 1 ? 'person has' : 'people have'} joined with your link so far. Thank you!` : ''}</Hint>
             <View style={ui.row}><InviteButton kind="primary" /></View>
           </Card>

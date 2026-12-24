@@ -38,6 +38,32 @@ export function Screen({ children, edges = ['bottom'], style, width = 720, card,
 export const H1 = (p) => <Text accessibilityRole="header" {...p} style={[s.h1, p.style]} />;
 export const H2 = (p) => <Text accessibilityRole="header" {...p} style={[s.h2, p.style]} />;
 export const H3 = (p) => <Text accessibilityRole="header" {...p} style={[s.h3, p.style]} />;
+
+export function PageHeading({ title, intro, icon, color = C.sun, style }) {
+  const wide = useWide();
+  return (
+    <View style={[{ flexDirection: 'row', alignItems: 'center', gap: 16, padding: wide ? 28 : 20, marginBottom: 20, borderRadius: 24, backgroundColor: color }, style]}>
+      <View style={{ flex: 1, minWidth: 0 }}>
+        <View style={{ width: 44, height: 5, borderRadius: 3, backgroundColor: C.acc, marginBottom: 16 }} />
+        <Text accessibilityRole="header" style={{ fontSize: wide ? 40 : 32, lineHeight: wide ? 44 : 37, fontWeight: '800', letterSpacing: -1, color: C.ink }}>{title}</Text>
+        {intro ? <Text style={{ fontSize: 16, lineHeight: 23, color: C.ink, marginTop: 10 }}>{intro}</Text> : null}
+      </View>
+      <View style={{ width: wide ? 64 : 52, height: wide ? 64 : 52, borderRadius: wide ? 20 : 17, backgroundColor: C.ink, alignItems: 'center', justifyContent: 'center' }}>
+        <Icon name={icon} size={wide ? 28 : 23} color={C.sun} />
+      </View>
+    </View>
+  );
+}
+
+export function SectionHeading({ title, icon, style }) {
+  return (
+    <View style={[{ flexDirection: 'row', alignItems: 'center', gap: 12, marginTop: 20, marginBottom: 12 }, style]}>
+      <View style={{ width: 42, height: 42, borderRadius: 14, backgroundColor: C.accSoft, alignItems: 'center', justifyContent: 'center' }}><Icon name={icon} size={21} color={C.acc} /></View>
+      <H3 style={{ margin: 0 }}>{title}</H3>
+    </View>
+  );
+}
+
 export const P = (p) => <Text {...p} style={[s.p, p.style]} />;
 export const Hint = (p) => <Text {...p} style={[s.hint, p.style]} />;
 export const Label = (p) => <Text {...p} style={[s.label, p.style]} />;
@@ -177,7 +203,7 @@ export const Card = ({ children, style }) => <View style={[s.card, style]}>{chil
 export function Badge({ children, tone, icon }) {
   const [box, color] = { ok: [s.badgeOk, C.ok], warn: [s.badgeWarn, '#7a4d00'], acc: [s.badgeAcc, C.acc] }[tone] || [null, C.ink];
   return (
-    <View style={[s.badge, box]}>
+    <View style={[s.badge, { maxWidth: '100%', flexShrink: 1 }, box]}>
       {icon ? <Icon name={icon} size={14} color={color} /> : null}
       <Text style={[s.badgeText, { color }]}>{children}</Text>
     </View>
@@ -230,7 +256,7 @@ export function Score({ value, size = 64 }) {
   const r = size / 2 - 3;
   const round = 2 * Math.PI * r;
   return (
-    <View style={{ width: size, height: size, alignItems: 'center', justifyContent: 'center' }} accessibilityLabel={`${value} percent match`}>
+    <View style={{ width: size, height: size, flexShrink: 0, alignItems: 'center', justifyContent: 'center', borderRadius: size / 2, borderWidth: 1, borderColor: C.accSoft, backgroundColor: C.bg }} accessibilityLabel={`${value} percent match`}>
       <View style={{ position: 'absolute', transform: [{ rotate: '-90deg' }] }}>
         <Svg width={size} height={size}>
           <Circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke={C.accSoft} strokeWidth={6} />
@@ -334,7 +360,7 @@ export const s = StyleSheet.create({
   inputFocus: { borderColor: C.acc, boxShadow: '0 0 0 3px #fdeaf1' },
   searchIcon: { position: 'absolute', left: 14, top: 15, pointerEvents: 'none' },
   clear: { position: 'absolute', right: 2, top: 2, width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
-  card: { borderWidth: 1, borderColor: C.line, borderRadius: 18, padding: 18, marginBottom: 14, backgroundColor: C.card, boxShadow: SHADOW },
+  card: { borderWidth: 1, borderColor: C.line, borderRadius: 20, padding: 18, marginBottom: 16, backgroundColor: C.card, boxShadow: SHADOW },
   badge: { alignSelf: 'flex-start', flexDirection: 'row', alignItems: 'center', gap: 5, borderRadius: 99, paddingHorizontal: 10, paddingVertical: 3, backgroundColor: '#f1eee8' },
   badgeOk: { backgroundColor: C.okSoft },
   badgeWarn: { backgroundColor: '#fff0cc' },

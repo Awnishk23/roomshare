@@ -2,7 +2,7 @@
 import { useCallback, useState } from 'react';
 import { router, useFocusEffect } from 'expo-router';
 import { Pressable, Text, View } from 'react-native';
-import { Screen, H2, Badge, Card, Empty, Err, Loading, Button, Avatar, s as ui } from '../../components/ui';
+import { Screen, Badge, Card, Empty, Err, Loading, Button, Avatar, PageHeading, s as ui } from '../../components/ui';
 import { api } from '../../data';
 import { C } from '../../theme';
 import { moveInDue } from '../../lib/movein';
@@ -21,22 +21,21 @@ export default function Chats() {
   const due = conns.filter(moveInDue);
 
   return (
-    <Screen>
-      <H2>Chats</H2>
+    <Screen width={1120}>
+      <PageHeading title="Chats" icon="chat" color={C.sun} />
       <Err>{error}</Err>
-      <View style={{ height: 10 }} />
       {due.map((c) => (
-        <Card key={'due' + c.id} style={{ backgroundColor: C.soft }}>
-          <Text style={{ fontWeight: '700', color: C.ink, fontSize: 16 }}>Did you move in with {c.other.name}?</Text>
+        <Card key={'due' + c.id} style={{ backgroundColor: C.sun, borderColor: C.sun, padding: 22 }}>
+          <Text style={{ fontWeight: '800', color: C.ink, fontSize: 18, lineHeight: 24 }}>Did you move in with {c.other.name}?</Text>
           <View style={ui.row}><Button small title="Answer" onPress={() => router.push(`/move-in/${c.id}`)} /></View>
         </Card>
       ))}
       {conns.length ? <Card style={{ padding: 0, overflow: 'hidden' }}>{conns.map((c, i) => (
         <Pressable key={c.id} accessibilityRole="button" accessibilityLabel={`Chat with ${c.other.name}${c.unread ? ', new message' : ''}`} onPress={() => router.push(`/chat/${c.id}`)}
-          style={({ hovered, pressed }) => [{ padding: 16 }, i > 0 && { borderTopWidth: 1, borderTopColor: C.line }, (hovered || pressed) && { backgroundColor: C.page }]}>
+          style={({ hovered, pressed }) => [{ padding: 18, borderRadius: 16, marginHorizontal: 8 }, i > 0 && { borderTopWidth: 1, borderTopColor: C.line }, (hovered || pressed) && { backgroundColor: C.accSoft }]}>
             <View style={{ flexDirection: 'row', gap: 12, alignItems: 'center' }}>
               <Avatar p={c.other} size={52} />
-              <View style={{ flex: 1 }}>
+              <View style={{ flex: 1, minWidth: 0 }}>
                 <Text style={{ fontSize: 17, fontWeight: '700', color: C.ink }}>{c.other.name}</Text>
                 <Text style={[ui.hint, c.unread && { color: C.ink, fontWeight: '700' }]} numberOfLines={1}>{c.lastMessage || 'Say hello'}</Text>
               </View>
