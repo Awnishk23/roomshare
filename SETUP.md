@@ -101,6 +101,9 @@ the email alerts (new request, request accepted, new message).
    - Username: your Gmail address, password: the app password from step 3
    Press **Save**. Then in **Authentication > Rate Limits** raise
    **emails sent per hour** to `100` and press **Save**.
+   Back in **SMTP Settings**, set **Minimum interval per user** to `15` seconds and press
+   **Save**. That is how long people wait before they can ask for another code. (It is
+   60 unless you change it, and only you can change it.)
 5. **Make the emails show a code** (the app asks for a code, not a link).
    In **Authentication > Emails > Templates**, open **Magic Link**, replace the
    message body with the text below, and press **Save**. Do the same for
@@ -116,7 +119,9 @@ the email alerts (new request, request accepted, new message).
    on screen.
 
 ✅ On https://lively-cassata-94dcd1.netlify.app tap **Sign up**, type your email and you get a code.
-People who already have an account tap **Sign in** instead. When someone sends you a request,
+Then you make a username and password, and use those with **Sign in** from then on. People
+who forgot their password, or joined before passwords existed, tap **Sign in with an email
+code** on that page. When someone sends you a request,
 you get an email too. Anyone can turn emails off in the **Me** tab.
 If codes go to spam, ask testers to check there and mark it "Not spam".
 

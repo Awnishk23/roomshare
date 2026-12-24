@@ -75,7 +75,7 @@ begin
    where status = 'declined' and me in (from_user, to_user) and target in (from_user, to_user);
 end $$;
 
--- The people you blocked, newest first..
+-- The people you blocked, newest first.
 create or replace function public.my_blocks() returns table (id uuid, name text)
 language sql stable security definer set search_path = public as $$
   select u.id, u.name from blocks b join users u on u.id = b.blocked_id

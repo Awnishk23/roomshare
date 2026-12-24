@@ -4,6 +4,8 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { Text, View } from 'react-native';
 import { Screen, H2, Hint, Field, Button, Err, Loading, s as ui } from '../../components/ui';
 import { api } from '../../data';
+import { CODE_WAIT, waitSeconds } from '../../data/account';
+import { useCountdown } from '../../lib/countdown';
 import { useApp } from '../../state';
 import { C } from '../../theme';
 
@@ -17,6 +19,7 @@ export default function WorkEmail() {
   const [demoCode, setDemoCode] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
+  const [wait, startWait] = useCountdown(); // seconds until another code can be sent
   const [checking, setChecking] = useState(!fromMe);
 
   const next = () => (fromMe ? router.back() : router.push('/onboarding/basics'));
@@ -37,8 +40,8 @@ export default function WorkEmail() {
 
   async function send() {
     setBusy(true); setError('');
-    try { const r = await api.sendWorkEmailCode(email); setDemoCode(r.demoCode || ''); setSent(true); }
-    catch (e) { setError(e.message); }
+    try { const r = await api.sendWorkEmailCode(email); setDemoCode(r.demoCode || ''); setSent(true); startWait(CODE_WAIT); }
+    catch (e) { startWait(waitSeconds(e.message)); setError(e.message); }
     finally { setBusy(false); }
   }
   async function verify() {
@@ -69,7 +72,7 @@ export default function WorkEmail() {
           <Err>{error}</Err>
           <View style={ui.row}>
             <Button title="Verify" onPress={verify} busy={busy} />
-            <Button kind="ghost" title="Send a new code" onPress={send} disabled={busy} />
+            <Button kind="ghost" title={wait ? `New code in ${wait}s` : 'Send a new code'} onPress={send} disabled={busy || wait > 0} />
           </View>
         </>
       ) : (

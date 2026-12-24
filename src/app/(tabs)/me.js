@@ -67,6 +67,7 @@ export default function Me() {
       </View>
       <View style={ui.row}>
         <Button small kind="ghost" title="Blocked people" onPress={() => router.push('/blocked')} />
+        <Button small kind="ghost" title="Username and password" onPress={() => router.push('/onboarding/password?from=me')} />
         <Button small kind="ghost" title="Sign out" onPress={signOut} />
         <Button small kind="ghost" title="Delete my account" onPress={() => setConfirm(true)} />
       </View>
