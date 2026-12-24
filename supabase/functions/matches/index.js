@@ -13,7 +13,7 @@ import { photoLinks } from '../_shared/photos.js';
 import { match, rankMatches } from '../_shared/engine.js';
 import { mailReady, sendMail, emailFor } from '../_shared/mail.js';
 
-const APP_URL = Deno.env.get('APP_URL') || 'https://lively-cassata-94dcd1.netlify.app';
+const APP_URL = Deno.env.get('APP_URL') || 'https://roomshare-2u1.pages.dev';
 const GREAT = 75;              // only tell people about strong matches
 const MAX_EMAILS = 20;         // per new person
 const UUID = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;

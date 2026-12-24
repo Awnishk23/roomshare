@@ -118,7 +118,7 @@ the email alerts (new request, request accepted, new message).
    the `DEV_SHOW_CODES` secret so work email codes are emailed instead of shown
    on screen.
 
-✅ On https://lively-cassata-94dcd1.netlify.app tap **Sign up**, type your email and you get a code.
+✅ On https://roomshare-2u1.pages.dev tap **Sign up**, type your email and you get a code.
 Then you make a username and password, and use those with **Sign in** from then on. People
 who forgot their password, or joined before passwords existed, tap **Sign in with an email
 code** on that page. When someone sends you a request,
@@ -132,20 +132,14 @@ Shared links show a Roomshare preview card on WhatsApp. Testers can also add the
 site to their home screen (Chrome menu > **Add to Home screen**, or Safari's
 Share button > **Add to Home Screen**) and it opens like an app.
 
-**Website host: Cloudflare Pages (free).** It allows 500 website updates a month.
-You set it up once:
-1. Make a free account at https://dash.cloudflare.com/sign-up.
-2. Open **Workers & Pages > Create application**. At the bottom of the page choose
-   **Get started** (or **Continue to Pages**), then **Import an existing Git repository**.
-3. Pick **GitHub**, allow **Only select repositories** and choose `roomshare`. Press
-   **Begin setup**.
-4. Fill in: production branch `main`, framework preset **None**, build command
-   `node scripts/build-web.mjs`, build output directory `dist`. Leave the rest empty.
-5. Press **Save and Deploy**, wait a few minutes, and send Claude the new address
-   (it ends in `.pages.dev`). Claude then updates the invite links and emails.
-
-✅ The new address opens Roomshare. Testers sign in again there once, with the same
-username and password. Everyone's profiles, chats and pictures stay in Supabase.
+**Website host: Cloudflare Pages (free).** This is already set up. Every merge updates
+https://roomshare-2u1.pages.dev by itself, up to 500 times a month. If the site does not
+update, open https://dash.cloudflare.com, then **Workers & Pages > roomshare** and look at
+the newest entry under **Deployments**.
+If it ever has to be set up again, open
+https://dash.cloudflare.com/?to=/:account/pages/new/provider/github, connect GitHub, choose
+`roomshare`, and fill in: production branch `main`, build command
+`node scripts/build-web.mjs`, build output directory `dist`.
 
 **Android test app (free).** Testers on Android can also install Roomshare as a
 real app. On GitHub open your repo > **Releases** and the newest **Android test app**,
