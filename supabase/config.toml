@@ -17,3 +17,8 @@ verify_jwt = false
 # checks the rows itself, so it needs no sign-in.
 [functions.notify]
 verify_jwt = false
+
+# Signs people in, so callers are not signed in yet. Saving a password checks the
+# signed-in user itself.
+[functions.account]
+verify_jwt = false

@@ -14,6 +14,7 @@ import { companyFromEmail } from '../_shared/engine.js';
 import { mailReady, sendMail } from '../_shared/mail.js';
 
 const TEN_MIN = 10 * 60 * 1000;
+const CODE_WAIT = 15 * 1000; // same as CODE_WAIT in src/data/account.js
 
 async function sha256(text) {
   const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text));
@@ -39,9 +40,8 @@ serve(async (req) => {
 
   if (action === 'send') {
     const { data: prev } = await db.from('email_codes').select('expires_at').eq('user_id', user.id).maybeSingle();
-    if (prev && new Date(prev.expires_at).getTime() - Date.now() > TEN_MIN - 60 * 1000) {
-      return fail('Please wait a minute before asking for another code.', 429);
-    }
+    const left = prev ? new Date(prev.expires_at).getTime() - TEN_MIN + CODE_WAIT - Date.now() : 0;
+    if (left > 0) return fail(`Please wait ${Math.ceil(left / 1000)} seconds before asking for another code.`, 429);
     const otp = String(crypto.getRandomValues(new Uint32Array(1))[0] % 900000 + 100000);
     const { error } = await db.from('email_codes').upsert({
       user_id: user.id, email: clean, code_hash: await sha256(user.id + otp), attempts: 0,

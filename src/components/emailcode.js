@@ -1,4 +1,4 @@
-// Email and a one-time code. Used by both Sign up and Sign in.
+// Email and a one-time code. Used by Sign up, and by Sign in for people without a password.
 // Picked the wrong one? We say so and take you to the right place.
 import { useState } from 'react';
 import { router } from 'expo-router';
@@ -6,6 +6,8 @@ import { Text, View } from 'react-native';
 import { Screen, H2, Hint, P, Field, Button, Err, s as ui } from './ui';
 import { api, IS_DEMO } from '../data';
 import { isEmail } from '../data/profile';
+import { CODE_WAIT, waitSeconds } from '../data/account';
+import { useCountdown } from '../lib/countdown';
 import { useApp } from '../state';
 import { C } from '../theme';
 
@@ -20,7 +22,8 @@ export function EmailCode({ mode }) {
   const [error, setError] = useState('');
   const [noAccount, setNoAccount] = useState(false); // tried to sign in without an account
   const [verified, setVerified] = useState(false); // code accepted (it only works once)
-  const [hasAccount, setHasAccount] = useState(false); // tried to sign up with an account
+  const [hasAccount, setHasAccount] = useState(null); // tried to sign up with an account: { username }
+  const [wait, startWait] = useCountdown(); // seconds until another code can be sent
 
   function changeEmail(t) {
     setEmail(t); setSent(false); setCode(''); setNoAccount(false); setError('');
@@ -38,8 +41,13 @@ export function EmailCode({ mode }) {
     try {
       const r = await api.sendEmailCode(email, { newAccount: signUp });
       if (r.noAccount) return setNoAccount(true);
-      setDemoCode(r.demoCode || ''); setSent(true);
-    } catch (e) { setError(e.message); }
+      setDemoCode(r.demoCode || ''); setSent(true); startWait(CODE_WAIT);
+    } catch (e) {
+      const s = waitSeconds(e.message);
+      // A code went out moments ago, so let them type that one.
+      if (s) { startWait(s); setSent(true); setError('We just sent you a code, so please use that one. You can ask for another when the countdown ends.'); }
+      else setError(e.message);
+    }
     finally { setBusy(false); }
   }
 
@@ -52,10 +60,11 @@ export function EmailCode({ mode }) {
       // is asked to fill it in again.
       const me = await reloadMe();
       setLoginEmail('');
-      if (me && signUp) return setHasAccount(true);
-      if (me) return router.replace('/matches');
-      if (!signUp) startSignup(); // has an account but never finished the profile
-      router.replace('/onboarding/work-email');
+      const account = await api.getAccount();
+      if (me && signUp) return setHasAccount(account);
+      if (!me && !signUp) startSignup(); // has an account but never finished the profile
+      // Make a username and password, or a new password if they forgot the old one.
+      router.replace('/onboarding/password');
     } catch (e) { setError(e.message); }
     finally { setBusy(false); }
   }
@@ -65,7 +74,12 @@ export function EmailCode({ mode }) {
       <Screen>
         <H2>You already have an account</H2>
         <P>Welcome back! This email already has a Roomshare profile, so we signed you in. There is nothing to fill in again.</P>
-        <View style={ui.row}><Button title="See my matches" onPress={() => router.replace('/matches')} /></View>
+        {hasAccount.username ? null : <P>Next, make a username and password so signing in is quicker.</P>}
+        <View style={ui.row}>
+          {hasAccount.username
+            ? <Button title="See my matches" onPress={() => router.replace('/matches')} />
+            : <Button title="Continue" onPress={() => router.replace('/onboarding/password')} />}
+        </View>
       </Screen>
     );
   }
@@ -73,10 +87,10 @@ export function EmailCode({ mode }) {
   return (
     <Screen>
       {signUp ? <Hint>Step 1 of 4</Hint> : null}
-      <H2>{signUp ? 'Create your account' : 'Welcome back'}</H2>
+      <H2>{signUp ? 'Create your account' : 'Sign in with an email code'}</H2>
       <Hint>{signUp
         ? 'Use your work email and you get the "Verified at your company" badge in the same step. Others never see your email.'
-        : 'Enter the email you signed up with. We will email you a code, so there is no password to remember.'}</Hint>
+        : 'Enter the email you signed up with and we will send you a code. Then you can set a new password.'}</Hint>
       <Field label="Email" value={email} onChangeText={changeEmail} keyboardType="email-address" editable={!busy && !verified}
         autoCapitalize="none" autoComplete="email" textContentType="emailAddress" placeholder="name@yourcompany.com" />
       {noAccount ? (
@@ -95,7 +109,7 @@ export function EmailCode({ mode }) {
           <Err>{error}</Err>
           <View style={ui.row}>
             <Button title={verified ? 'Try again' : signUp ? 'Verify' : 'Sign in'} onPress={verify} busy={busy} />
-            {verified ? null : <Button kind="ghost" title="Send a new code" onPress={send} disabled={busy} />}
+            {verified ? null : <Button kind="ghost" title={wait ? `New code in ${wait}s` : 'Send a new code'} onPress={send} disabled={busy || wait > 0} />}
           </View>
         </>
       ) : (

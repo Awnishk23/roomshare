@@ -49,7 +49,7 @@ function openChat(connId) {
 // ---------- sign in ----------
 export async function init() {
   await load();
-  return { signedIn: S.signedIn, profileDone: !!S.me };
+  return { signedIn: S.signedIn, profileDone: !!S.me, needsPassword: !S.me && !S.username };
 }
 export function subscribeSignedIn(onChange) {
   signInListeners.add(onChange);
@@ -92,6 +92,19 @@ export async function verifyWorkEmailCode(email, code) {
   if (S.me) { S.me.verified = true; S.me.company = r.company; }
   save();
   return { company: r.company };
+}
+export async function signInWithPassword(who, password) {
+  await load(); await wait();
+  const w = who.trim().toLowerCase();
+  if (!S.password || S.password !== password || (w !== S.username && w !== S.loginEmail)) {
+    throw new Error('That username or password is not right. If you have not made a password yet, or forgot it, use an email code instead.');
+  }
+  S.signedIn = true; save(); emitSignedIn();
+}
+export async function getAccount() { await load(); return { username: S.username || '' }; }
+export async function saveAccount({ username, password }) {
+  await load(); await wait();
+  S.username = S.username || username; S.password = password; save();
 }
 export async function getVerification() { await load(); return { verified: S.verified, company: S.company }; }
 export async function signOut() { await load(); S.signedIn = false; save(); emitSignedIn(); }

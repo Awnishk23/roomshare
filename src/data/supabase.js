@@ -45,7 +45,9 @@ export async function init() {
   const { data } = await supabase.auth.getSession();
   if (!data.session) return { signedIn: false };
   const me = await getMe().catch(() => null);
-  return { signedIn: true, profileDone: !!me };
+  // Left sign-up before making a password? Pick up from there.
+  const needsPassword = !me && !(await getAccount().catch(() => ({ username: '?' }))).username;
+  return { signedIn: true, profileDone: !!me, needsPassword };
 }
 
 // Calls onChange(true or false) once at the start, then whenever someone signs in
@@ -60,7 +62,12 @@ export function subscribeSignedIn(onChange) {
 export async function sendEmailCode(email, { newAccount }) {
   const { error } = await supabase.auth.signInWithOtp({ email: email.trim().toLowerCase(), options: { shouldCreateUser: newAccount } });
   if (!newAccount && error?.code === 'otp_disabled') return { noAccount: true };
-  if (error) throw new Error(/rate|seconds/i.test(error.message) ? 'Please wait a minute before asking for another code.' : friendly(error));
+  if (error) {
+    // Supabase has its own wait between codes (SETUP.md, Part 3) and says how long is left.
+    const left = /after (\d+) seconds?/i.exec(error.message)?.[1];
+    if (left) throw new Error(`Please wait ${Math.max(1, Number(left))} seconds before asking for another code.`);
+    throw new Error(/rate/i.test(error.message) ? 'Too many codes were sent just now. Please try again in a few minutes.' : friendly(error));
+  }
   return {};
 }
 
@@ -83,6 +90,26 @@ export async function sendWorkEmailCode(email) {
 export async function verifyWorkEmailCode(email, code) {
   const r = await fn('work-email', { action: 'verify', email, code });
   return { company: r.company };
+}
+
+// who is a username or an email.
+export async function signInWithPassword(who, password) {
+  const r = await fn('account', { action: 'sign-in', who, password });
+  must(await supabase.auth.setSession(r.session));
+}
+
+// Your username, or '' if you have not made a username and password yet.
+export async function getAccount() {
+  const row = must(await supabase.from('usernames').select('username').eq('user_id', await uid()).maybeSingle());
+  return { username: row?.username || '' };
+}
+
+// Sets your username (first time only) and password. Other devices are signed out;
+// the server gives this one a fresh sign-in.
+export async function saveAccount({ username, password }) {
+  const r = await fn('account', { action: 'save', username, password });
+  if (!r.session) { await supabase.auth.signOut({ scope: 'local' }); return; }
+  must(await supabase.auth.setSession(r.session));
 }
 
 export async function signOut() { await supabase.auth.signOut(); }
