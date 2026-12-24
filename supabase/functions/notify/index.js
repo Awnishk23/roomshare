@@ -14,7 +14,7 @@
 // Settings (Supabase > Edge Functions > Secrets), shared with work-email:
 //   SMTP_USER + SMTP_PASS (free Gmail) or RESEND_API_KEY + EMAIL_FROM: how emails
 //                    are sent (see _shared/mail.js). Without them, nothing is sent.
-//   APP_URL          link in the email (default: the Netlify site)
+//   APP_URL          link in the email (default: the live website)
 import { serve, json, fail, admin } from '../_shared/server.js';
 import { mailReady, sendMail, emailFor } from '../_shared/mail.js';
 
@@ -23,7 +23,7 @@ const DAY_MS = 24 * 60 * 60 * 1000;
 // Is time t between `from` and `to` days ago?
 const daysAgo = (t, from, to) => { const d = (Date.now() - new Date(t).getTime()) / DAY_MS; return t && d >= from && d < to; };
 const MESSAGE_GAP_MS = 30 * 60 * 1000;
-const APP_URL = Deno.env.get('APP_URL') || 'https://lively-cassata-94dcd1.netlify.app';
+const APP_URL = Deno.env.get('APP_URL') || 'https://roomshare-2u1.pages.dev';
 
 const recent = (t) => t && Date.now() - new Date(t).getTime() < FRESH_MS;
 
