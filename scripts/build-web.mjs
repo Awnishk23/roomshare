@@ -8,6 +8,9 @@ import { join } from 'node:path';
 const OLD = 'assets/node_modules';
 const NEW = 'assets/packages';
 
+// Temporary, for the design demo: previews show sample people. Never on main (the live site).
+if (process.env.CF_PAGES_BRANCH && process.env.CF_PAGES_BRANCH !== 'main') process.env.EXPO_PUBLIC_DEMO = 'true';
+
 execSync('npx expo export --platform web', { stdio: 'inherit' });
 
 if (existsSync(join('dist', OLD))) {
