@@ -120,7 +120,7 @@ the email alerts (new request, request accepted, new message).
 
 ✅ On https://roomshare-2u1.pages.dev tap **Sign up**, type your email and you get a code.
 Then you make a username and password, and use those with **Sign in** from then on. People
-who forgot their password, or joined before passwords existed, tap **Sign in with an email
+who forgot their username or password, or joined before passwords existed, tap **Sign in with an email
 code** on that page. When someone sends you a request,
 you get an email too. Anyone can turn emails off in the **Me** tab.
 If codes go to spam, ask testers to check there and mark it "Not spam".
