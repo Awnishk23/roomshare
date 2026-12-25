@@ -2,7 +2,7 @@
 // Phones keep the menu at the bottom instead (see (tabs)/_layout.js).
 import { router, usePathname } from 'expo-router';
 import { Pressable, Text, View } from 'react-native';
-import Svg, { Path, Rect } from 'react-native-svg';
+import Svg, { Circle, Path, Rect } from 'react-native-svg';
 import { IS_DEMO } from '../data';
 import { useApp } from '../state';
 import { C } from '../theme';
@@ -21,13 +21,17 @@ export function DemoTag({ style }) {
   );
 }
 
+// Two roommates under one roof. The same drawing is in the app icons in assets/ and public/.
 export function Logo() {
   return (
     <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
       <Svg width={34} height={34} viewBox="0 0 34 34" aria-hidden>
         <Rect width={34} height={34} rx={10} fill={C.ink} />
         <Path d="M7 17.5 17 9l10 8.5V26H7Z" fill={C.sun} />
-        <Path d="M17 24.2c-3-2-4.6-3.6-4.6-5.3a2.3 2.3 0 0 1 4.6-1 2.3 2.3 0 0 1 4.6 1c0 1.7-1.6 3.3-4.6 5.3Z" fill={C.acc} />
+        <Circle cx={13.6} cy={17.6} r={1.8} fill={C.acc} />
+        <Path d="M10.6 24.4a3 4 0 0 1 6 0Z" fill={C.acc} />
+        <Circle cx={20.4} cy={17.6} r={1.8} fill={C.ink} />
+        <Path d="M17.4 24.4a3 4 0 0 1 6 0Z" fill={C.ink} />
       </Svg>
       <Text style={{ fontSize: 21, fontWeight: '800', letterSpacing: -0.4, color: C.ink }}>Roomshare</Text>
     </View>
