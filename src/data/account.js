@@ -2,10 +2,12 @@
 // The server checks the same rules again (supabase/functions/account).
 export const CODE_WAIT = 15; // seconds before you can ask for another email code
 
-export function accountError({ username, password }) {
-  if (username !== undefined && !/^[a-z0-9][a-z0-9_.]{2,19}$/.test(username)) {
+// keepPassword: an empty password is fine, because the account already has one.
+export function accountError({ username, password, keepPassword }) {
+  if (!/^[a-z0-9][a-z0-9_.]{2,19}$/.test(username)) {
     return 'Usernames are 3 to 20 characters: letters, numbers, dots and underscores.';
   }
+  if (keepPassword && !password) return '';
   if (password.length < 8) return 'Use at least 8 characters for your password.';
   if (password.length > 72) return 'That password is too long. Use up to 72 characters.';
   return '';

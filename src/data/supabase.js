@@ -108,10 +108,11 @@ export async function getAccount() {
   return { username: row?.username || '' };
 }
 
-// Sets your username (first time only) and password. Other devices are signed out;
-// the server gives this one a fresh sign-in.
+// Sets your username and password. An empty password keeps the one you have. A new
+// password signs out other devices; the server gives this one a fresh sign-in.
 export async function saveAccount({ username, password }) {
   const r = await fn('account', { action: 'save', username, password });
+  if (r.saved) return;
   if (!r.session) { await supabase.auth.signOut({ scope: 'local' }); return; }
   must(await supabase.auth.setSession(r.session));
 }

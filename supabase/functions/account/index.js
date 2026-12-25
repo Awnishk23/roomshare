@@ -1,14 +1,16 @@
 // POST /functions/v1/account
 // { action: 'sign-in', who, password }    -> who is a username or an email. Returns a session.
-// { action: 'save', username, password }  -> signed in: sets your username (first time only)
-//                                            and password. Returns a fresh session, because
-//                                            a new password signs out every device.
+// { action: 'save', username, password }  -> signed in: sets your username and password.
+//                                            Returns a fresh session, because a new password
+//                                            signs out every device. With a username already
+//                                            made, an empty password keeps the current one
+//                                            and returns { saved: true }.
 //
 // Sign-in goes through here because Supabase itself only knows emails: the username
 // is matched to an email on the server, and that email is never sent back.
 import { serve, json, fail, admin, caller } from '../_shared/server.js';
 
-const WRONG = 'That username or password is not right. If you have not made a password yet, or forgot it, use an email code instead.';
+const WRONG = 'That username and password do not match an account. Check the username too, or type your email there instead. Forgot either one? Sign in with an email code and we will show you your username.';
 
 const must = ({ data, error }) => { if (error) throw error; return data; };
 
@@ -51,22 +53,26 @@ serve(async (req) => {
     const user = await caller(req, db);
     if (!user) return fail('Please sign in again.', 401);
     if (!user.email) return fail('Your account has no email, so it cannot have a password.');
-    if (password.length < 8) return fail('Use at least 8 characters for your password.');
+
+    const had = must(await db.from('usernames').select('username').eq('user_id', user.id).maybeSingle())?.username;
+    const wanted = String(body.username || '').trim().toLowerCase() || had || '';
+    if (!/^[a-z0-9][a-z0-9_.]{2,19}$/.test(wanted)) {
+      return fail('Usernames are 3 to 20 characters: letters, numbers, dots and underscores.');
+    }
+    const keepPassword = !!had && !password;
+    if (!keepPassword && password.length < 8) return fail('Use at least 8 characters for your password.');
     if (new TextEncoder().encode(password).length > 72) return fail('That password is too long. Use up to 72 characters.');
 
-    const had = must(await db.from('usernames').select('username').eq('user_id', user.id).maybeSingle());
-    if (!had) {
-      const wanted = String(body.username || '').trim().toLowerCase();
-      if (!/^[a-z0-9][a-z0-9_.]{2,19}$/.test(wanted)) {
-        return fail('Usernames are 3 to 20 characters: letters, numbers, dots and underscores.');
-      }
+    if (wanted !== had) {
       const got = must(await db.rpc('claim_username', { who: user.id, wanted }));
       if (!got) return fail('That username is taken. Please try another one.', 409);
     }
+    if (keepPassword) return json({ saved: true });
 
     const { error } = await db.auth.admin.updateUserById(user.id, { password });
     if (error) {
       if (!had) await db.rpc('release_username', { who: user.id });
+      else if (wanted !== had) await db.rpc('claim_username', { who: user.id, wanted: had });
       if (error.code === 'weak_password') return fail('That password is too easy to guess. Please try a stronger one.');
       throw error;
     }

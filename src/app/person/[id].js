@@ -59,7 +59,7 @@ export default function Person() {
         </View>
         <FlatInfo p={p} full />
         <View style={[ui.row, { marginTop: 18 }]}>
-            {!conn ? <Button kind="accent" icon="heart" title="Interested" style={wide ? { minWidth: 260 } : { flexGrow: 1 }} busy={busy} onPress={() => act(() => api.sendInterest(p.id))} /> : <View><Badge>{STATUS_TEXT[conn.status]}</Badge></View>}
+            {!conn ? <Button kind="accent" icon="send" title="Interested" style={wide ? { minWidth: 260 } : { flexGrow: 1 }} busy={busy} onPress={() => act(() => api.sendInterest(p.id))} /> : <View><Badge>{STATUS_TEXT[conn.status]}</Badge></View>}
             {conn?.status === 'incoming' ? <>
               <Button small kind="accent" title="Accept" busy={busy} onPress={() => act(() => api.respond(conn.id, true))} />
               <Button small kind="ghost" title="Decline" disabled={busy} onPress={() => act(() => api.respond(conn.id, false))} />
@@ -72,7 +72,7 @@ export default function Person() {
 
       <View style={wide && { flexDirection: 'row', alignItems: 'flex-start', gap: 20 }}>
         <Card style={wide && { flex: 1, minWidth: 0 }}>
-            <SectionHeading title="Why you match" icon="heart" style={{ marginTop: 0 }} />
+            <SectionHeading title="Why you match" icon="users" style={{ marginTop: 0 }} />
             <Reasons items={m.reasons} list />
             <Stretches items={m.stretch} list />
             {m.differ.length ? <Hint style={{ marginTop: 10 }}>Where you differ: {m.differ.join(', ').toLowerCase()}</Hint> : null}
