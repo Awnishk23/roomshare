@@ -104,7 +104,7 @@ export default function Matches() {
             <MatchCard item={item} style={wide && { width: half, marginBottom: 16 }} status={c ? STATUS_TEXT[c.status] : ''} onOpen={() => router.push(`/person/${item.profile.id}`)}
               actions={<>
                 <Button small kind="ghost" title="View profile" style={{ flexGrow: 1 }} onPress={() => router.push(`/person/${item.profile.id}`)} />
-                {!c ? <Button small kind="accent" icon="heart" title="Interested" style={{ flexGrow: 1 }} busy={busyId === item.profile.id} onPress={() => interested(item.profile.id)} accessibilityLabel={`Interested in ${item.profile.name}`} /> : null}
+                {!c ? <Button small kind="accent" icon="send" title="Interested" style={{ flexGrow: 1 }} busy={busyId === item.profile.id} onPress={() => interested(item.profile.id)} accessibilityLabel={`Interested in ${item.profile.name}`} /> : null}
                 {c?.status === 'incoming' ? <Button small kind="accent" icon="check" title="Accept" style={{ flexGrow: 1 }} busy={busyId === item.profile.id} onPress={() => interested(item.profile.id)} /> : null}
               </>}
             />
