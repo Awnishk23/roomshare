@@ -12,6 +12,14 @@ const WRONG = 'That username or password is not right. If you have not made a pa
 
 const must = ({ data, error }) => { if (error) throw error; return data; };
 
+// The internet address a request comes from, so tries can be counted per device. Cloudflare,
+// in front of Supabase, sets it and callers cannot fake it. One home or phone often has
+// many of the longer (IPv6) addresses, which share their first half.
+function device(req) {
+  const ip = req.headers.get('cf-connecting-ip') || '';
+  return (ip.includes(':') ? ip.split(':').slice(0, 4).join(':') : ip) || null;
+}
+
 // Checks a password with Supabase Auth. Uses its own client, because signing in
 // changes who a client acts as. Returns { session } or { error }.
 async function passwordSession(email, password) {
@@ -28,7 +36,7 @@ serve(async (req) => {
   if (body.action === 'sign-in') {
     const who = String(body.who || '').slice(0, 254);
     if (!who.trim() || !password) return fail('Enter your username and password.');
-    const [account] = must(await db.rpc('start_sign_in', { who }));
+    const [account] = must(await db.rpc('start_sign_in', { who, device: device(req) }));
     if (!account) return fail(WRONG, 401);
     if (!account.allowed) return fail('Too many wrong tries. Wait 15 minutes, or use an email code instead.', 429);
     const { session, error } = await passwordSession(account.email, password);
