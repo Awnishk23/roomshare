@@ -1,5 +1,5 @@
 // POST /functions/v1/work-email
-// { action: 'send', email }        -> emails a 6-digit code to a work address
+// { action: 'send', email }        -> emails a 4-digit code to a work address
 // { action: 'verify', email, code } -> checks it and gives the "Verified at <Company>" badge
 // { action: 'from-sign-in' }        -> if you signed in with a company email, that already
 //                                     proves it is yours, so you get the badge straight away
@@ -9,11 +9,16 @@
 // Settings (Supabase > Edge Functions > Secrets):
 //   SMTP_USER + SMTP_PASS, or RESEND_API_KEY + EMAIL_FROM: how emails are sent
 //                    (see _shared/mail.js)
-//   DEV_SHOW_CODES   set to "true" ONLY while testing: the code is shown in the app
-//                    instead of being emailed. Remove before launch.
 import { serve, json, fail, admin, caller } from '../_shared/server.js';
 import { companyFromEmail } from '../_shared/engine.js';
 import { mailReady, sendMail } from '../_shared/mail.js';
+
+const CODE_PROBLEMS = {
+  wrong: 'That code does not match.',
+  none: 'Ask for a new code first.',
+  expired: 'That code has expired. Ask for a new one.',
+  'used up': 'Too many wrong tries. Ask for a new code.',
+};
 
 async function sha256(text) {
   const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text));
@@ -38,14 +43,12 @@ serve(async (req) => {
   if (!company.ok) return fail(company.reason + (company.free ? '. Use your company email, or skip for now.' : '.'));
 
   if (action === 'send') {
-    const otp = String(crypto.getRandomValues(new Uint32Array(1))[0] % 900000 + 100000);
+    const otp = String(crypto.getRandomValues(new Uint32Array(1))[0] % 10000).padStart(4, '0');
     // The database checks the 15 second wait (CODE_WAIT in src/data/account.js) and the daily limit.
     const { data: left, error } = await db.rpc('start_work_code', { who: user.id, address: clean, hash: await sha256(user.id + otp) });
     if (error) throw error;
     if (left > 0) return fail(`Please wait ${left} seconds before asking for another code.`, 429);
     if (left < 0) return fail('That is all the codes for today. Please try again tomorrow.', 429);
-
-    if (Deno.env.get('DEV_SHOW_CODES') === 'true') return json({ sent: true, devCode: otp });
 
     if (!mailReady()) return fail('Work email sending is not set up yet. Skip for now.', 503);
     const ok = await sendMail({
@@ -58,16 +61,11 @@ serve(async (req) => {
   }
 
   if (action === 'verify') {
-    const { data: row } = await db.from('email_codes').select('*').eq('user_id', user.id).maybeSingle();
-    if (!row || row.email !== clean) return fail('Ask for a new code first.');
-    if (new Date(row.expires_at) < new Date()) return fail('That code has expired. Ask for a new one.');
-    if (row.attempts >= 5) return fail('Too many wrong tries. Ask for a new code.');
-    if ((await sha256(user.id + String(code).trim())) !== row.code_hash) {
-      await db.from('email_codes').update({ attempts: row.attempts + 1 }).eq('user_id', user.id);
-      return fail('That code does not match.');
-    }
+    // The database counts the guess and checks it in one step (3 guesses per code).
+    const { data: answer, error } = await db.rpc('check_work_code', { who: user.id, address: clean, hash: await sha256(user.id + String(code).trim()) });
+    if (error) throw error;
+    if (answer !== 'ok') return fail(CODE_PROBLEMS[answer]);
     const result = await confirm(db, user.id, clean, company);
-    await db.from('email_codes').delete().eq('user_id', user.id);
     return result.error ? fail(result.error, 409) : json(result);
   }
 

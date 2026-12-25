@@ -1,0 +1,6 @@
+# Cloudflare Pages: sent with every page of the website.
+# The first two stop other websites from showing Roomshare inside their own page.
+/*
+  X-Frame-Options: SAMEORIGIN
+  Content-Security-Policy: frame-ancestors 'self'
+  X-Content-Type-Options: nosniff

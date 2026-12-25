@@ -17,3 +17,8 @@ const FORCE_DEMO = process.env.EXPO_PUBLIC_DEMO === 'true';
 export const SUPABASE_URL = FORCE_DEMO ? '' : process.env.EXPO_PUBLIC_SUPABASE_URL || PROJECT_URL;
 export const SUPABASE_KEY = FORCE_DEMO ? '' : process.env.EXPO_PUBLIC_SUPABASE_KEY || PUBLISHABLE_KEY;
 export const IS_DEMO = !(SUPABASE_URL && SUPABASE_KEY);
+
+// The robot check on the email code screen (Cloudflare Turnstile, free). This is its
+// "site key", which is safe to share. Empty means the check is off. The matching secret
+// key belongs only in Supabase (see "Robot check" in SETUP.md, Part 3).
+export const ROBOT_KEY = IS_DEMO ? '' : '';
