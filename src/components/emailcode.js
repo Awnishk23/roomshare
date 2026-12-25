@@ -93,7 +93,7 @@ export function EmailCode({ mode }) {
       <Card>
       <Hint>{signUp
         ? 'Use your work email and you get the "Verified at your company" badge in the same step. Others never see your email.'
-        : 'Enter the email you signed up with and we will send you a code. Then you can set a new password.'}</Hint>
+        : 'Enter the email you signed up with and we will send you a code. Then we show you your username, and you can set a new password.'}</Hint>
       <Field label="Email" value={email} onChangeText={changeEmail} keyboardType="email-address" editable={!busy && !verified}
         autoCapitalize="none" autoComplete="email" textContentType="emailAddress" placeholder="name@yourcompany.com" />
       {noAccount ? (
