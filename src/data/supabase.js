@@ -59,9 +59,13 @@ export function subscribeSignedIn(onChange) {
 
 // newAccount: true for Sign up, false for Sign in. Signing in with an email that
 // has no account sends nothing and returns { noAccount: true }.
-export async function sendEmailCode(email, { newAccount }) {
-  const { error } = await supabase.auth.signInWithOtp({ email: email.trim().toLowerCase(), options: { shouldCreateUser: newAccount } });
+// robotToken: proof from components/robotcheck.js that a person is asking. It works once.
+export async function sendEmailCode(email, { newAccount, robotToken }) {
+  const { error } = await supabase.auth.signInWithOtp({
+    email: email.trim().toLowerCase(), options: { shouldCreateUser: newAccount, captchaToken: robotToken || undefined },
+  });
   if (!newAccount && error?.code === 'otp_disabled') return { noAccount: true };
+  if (error?.code === 'captcha_failed') throw new Error('The robot check did not work. Please wait a few seconds and try again.');
   if (error) {
     // Supabase has its own wait between codes (SETUP.md, Part 3) and says how long is left.
     const left = /after (\d+) seconds?/i.exec(error.message)?.[1];
@@ -83,8 +87,8 @@ export async function verifyWorkFromSignIn() {
 }
 
 export async function sendWorkEmailCode(email) {
-  const r = await fn('work-email', { action: 'send', email });
-  return { demoCode: r.devCode };
+  await fn('work-email', { action: 'send', email });
+  return {};
 }
 
 export async function verifyWorkEmailCode(email, code) {
@@ -171,6 +175,7 @@ export async function saveMe(p) {
 // Your picture is a private file in your own folder. Other people get a link to it
 // from the matches function.
 const photos = () => supabase.storage.from('profile-photos');
+let lastPhoto = 0; // the number in the last file name used on this device
 
 // photo: a "data:image/jpeg;base64,..." picture from components/photo.js, or null to remove yours.
 export async function setPhoto(photo) {
@@ -178,8 +183,13 @@ export async function setPhoto(photo) {
   const old = must(await supabase.from('users').select('photo_path').eq('id', id).single()).photo_path;
   let path = null;
   if (photo) {
-    // A new name each time, so no one keeps seeing the old picture.
-    path = `${id}/${Date.now().toString(36)}${Math.random().toString(36).slice(2, 10)}.jpg`;
+    // The database allows only the names p1.jpg to p5.jpg, so nobody can fill the storage.
+    // Picking a different one each time means no one keeps seeing the old picture.
+    const used = Number(/\/p([1-5])\.jpg$/.exec(old || '')?.[1]) || lastPhoto;
+    const free = [1, 2, 3, 4, 5].filter((n) => n !== used);
+    lastPhoto = free[Math.floor(Math.random() * free.length)];
+    path = `${id}/p${lastPhoto}.jpg`;
+    must(await photos().remove([path])); // in case an earlier change stopped halfway
     const bytes = Uint8Array.from(atob(photo.split(',')[1]), (c) => c.charCodeAt(0));
     must(await photos().upload(path, bytes.buffer, { contentType: 'image/jpeg' }));
   }
@@ -253,17 +263,19 @@ export async function getConnections() {
   const others = [...new Set(rows.map((c) => (c.from_user === me ? c.to_user : c.from_user)))];
   const people = await getPeople(others);
   const accepted = rows.filter((c) => c.status === 'accepted').map((c) => c.id);
-  const last = {}, lastFromThem = {}, readAt = {};
+  const last = {}, lastFromThem = {}, readAt = {}, movedIn = {};
   if (accepted.length) {
-    const [msgs, reads] = await Promise.all([
+    const [msgs, reads, moves] = await Promise.all([
       supabase.from('messages').select('connection_id, sender_id, is_system, body, sent_at').in('connection_id', accepted).order('sent_at', { ascending: false }).limit(500),
       supabase.from('chat_reads').select('connection_id, last_read_at').eq('user_id', me),
+      supabase.from('move_in_answers').select('connection_id, moved').eq('user_id', me),
     ]);
     for (const m of must(msgs)) {
       last[m.connection_id] ||= m.body;
       if (!m.is_system && m.sender_id !== me) lastFromThem[m.connection_id] ||= m.sent_at;
     }
     for (const r of must(reads)) readAt[r.connection_id] = r.last_read_at;
+    for (const r of must(moves)) movedIn[r.connection_id] = r.moved;
   }
   return rows.flatMap((c) => {
     const mine = c.from_user === me;
@@ -272,7 +284,7 @@ export async function getConnections() {
     if (!person) return []; // blocked or deleted
     const status = c.status === 'accepted' ? 'accepted' : c.status === 'declined' ? (mine ? 'declined' : null) : mine ? 'sent' : 'incoming';
     if (!status) return [];
-    return [{ id: String(c.id), other: person.profile, match: person.match, status, mine, createdAt: c.created_at, acceptedAt: c.accepted_at, movedIn: c.moved_in, lastMessage: last[c.id] || '',
+    return [{ id: String(c.id), other: person.profile, match: person.match, status, mine, createdAt: c.created_at, acceptedAt: c.accepted_at, movedIn: movedIn[c.id] ?? null, lastMessage: last[c.id] || '',
       unread: !!lastFromThem[c.id] && (!readAt[c.id] || new Date(lastFromThem[c.id]) > new Date(readAt[c.id])) }];
   });
 }
@@ -317,7 +329,8 @@ export function subscribeMessages(connId, onMessage) {
   return () => supabase.removeChannel(ch);
 }
 
-// Reading a chat changes nothing other people see, so it is announced only on this device.
+// Reading a chat, or answering "Did you move in?", changes nothing other people see, so
+// it is announced only on this device.
 const localListeners = new Set();
 
 export async function markRead(connId) {
@@ -338,7 +351,11 @@ export function subscribeConnections(onChange) {
 }
 
 export async function shareNumber(connId) { must(await supabase.rpc('share_my_number', { conn_id: Number(connId) })); }
-export async function setMovedIn(connId, moved) { must(await supabase.rpc('set_moved_in', { conn_id: Number(connId), moved })); }
+// Your own answer. The other person cannot see it.
+export async function setMovedIn(connId, moved) {
+  must(await supabase.rpc('set_moved_in', { conn_id: Number(connId), moved }));
+  localListeners.forEach((f) => f());
+}
 
 // ---------- safety ----------
 export async function hasReported(personId) { return must(await supabase.rpc('has_reported', { target: personId })); }

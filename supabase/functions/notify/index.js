@@ -47,10 +47,12 @@ serve(async (req) => {
   } else if (type === 'movein') {
     // Sent to both people, so the id says whose email this is: (connection id * 2) + 0 or 1.
     const connId = Math.floor(id / 2), side = id % 2;
-    const { data: c } = await db.from('connections').select('id, from_user, to_user, status, accepted_at, moved_in').eq('id', connId).maybeSingle();
-    if (!c || c.status !== 'accepted' || c.moved_in !== null || !daysAgo(c.accepted_at, 14, 21)) return json({ skipped: 'not due' });
+    const { data: c } = await db.from('connections').select('id, from_user, to_user, status, accepted_at').eq('id', connId).maybeSingle();
+    if (!c || c.status !== 'accepted' || !daysAgo(c.accepted_at, 14, 21)) return json({ skipped: 'not due' });
     to = side ? c.to_user : c.from_user;
     from = side ? c.from_user : c.to_user;
+    const { data: answered } = await db.from('move_in_answers').select('moved').eq('connection_id', c.id).eq('user_id', to).maybeSingle();
+    if (answered) return json({ skipped: 'already answered' });
     key = `movein:${c.id}:${to}`;
     subject = (n) => `Did you move in with ${n}?`;
     text = (n) => `It's been two weeks since you and ${n} connected on Roomshare. Did you end up moving in together?\n\n`
