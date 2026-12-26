@@ -1,13 +1,15 @@
 // One-to-one chat. Opens only after both people said Interested.
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { router, Stack, useLocalSearchParams } from 'expo-router';
-import { FlatList, KeyboardAvoidingView, Platform, ScrollView, Text, TextInput, View } from 'react-native';
+import { FlatList, KeyboardAvoidingView, Platform, Pressable, ScrollView, Text, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Avatar, Button, Err, Loading, Card, s as ui } from '../../components/ui';
 import { PersonHeader } from '../../components/profile';
 import { Icon } from '../../components/icons';
 import { useSafety } from '../../components/safety';
 import { useRentSplit } from '../../components/rentsplit';
+import { useHouseRules } from '../../components/houserules';
+import { useMeeting } from '../../components/meeting';
 import { api, IS_DEMO } from '../../data';
 import { useApp } from '../../state';
 import { moveInDue } from '../../lib/movein';
@@ -22,7 +24,11 @@ export default function Chat() {
   const [draft, setDraft] = useState('');
   const [error, setError] = useState('');
   const [sharing, setSharing] = useState(false);
+  const [showTools, setShowTools] = useState(false); // the row above the message box on phones
   const list = useRef(null);
+  // Keep the newest message in view. Asks the scroll view, because the list itself
+  // does not know the height of a message that was only just added.
+  const toEnd = () => list.current?.getScrollResponder()?.scrollToEnd({ animated: false });
   // Blocking and the live update it causes both close the chat; only go back once.
   const left = useRef(false);
   const leave = useCallback(() => { if (!left.current) { left.current = true; router.back(); } }, []);
@@ -49,7 +55,10 @@ export default function Chat() {
   useEffect(() => { if (open) api.markRead(id).catch(() => {}); }, [id, lastId, open]);
 
   const safety = useSafety(conn?.other, { onBlocked: leave });
-  const rentSplit = useRentSplit((text) => api.sendMessage(id, text).catch((e) => setError(e.message)));
+  const post = (text) => { setError(''); setShowTools(false); return api.sendMessage(id, text).catch((e) => setError(e.message)); };
+  const rentSplit = useRentSplit(post);
+  const houseRules = useHouseRules(post);
+  const meeting = useMeeting(conn?.other.name, post);
 
   async function send() {
     const t = draft.trim();
@@ -71,17 +80,21 @@ export default function Chat() {
     </View>
   );
 
+  const tools = <>{meeting.button}{houseRules.button}{rentSplit.button}</>;
   const header = (
     <View>
       <View style={[ui.row, { marginTop: 0 }]}>
         {me?.hasPhone === false ? null : <Button small kind="ghost" icon="phone" title={shared ? 'Number shared' : 'Share my number'} disabled={shared} busy={sharing} onPress={share} />}
         <Button small kind="ghost" icon="user" title="Profile" onPress={() => router.push(`/person/${conn.other.id}`)} />
-        {rentSplit.button}
+        {wide ? tools : null}
         {safety.buttons}
       </View>
       <Card style={{ backgroundColor: C.soft, marginTop: 14, flexDirection: 'row', gap: 12 }}>
         <Icon name="shield" size={22} />
-        <Text style={[ui.p, { flex: 1 }]}><Text style={{ fontWeight: '700' }}>Before you meet: </Text>video call first, meet in a public place, and never pay a deposit before seeing the flat.</Text>
+        <View style={{ flex: 1, minWidth: 0 }}>
+          <Text style={ui.p}><Text style={{ fontWeight: '700' }}>Before you meet: </Text>video call first, meet in a public place, and never pay a deposit before seeing the flat.</Text>
+          <Button small kind="link" title="Open the moving checklist" style={{ alignSelf: 'flex-start' }} onPress={() => router.push('/checklist')} />
+        </View>
       </Card>
       {moveInDue(conn) ? (
         <Card>
@@ -136,7 +149,8 @@ export default function Chat() {
                 data={msgs}
                 keyExtractor={(m) => m.id}
                 contentContainerStyle={{ padding: 20, gap: 8, flexGrow: 1 }}
-                onContentSizeChange={() => list.current?.scrollToEnd({ animated: true })}
+                onContentSizeChange={toEnd}
+                onLayout={toEnd}
                 renderItem={renderMessage}
               />
               <View style={{ borderTopWidth: 1, borderTopColor: C.line, paddingHorizontal: 16 }}>
@@ -156,12 +170,18 @@ export default function Chat() {
               keyExtractor={(m) => m.id}
               ListHeaderComponent={header}
               contentContainerStyle={[ui.center, { maxWidth: 760, padding: 16, gap: 8 }]}
-              onContentSizeChange={() => list.current?.scrollToEnd({ animated: true })}
+              onContentSizeChange={toEnd}
+              onLayout={toEnd}
               renderItem={renderMessage}
             />
             <View style={{ backgroundColor: C.bg, borderTopWidth: 1, borderTopColor: C.line }}>
               <View style={[ui.center, { maxWidth: 760, paddingHorizontal: 16 }]}><Err>{error}</Err></View>
+              {showTools ? <View style={[ui.center, { maxWidth: 760, flexDirection: 'row', flexWrap: 'wrap', gap: 8, paddingHorizontal: 16, paddingTop: 12 }]}>{tools}</View> : null}
               <View style={[ui.center, { maxWidth: 760, flexDirection: 'row', gap: 8, paddingHorizontal: 16, paddingVertical: 12 }]}>
+                <Pressable accessibilityRole="button" accessibilityLabel={showTools ? 'Hide chat tools' : 'Show chat tools: meeting, house rules, rent'} accessibilityState={{ expanded: showTools }} onPress={() => setShowTools(!showTools)}
+                  style={{ width: 44, minHeight: 48, borderRadius: 12, borderWidth: 1.5, borderColor: C.edge, alignItems: 'center', justifyContent: 'center' }}>
+                  <Icon name={showTools ? 'close' : 'plus'} size={20} />
+                </Pressable>
                 {messageBox}
               </View>
             </View>
@@ -170,6 +190,8 @@ export default function Chat() {
       </KeyboardAvoidingView>
       {safety.dialogs}
       {rentSplit.dialog}
+      {houseRules.dialog}
+      {meeting.dialog}
     </SafeAreaView>
   );
 }

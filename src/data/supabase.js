@@ -210,8 +210,32 @@ function flatColumns(p) {
   };
 }
 
+// Only on this device: people you saved, and what you ticked on the moving checklist.
+// Kept per account, so two people sharing a phone do not see each other's. Both return
+// the new list of ids. Changes wait for each other, so quick taps are not lost.
+const listKey = (what, id) => `roomshare.${what}.${id}`;
+async function readList(what) {
+  try { return JSON.parse(await AsyncStorage.getItem(listKey(what, await uid()))) || []; } catch { return []; }
+}
+let writing = Promise.resolve();
+function flip(what, id, on) {
+  const next = writing.then(async () => {
+    const list = [...(await readList(what)).filter((x) => x !== id), ...(on ? [id] : [])];
+    await AsyncStorage.setItem(listKey(what, await uid()), JSON.stringify(list));
+    return list;
+  });
+  writing = next.catch(() => {});
+  return next;
+}
+export const getSaved = () => readList('saved');
+export const setSaved = (personId, on) => flip('saved', personId, on);
+export const getTicks = () => readList('ticks');
+export const setTick = (id, on) => flip('ticks', id, on);
+
 export async function deleteAccount() {
+  const me = await uid();
   await fn('delete-account', {});
+  await Promise.all(['saved', 'ticks'].map((what) => AsyncStorage.removeItem(listKey(what, me)).catch(() => {})));
   await supabase.auth.signOut();
 }
 

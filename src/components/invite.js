@@ -1,8 +1,8 @@
 // "Invite a friend" button. Matching only works when enough people in the city
 // join, so every screen that can feel empty offers this.
 import { useEffect, useState } from 'react';
-import { Platform, Share } from 'react-native';
 import { Button, Hint } from './ui';
+import { shareText } from './share';
 import { api } from '../data';
 import { SITE_URL } from '../site';
 
@@ -22,18 +22,9 @@ export function InviteButton({ small = true, kind = 'ghost' }) {
 
   async function invite() {
     setNote('');
-    try {
-      if (Platform.OS === 'web') {
-        // Phones' browsers can open the share sheet; computers copy the message instead.
-        if (navigator.share) { await navigator.share({ text: MESSAGE }); return; }
-        await navigator.clipboard.writeText(MESSAGE);
-        setNote('Invite message copied. Paste it into WhatsApp or anywhere else.');
-        return;
-      }
-      await Share.share({ message: MESSAGE });
-    } catch (e) {
-      if (e?.name !== 'AbortError') setNote('Could not open sharing. Send your friends this link: ' + link);
-    }
+    const how = await shareText(MESSAGE);
+    if (how === 'copied') setNote('Invite message copied. Paste it into WhatsApp or anywhere else.');
+    if (how === 'failed') setNote('Could not open sharing. Send your friends this link: ' + link);
   }
 
   return (
