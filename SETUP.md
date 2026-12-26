@@ -86,7 +86,7 @@ they get the "Verified at company" badge in the same step.
 Supabase's built-in email only sends to your own team's addresses, so the codes
 are sent from a **Gmail account** instead. That is free and covers about 500
 emails a day, enough for a pilot. The same account also sends work email codes and
-the email alerts (new request, request accepted, new message).
+the email alerts (new request, new match, new message).
 
 1. **Make a Gmail account for Roomshare** (for example `roomshare.team@gmail.com`),
    or use one you have. Testers will see this address as the sender.
@@ -122,7 +122,7 @@ the email alerts (new request, request accepted, new message).
 Then you make a username and password, and use those with **Sign in** from then on. People
 who forgot their username or password, or joined before passwords existed, tap **Sign in with an email
 code** on that page. When someone sends you a request,
-you get an email too. Anyone can turn emails off in the **Me** tab.
+you get an email too. When a request is accepted, both people get an "It's a match!" email. Anyone can turn emails off in the **Me** tab.
 If codes go to spam, ask testers to check there and mark it "Not spam".
 
 **Then share it.** Send the link to 20 to 100 people moving to Bengaluru. The
