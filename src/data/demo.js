@@ -123,6 +123,14 @@ export async function saveMe(p) {
 }
 // photo: a "data:image/jpeg;base64,..." picture from components/photo.js, or null to remove yours.
 export async function setPhoto(photo) { await load(); await wait(); S.me.photo = photo; save(); }
+// Only on this device: people you saved, and what you ticked on the moving checklist.
+// Both return the new list of ids.
+const flip = (list, id, on) => [...list.filter((x) => x !== id), ...(on ? [id] : [])];
+export async function getSaved() { await load(); return S.saved || []; }
+export async function setSaved(personId, on) { S.saved = flip(await getSaved(), personId, on); save(); return S.saved; }
+export async function getTicks() { await load(); return S.ticks || []; }
+export async function setTick(id, on) { S.ticks = flip(await getTicks(), id, on); save(); return S.ticks; }
+
 export async function deleteAccount() { await AsyncStorage.removeItem(KEY); S = fresh(); emitSignedIn(); }
 
 // Two sample people "send you a request" after you finish signing up, so you can try accepting.

@@ -78,6 +78,7 @@ export default function RootLayout() {
           <Stack.Screen name="person/[id]" options={{ title: 'Profile' }} />
           <Stack.Screen name="chat/[id]" options={{ title: 'Chat' }} />
           <Stack.Screen name="move-in/[id]" options={{ title: 'Move-in check', presentation: 'modal' }} />
+          <Stack.Screen name="checklist" options={{ title: 'Moving checklist' }} />
           <Stack.Screen name="blocked" options={{ title: 'Blocked people' }} />
           <Stack.Screen name="privacy" options={{ title: 'Privacy' }} />
           <Stack.Screen name="terms" options={{ title: 'Terms' }} />

@@ -6,6 +6,7 @@ import { Screen, Hint, Button, Badge, Card, IconLine, Err, Loading, P, SectionHe
 import { Icon } from '../../components/icons';
 import { PersonHeader, Reasons, Stretches, Interests, FlatInfo, Logistics, STATUS_TEXT } from '../../components/profile';
 import { useSafety } from '../../components/safety';
+import { SaveButton, useSaved } from '../../components/save';
 import { QUESTIONS, FACTORS, qsim } from '../../lib/engine';
 import { api } from '../../data';
 import { useApp } from '../../state';
@@ -33,6 +34,7 @@ export default function Person() {
   }, [id]);
   useFocusEffect(useCallback(() => { load(); return api.subscribeConnections(load); }, [load]));
 
+  const { saved, toggle } = useSaved(setError);
   const safety = useSafety(item?.profile, { onBlocked: () => router.back() });
 
   if (gone) return <Screen><P>This profile is no longer available.</P></Screen>;
@@ -66,7 +68,10 @@ export default function Person() {
             </> : null}
             {conn?.status === 'accepted' ? <Button small icon="chat" title="Open chat" onPress={() => router.push(`/chat/${conn.id}`)} /> : null}
           </View>
-          <View style={[ui.row, { marginTop: 10 }]}>{safety.buttons}</View>
+          <View style={[ui.row, { marginTop: 10 }]}>
+            <SaveButton name={p.name} on={saved.includes(p.id)} onPress={() => toggle(p.id)} />
+            {safety.buttons}
+          </View>
           <Err>{error}</Err>
         </View>
 

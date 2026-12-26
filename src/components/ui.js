@@ -313,14 +313,16 @@ export function Loading() {
   return <View style={{ padding: 40, alignItems: 'center' }}><ActivityIndicator color={C.ink} size="large" /></View>;
 }
 
-// A simple dialog that works the same on phone and web.
-export function Dialog({ visible, title, children, onClose }) {
+// A simple dialog that works the same on phone and web. Long ones scroll, and the
+// footer (for buttons) stays in view.
+export function Dialog({ visible, title, children, footer, onClose }) {
   return (
     <RNModal visible={visible} transparent animationType="fade" onRequestClose={onClose}>
       <KeyboardAvoidingView style={s.modalBg} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
         <View style={s.modalCard} accessibilityViewIsModal>
           {title ? <H3>{title}</H3> : null}
-          {children}
+          <ScrollView style={{ flexGrow: 0, flexShrink: 1, margin: -4 }} contentContainerStyle={{ padding: 4 }} keyboardShouldPersistTaps="handled">{children}</ScrollView>
+          {footer ? <Row>{footer}</Row> : null}
         </View>
       </KeyboardAvoidingView>
     </RNModal>
@@ -394,7 +396,7 @@ export const s = StyleSheet.create({
   empty: { paddingVertical: 32, paddingHorizontal: 20, gap: 12, alignItems: 'center', borderWidth: 1, borderColor: C.line, borderRadius: 18, marginBottom: 14, backgroundColor: C.card },
   emptyIcon: { width: 52, height: 52, borderRadius: 26, backgroundColor: C.accSoft, alignItems: 'center', justifyContent: 'center' },
   modalBg: { flex: 1, backgroundColor: 'rgba(0,0,0,0.45)', alignItems: 'center', justifyContent: 'center', padding: 20 },
-  modalCard: { backgroundColor: C.bg, borderRadius: 20, padding: 24, width: '100%', maxWidth: 460 },
+  modalCard: { backgroundColor: C.bg, borderRadius: 20, padding: 24, width: '100%', maxWidth: 460, maxHeight: '100%' },
   toggle: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 14, borderBottomWidth: 1, borderBottomColor: C.line },
   switch: { width: 48, height: 28, borderRadius: 14, backgroundColor: '#aaa294', padding: 4 },
   knob: { width: 20, height: 20, borderRadius: 10, backgroundColor: '#fff', boxShadow: '0 1px 2px rgba(0,0,0,0.25)' },
