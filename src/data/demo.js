@@ -17,7 +17,7 @@ const REPLIES = [
   'Perfect, talk soon!',
 ];
 const wait = (ms = 250) => new Promise((r) => setTimeout(r, ms));
-const newCode = () => String(100000 + Math.floor(Math.random() * 899999));
+const newCode = (digits) => String(Math.floor(Math.random() * 10 ** digits)).padStart(digits, '0');
 
 let S = null;
 const fresh = () => ({ signedIn: false, phone: '', signInCode: '', email: '', emailCode: '', verified: false, company: '', me: null, conns: {}, blocked: [], reports: [], seeded: false });
@@ -62,7 +62,7 @@ export async function sendEmailCode(email, { newAccount }) {
   const e = email.trim().toLowerCase();
   if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(e)) throw new Error('Enter a valid email address.');
   if (!newAccount && !S.me && !S.hasAccount) return { noAccount: true };
-  S.loginEmail = e; S.phone = ''; S.signInCode = newCode(); save();
+  S.loginEmail = e; S.phone = ''; S.signInCode = newCode(6); save();
   return { demoCode: S.signInCode };
 }
 export async function verifyEmailCode(email, code) {
@@ -81,7 +81,7 @@ export async function sendWorkEmailCode(email) {
   await load(); await wait();
   const r = companyFromEmail(email);
   if (!r.ok) throw new Error(r.reason + (r.free ? '. Use your company email, or skip for now.' : '.'));
-  S.email = email.trim().toLowerCase(); S.emailCode = newCode(); save();
+  S.email = email.trim().toLowerCase(); S.emailCode = newCode(4); save();
   return { demoCode: S.emailCode };
 }
 export async function verifyWorkEmailCode(email, code) {

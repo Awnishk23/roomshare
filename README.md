@@ -56,7 +56,7 @@ supabase/
   migrations/             database tables, privacy rules and server-side actions (SQL)
   functions/_shared/      engine.js (the matching engine, shared with the app)
   functions/matches/      ranks people on the server so private data stays private
-  functions/work-email/   sends and checks work email codes (Resend)
+  functions/work-email/   sends and checks work email codes (Gmail or Resend)
   functions/delete-account/
   functions/notify/       emails people about new requests, accepts and messages (Gmail or Resend)
 tests/                    matching engine tests (npm test)

@@ -1,5 +1,6 @@
 // The empty profile a new person starts from, and checks used by the sign-up screens.
 import { QUESTIONS } from '../lib/engine';
+import { nameOk } from '../lib/name';
 
 export const today = () => { const d = new Date(); d.setHours(12, 0, 0, 0); return d; };
 export const iso = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
@@ -28,6 +29,7 @@ export function flatLine(f) {
 
 export function basicsError(p) {
   if (!p.name.trim()) return 'Add your first name.';
+  if (!nameOk(p.name.trim())) return 'Use only letters in your first name, no numbers or symbols.';
   if (!p.areas.length) return 'Pick at least one area.';
   if (!p.moveIn) return 'Pick a move-in date.';
   if (p.housing === 0 && !(p.flat?.rent >= 1000 && p.flat?.rent <= 300000)) return 'Add the monthly rent for the room you are offering.';
