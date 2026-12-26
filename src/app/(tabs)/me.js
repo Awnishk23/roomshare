@@ -86,6 +86,9 @@ export default function Me() {
               <Hint>Video call first. Meet in public. Never pay a deposit before seeing the flat. Report anyone who asks for money up front.</Hint>
             </View>
           </Card>
+          <Card style={{ paddingVertical: 4 }}>
+            <ListRow icon="list" title="Moving checklist and helplines" last onPress={() => router.push('/checklist')} />
+          </Card>
           <SectionHeading title="Account" icon="lock" />
           <Card style={{ paddingVertical: 4 }}>
             <ListRow icon="ban" title="Blocked people" onPress={() => router.push('/blocked')} />
