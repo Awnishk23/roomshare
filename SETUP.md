@@ -52,18 +52,15 @@ restart the app. Delete the `.env` file to go back to the real app.
 
 Supabase stores real users, handles sign-in codes and runs live chat. Claude already
 created the **roomshare** project (Mumbai region), built the database tables and
-uploaded the server code. Two things can only be done by you in the Supabase website.
+uploaded the server code. One thing can only be done by you in the Supabase website.
 Open https://supabase.com/dashboard and click the **roomshare** project.
 
 1. **Switch phone sign-in off.** People sign in with an email code, which is free.
    Text message codes cost money, so the app does not use them.
    Go to **Authentication > Sign In / Providers > Phone**, switch it off if it is on,
    and press **Save**.
-2. **Show work email codes on screen while testing.**
-   Go to **Edge Functions > Secrets**, add a secret named `DEV_SHOW_CODES` with the
-   value `true`, and press **Save**. You will remove it in Part 3.
 
-✅ Both settings are saved. Do Part 3 steps 1 to 5 next so sign-in codes reach people
+✅ The setting is saved. Do Part 3 steps 1 to 5 next so sign-in codes reach people
 by email. Then sign up with two different email addresses, on two phones or browsers,
 and the two test people can match, send requests and chat live. You will see the rows
 appear in **Table Editor**.
@@ -114,9 +111,20 @@ the email alerts (new request, new match, new message).
    <p>If you did not ask for this, you can ignore this email.</p>
    ```
 6. **Let the server send alerts too.** In **Edge Functions > Secrets** add
-   `SMTP_USER` (your Gmail address) and `SMTP_PASS` (the app password), and delete
-   the `DEV_SHOW_CODES` secret so work email codes are emailed instead of shown
-   on screen.
+   `SMTP_USER` (your Gmail address) and `SMTP_PASS` (the app password). Work email
+   codes (4 digits) are sent this way too. A `DEV_SHOW_CODES` secret from earlier does
+   nothing any more, so you can delete it.
+7. **Turn on the robot check** (free). It stops scripts from asking for hundreds of codes
+   and using up your daily emails. Ask Claude to start this, because the website needs
+   its site key first. In short:
+   - In Cloudflare open **Turnstile** and add a widget named `Roomshare` for the hostname
+     `roomshare-2u1.pages.dev`, in **Managed** mode. Send Claude the **site key** (it is
+     safe to share) and keep the **secret key** to yourself.
+   - When Claude says the website is ready, open **Authentication > Attack Protection** in
+     Supabase, switch on **CAPTCHA protection**, choose **Turnstile**, paste the
+     **secret key** and press **Save**.
+   If sign-in codes ever stop working because of it, switch CAPTCHA protection off again.
+   Android test apps built before this need a new build once it is on.
 
 ✅ On https://roomshare-2u1.pages.dev tap **Sign up**, type your email and you get a code.
 Then you make a username and password, and use those with **Sign in** from then on. People
@@ -188,7 +196,6 @@ end of Part 2 first. You can also add each secret in **Edge Functions > Secrets*
    - In **Edge Functions > Secrets** add `RESEND_API_KEY` and `EMAIL_FROM`
      (`Roomshare <hello@yourdomain.in>`). Resend is used instead of Gmail once
      this key exists.
-   Make sure the `DEV_SHOW_CODES` secret is gone before launch.
 2. **Approve companies for the Verified badge.** Only companies on your list give the
    badge, so nobody can fake one with a lookalike address. The list is in
    **Table Editor > company_domains**. When people confirm a work email from a company
@@ -199,7 +206,7 @@ end of Part 2 first. You can also add each secret in **Edge Functions > Secrets*
 3. **Handle reports.** Once a day, open **SQL Editor > New query**, type
    `select * from reports_to_review;` and press **Run** to see open reports with
    names and how many different people reported that person (each member can report
-   someone only once). To ban someone, run
+   someone only once, and at most 10 people a day). To ban someone, run
    `select ban_user('paste-their-reported_id-here');` (their chats close, they
    vanish from matches, and the same email cannot join again, even if they already
    deleted their account). To undo a ban, run `select unban_user('paste-their-id-here');`. To close a report with no action, run

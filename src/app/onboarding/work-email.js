@@ -78,8 +78,8 @@ export default function WorkEmail() {
         autoCapitalize="none" autoComplete="email" placeholder="name@yourcompany.com" />
       {sent ? (
         <>
-          <Field label="Enter the code we emailed you" value={code} onChangeText={(t) => setCode(t.replace(/\D/g, '').slice(0, 6))}
-            keyboardType="number-pad" maxLength={6} autoFocus />
+          <Field label="Enter the code we emailed you" value={code} onChangeText={(t) => setCode(t.replace(/\D/g, '').slice(0, 4))}
+            keyboardType="number-pad" maxLength={4} autoFocus />
           {demoCode ? <Hint style={{ marginTop: 8 }}>Test code: <Text style={{ fontWeight: '800', color: C.ink }}>{demoCode}</Text> (the real app emails this)</Hint> : null}
           <Err>{error}</Err>
           <View style={ui.row}>
