@@ -4,7 +4,7 @@ This guide is written for a non-developer. Do the parts in order. Each part ends
 something you can see working. You can stop after Part 1 and come back later.
 
 If you get stuck at any step, copy the exact error message and paste it into your
-Claude chat. That is the fastest way to get unstuck.
+project chat. That is the fastest way to get unstuck.
 
 ---
 
@@ -50,9 +50,9 @@ restart the app. Delete the `.env` file to go back to the real app.
 
 ## Part 2. Finish the Supabase setup (about 10 minutes, free)
 
-Supabase stores real users, handles sign-in codes and runs live chat. Claude already
-created the **roomshare** project (Mumbai region), built the database tables and
-uploaded the server code. Two things can only be done by you in the Supabase website.
+Supabase stores real users, handles sign-in codes and runs live chat. The
+**roomshare** project (Mumbai region), the database tables and the server code are
+already set up. Two things can only be done by you in the Supabase website.
 Open https://supabase.com/dashboard and click the **roomshare** project.
 
 1. **Switch phone sign-in off.** People sign in with an email code, which is free.
@@ -71,10 +71,10 @@ appear in **Table Editor**.
 > Nobody will match until there are at least two people whose dates, gender
 > preference and dealbreakers fit. Make your two test profiles similar.
 
-**Changing the server code later** (only if Claude asks you to): in the terminal, in
+**Changing the server code later** (only if you are asked to): in the terminal, in
 the code folder, run `npx supabase login`, then
 `npx supabase link --project-ref ftbmkkskraspugxwnxrc`, then
-`npx supabase functions deploy`. Claude can usually do this for you instead.
+`npx supabase functions deploy`. You can also ask in the project chat to have this done for you.
 
 ---
 
@@ -217,10 +217,10 @@ end of Part 2 first. You can also add each secret in **Edge Functions > Secrets*
 
 ---
 
-## Keep building with Claude
+## Keep building
 
-Ask in your Claude project for any change, for example "let me sort matches by move-in date" or
-"let people filter by company". Claude edits the code, opens a pull request on
+Ask in the project chat for any change, for example "let me sort matches by move-in date" or
+"let people filter by company". The code is edited and a pull request opens on
 GitHub, and you press **Merge** when you are happy. The website updates itself a few
 minutes later. To run it on your computer, download the new code (or pull it in
 GitHub Desktop) and run `npm start` again.

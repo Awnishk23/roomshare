@@ -60,7 +60,7 @@ create table public.notification_log (
 alter table public.notification_log enable row level security;
 
 -- Calls the notify function. It needs the project address, stored once in the
--- vault (Claude does this; see SETUP.md). Never blocks a request or a message.
+-- vault (a setup step; see SETUP.md). Never blocks a request or a message.
 create or replace function public.poke_notify(kind text, row_id bigint) returns void
 language plpgsql security definer set search_path = public as $$
 declare base text;
