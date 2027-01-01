@@ -1,7 +1,7 @@
 // POST /functions/v1/notify   { type, id }
-// Emails someone when they get a request ('request'), when their request is
-// accepted ('accepted'), or when a new chat message arrives ('message'). Called by
-// the database (see the pilot migration), not by the app.
+// Emails someone when they get a request ('request') or a new chat message
+// ('message'), and emails both people when they match, meaning a request was
+// accepted ('accepted'). Called by the database (see the pilot migration), not by the app.
 // Once a day the database also sends ('nudges' migration):
 //   'reminder'  a request still unanswered after 2 days (once per request), and
 //   'movein'    "Did you move in together?" 14 days after connecting (once per person).
@@ -69,42 +69,53 @@ serve(async (req) => {
     } else if (type === 'request') {
       if (c.status !== 'interested' || !recent(c.created_at)) return json({ skipped: 'not a new request' });
       from = c.from_user; to = c.to_user;
-      subject = (n) => `${n} is interested in sharing a flat with you`;
-      text = (n) => `${n} tapped Interested on your Roomshare profile.\n\nSee how well you match and accept or decline: ${APP_URL}/requests`;
+      subject = (n) => `${n} wants to share a flat with you`;
+      text = (n) => `${n} likes your Roomshare profile and wants to share a flat with you.\n\nSee how well you match, then accept or decline: ${APP_URL}/requests\n\nIf you accept, your chat opens.`;
     } else {
       if (c.status !== 'accepted' || !recent(c.accepted_at)) return json({ skipped: 'not newly accepted' });
-      // The person who sent the request hears that it was accepted.
-      from = c.to_user; to = c.from_user;
-      subject = (n) => `${n} accepted. Your chat is open`;
-      text = (n) => `Good news: ${n} said Interested too, so your chat on Roomshare is open.\n\nSay hello: ${APP_URL}/chats`;
+      // A match: both people hear about it, each with their own key, so one person
+      // having alerts off (or a failed email) never stops the other's.
+      subject = (n) => `It's a match! You and ${n} can chat now`;
+      text = (n) => `Good news: you and ${n} are both interested in sharing a flat, so your chat on Roomshare is open.\n\nSay hello: ${APP_URL}/chats`;
+      const results = await Promise.all([[c.from_user, c.to_user], [c.to_user, c.from_user]].map(([a, b]) =>
+        deliver(db, { to: a, from: b, key: `accepted:${c.id}:${a}`, subject, text })
+          .catch((e) => { console.error(e); return { error: 'Email not sent' }; })));
+      return json({ results }, results.some((x) => x.error) ? 502 : 200);
     }
     key = `${type}:${c.id}`;
   }
 
+  const result = await deliver(db, { to, from, key, subject, text, gap });
+  return json(result, result.error ? 502 : 200);
+});
+
+// Sends one alert to one person, unless they turned alerts off, either of them
+// blocked the other, or it was already sent (within `gap` ms, or ever if no gap).
+async function deliver(db, { to, from, key, subject, text, gap = 0 }) {
   const [{ data: sender }, { data: person }] = await Promise.all([
     db.from('users').select('name').eq('id', from).maybeSingle(),
     db.from('users').select('status, email_alerts').eq('id', to).maybeSingle(),
   ]);
-  if (!sender || !person || !person.email_alerts || person.status === 'banned') return json({ skipped: 'alerts off' });
+  if (!sender || !person || !person.email_alerts || person.status === 'banned') return { skipped: 'alerts off' };
   const { data: blocked } = await db.from('blocks').select('blocker_id')
     .or(`and(blocker_id.eq.${to},blocked_id.eq.${from}),and(blocker_id.eq.${from},blocked_id.eq.${to})`);
-  if (blocked?.length) return json({ skipped: 'blocked' });
+  if (blocked?.length) return { skipped: 'blocked' };
 
   const address = await emailFor(db, to);
-  if (!address) return json({ skipped: 'no email address' });
+  if (!address) return { skipped: 'no email address' };
 
-  if (!mailReady()) return json({ skipped: 'email not set up' });
+  if (!mailReady()) return { skipped: 'email not set up' };
 
   // Claim the alert before sending, so two calls at once cannot both send.
   const { data: prev } = await db.from('notification_log').select('sent_at').eq('key', key).maybeSingle();
-  if (prev && (!gap || Date.now() - new Date(prev.sent_at).getTime() < gap)) return json({ skipped: 'already sent' });
+  if (prev && (!gap || Date.now() - new Date(prev.sent_at).getTime() < gap)) return { skipped: 'already sent' };
   if (prev) {
     const { data: claimed } = await db.from('notification_log').update({ sent_at: new Date().toISOString() })
       .eq('key', key).eq('sent_at', prev.sent_at).select('key');
-    if (!claimed?.length) return json({ skipped: 'already sent' });
+    if (!claimed?.length) return { skipped: 'already sent' };
   } else {
     const { error } = await db.from('notification_log').insert({ key, user_id: to });
-    if (error) return json({ skipped: 'already sent' });
+    if (error) return { skipped: 'already sent' };
   }
 
   const ok = await sendMail({
@@ -112,5 +123,5 @@ serve(async (req) => {
     subject: subject(sender.name),
     text: text(sender.name) + '\n\nTo stop these emails, turn off "Email alerts" in the Me tab.',
   });
-  return ok ? json({ sent: true }) : fail('Email not sent', 502);
-});
+  return ok ? { sent: true } : { error: 'Email not sent' };
+}
