@@ -115,12 +115,12 @@ the email alerts (new request, new match, new message).
    codes (4 digits) are sent this way too. A `DEV_SHOW_CODES` secret from earlier does
    nothing any more, so you can delete it.
 7. **Turn on the robot check** (free). It stops scripts from asking for hundreds of codes
-   and using up your daily emails. Ask Claude to start this, because the website needs
+   and using up your daily emails. Ask in the project chat to start this, because the website needs
    its site key first. In short:
    - In Cloudflare open **Turnstile** and add a widget named `Roomshare` for the hostname
-     `roomshare-2u1.pages.dev`, in **Managed** mode. Send Claude the **site key** (it is
+     `roomshare-2u1.pages.dev`, in **Managed** mode. Send the **site key** in the project chat (it is
      safe to share) and keep the **secret key** to yourself.
-   - When Claude says the website is ready, open **Authentication > Attack Protection** in
+   - When you are told the website is ready, open **Authentication > Attack Protection** in
      Supabase, switch on **CAPTCHA protection**, choose **Turnstile**, paste the
      **secret key** and press **Save**.
    If sign-in codes ever stop working because of it, switch CAPTCHA protection off again.
