@@ -4,7 +4,9 @@ import { useState } from 'react';
 import { router } from 'expo-router';
 import { Text, View } from 'react-native';
 import { Screen, Hint, P, Field, Button, Err, Card, PageHeading, StepProgress, s as ui } from './ui';
+import { RobotCheck } from './robotcheck';
 import { api, IS_DEMO } from '../data';
+import { ROBOT_KEY } from '../data/config';
 import { isEmail } from '../data/profile';
 import { CODE_WAIT, waitSeconds } from '../data/account';
 import { useCountdown } from '../lib/countdown';
@@ -24,6 +26,8 @@ export function EmailCode({ mode }) {
   const [verified, setVerified] = useState(false); // code accepted (it only works once)
   const [hasAccount, setHasAccount] = useState(null); // tried to sign up with an account: { username }
   const [wait, startWait] = useCountdown(); // seconds until another code can be sent
+  const [robotToken, setRobotToken] = useState(''); // from the robot check, works once
+  const [round, setRound] = useState(1); // a new round starts a fresh robot check
 
   function changeEmail(t) {
     setEmail(t); setSent(false); setCode(''); setNoAccount(false); setError('');
@@ -37,9 +41,10 @@ export function EmailCode({ mode }) {
 
   async function send() {
     if (!isEmail(email)) return setError('Enter a valid email address.');
+    if (ROBOT_KEY && !robotToken) return setError('One moment: finish the robot check below, then press the button again.');
     setBusy(true); setError(''); setNoAccount(false);
     try {
-      const r = await api.sendEmailCode(email, { newAccount: signUp });
+      const r = await api.sendEmailCode(email, { newAccount: signUp, robotToken });
       if (r.noAccount) return setNoAccount(true);
       setDemoCode(r.demoCode || ''); setSent(true); startWait(CODE_WAIT);
     } catch (e) {
@@ -48,7 +53,7 @@ export function EmailCode({ mode }) {
       if (s) { startWait(s); setSent(true); setError('We just sent you a code, so please use that one. You can ask for another when the countdown ends.'); }
       else setError(e.message);
     }
-    finally { setBusy(false); }
+    finally { setBusy(false); if (ROBOT_KEY) { setRobotToken(''); setRound((n) => n + 1); } }
   }
 
   async function verify() {
@@ -122,6 +127,7 @@ export function EmailCode({ mode }) {
           {IS_DEMO || !signUp ? null : <Hint style={{ marginTop: 12 }}>We will send you a one-time code by email.</Hint>}
         </>
       )}
+      {ROBOT_KEY && !noAccount && !verified ? <RobotCheck key={round} onToken={setRobotToken} /> : null}
       {noAccount || verified ? null : (
         <View style={{ marginTop: 28 }}>
           <View style={[ui.row, { marginTop: 0 }]}>

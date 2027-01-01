@@ -1,0 +1,32 @@
+<!doctype html>
+<!-- The robot check (Cloudflare Turnstile), shown inside the email code screen by
+     src/components/robotcheck.js. It hands the result to the app and does nothing else. -->
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <title>Robot check</title>
+    <style>
+      html, body { margin: 0; background: transparent; overflow: hidden; }
+    </style>
+    <script>
+      function tell(message) {
+        var text = JSON.stringify(message);
+        if (window.ReactNativeWebView) window.ReactNativeWebView.postMessage(text);
+        else window.parent.postMessage(text, window.location.origin);
+      }
+      function start() {
+        window.turnstile.render('#check', {
+          sitekey: new URLSearchParams(window.location.search).get('key'),
+          size: 'flexible',
+          theme: 'light',
+          callback: function (token) { tell({ robotToken: token }); },
+          'expired-callback': function () { tell({ robotToken: '' }); },
+        });
+      }
+    </script>
+    <script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit&onload=start" async defer></script>
+  </head>
+  <body><div id="check"></div></body>
+</html>
